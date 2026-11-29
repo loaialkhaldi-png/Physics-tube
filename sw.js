@@ -1,6 +1,6 @@
 // يحفظ ملفات التطبيق على الجهاز ليفتح بسرعة ويعمل بدون إنترنت
-const CACHE = 'physics-tube-v133';
-const SHELL = ['./', 'index.html', 'quiz-bank.js', 'games.js', 'classroom.js', 'bank-g10.js', 'bank-g11.js', 'bank-g12.js', 'qbank.js', 'teacher.js', 'visitors.js', 'leaders.js', 'achieve.js', 'prep.js', 'laws.js', 'mock-q11.js', 'mock-q12.js', 'mock.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
+const CACHE = 'physics-tube-v134';
+const SHELL = ['./', 'index.html', 'quiz-bank.js', 'games.js', 'classroom.js', 'bank-g10.js', 'bank-g11.js', 'bank-g12.js', 'qbank.js', 'teacher.js', 'visitors.js', 'leaders.js', 'achieve.js', 'prep.js', 'laws.js', 'mock-q11.js', 'mock-q12.js', 'mock.js', 'mock-grade.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   // 'reload' makes sure the freshly installed copy never comes from the browser's old HTTP cache.

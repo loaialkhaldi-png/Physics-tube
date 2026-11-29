@@ -26,7 +26,7 @@ const MK_DATA = {
   },
 };
 const MK = { g: null, z: null };
-const mkGrade = () => MK.g && MK_DATA[MK.g] ? MK.g : MK_DATA[S.grade] ? S.grade : 'g11';
+const mkGrade = () => MK_DATA[S.grade] ? S.grade : null;      // كل طالب يرى نماذج صفّه فقط
 const mkDone = () => { const d = store.get('mkDone', {}); return d && typeof d === 'object' ? d : {}; };
 const mkIsDone = (g, m) => (mkDone()[g] || []).includes(m);
 const mkSrc = (g, m, p) => `${MK_DATA[g].dir}/${m ? `m${m}-${p}` : 'cover'}.webp`;
@@ -48,7 +48,10 @@ function mkCard() {
 
 /* ---------- صفحة النماذج ---------- */
 function vMock() {
-  const g = mkGrade(), D = MK_DATA[g], done = mkDone()[g] || [];
+  const g = mkGrade();
+  if (!g) return `<div class="view push mk">${navBar()}<section class="mk-hero"><span class="mk-ic">${MK_ART}</span><h1>نماذج اختبارات فاينال تجريبية</h1>
+    <p>النماذج متاحة الآن لطلاب الحادي عشر علمي والثاني عشر علمي.<br>اختر صفك من الصفحة الرئيسية لتظهر لك نماذجه.</p></section></div>`;
+  const D = MK_DATA[g], done = mkDone()[g] || [];
   const pct = Math.round(done.length / D.models.length * 100);
   const card = (t, i) => {
     const m = i + 1, ok = done.includes(m), best = mkBest(g, m), st = mkxGet(g, m), going = st && !st.sub;
@@ -61,7 +64,6 @@ function vMock() {
   };
   return `<div class="view push mk">${navBar()}
     <section class="mk-hero">
-      <div class="mk-seg" role="tablist" aria-label="اختر الصف">${Object.keys(MK_DATA).map(k => `<button role="tab" aria-selected="${k === g}" class="${k === g ? 'on' : ''}" data-act="mk-g" data-k="${k}">${esc(MK_DATA[k].short)}</button>`).join('')}</div>
       <span class="mk-ic">${MK_ART}</span>
       <span class="mk-base">${esc(D.base)}</span>
       <h1>نماذج اختبارات فاينال تجريبية</h1>
@@ -74,7 +76,7 @@ function vMock() {
     <div class="mk-list">${D.models.map(card).join('')}</div>
     <button class="mk-cover" data-act="mk-zoom" data-g="${g}" data-m="0" data-p="1"><img src="${mkSrc(g, 0)}" width="1191" height="1576" alt="" loading="lazy" decoding="async"><span><b>غلاف النماذج</b><small>معلومات النماذج وتوزيع الدرجات</small></span>${icon('chev')}</button>
     <div class="mk-units"><b>الوحدات المشمولة</b><div>${D.units.map(u => `<span>${esc(u)}</span>`).join('')}</div></div>
-    <p class="mk-tip">💡 الاختيار من متعدد والصواب والخطأ تُصحَّح تلقائياً. الأسئلة المكتوبة تحلّها على ورقة، ثم تكشف الإجابة وتصحّح نفسك بزر ✓ أو ✗.</p>
+    <p class="mk-tip">💡 اكتب إجاباتك داخل ورقة الاختبار، وارسم العلاقات البيانية بإصبعك على المحاور. يصحّح التطبيق كل إجابة حسب نموذج الإجابة، ويمكنك مراجعة التصحيح وتعديل الدرجة.</p>
   </div>`;
 }
 
@@ -120,8 +122,7 @@ function mkAfterRender(top) {
 }
 
 function mkAct(act, el) {
-  if (act === 'mk-g') { MK.g = el.dataset.k; render(false); }
-  else if (act === 'mk-done') {
+  if (act === 'mk-done') {
     const g = el.dataset.g, m = +el.dataset.m, d = mkDone(), xs = (d[g] || []).filter(x => x !== m);
     const on = !mkIsDone(g, m); if (on) xs.push(m);
     d[g] = xs.sort(); store.set('mkDone', d); render(false);
@@ -265,6 +266,39 @@ function mkxIso(t) {
 const mkxT = t => (typeof qtext === 'function' ? qtext(mkxIso(t)) : esc(t));
 const mkxF = t => `<code class="mkx-eq" dir="ltr">${esc(t)}</code>`;
 
+const mkxVal = x => x === 1 ? 1 : x === .5 ? .5 : 0;              // ✓ = 1 · ½ = نصف · ✗ = 0
+const mkxCls = v => v === 1 ? 'good' : v === .5 ? 'part' : v === 0 ? 'bad' : '';
+// ما كتبه الطالب ورسمه: st.w[مفتاح] للنص (والخانة الثانية مفتاح#2)، st.d[مفتاح] للرسم، st.g[مفتاح] نتيجة التصحيح الآلي
+const mkxW = (st, key) => (st.w && st.w[key]) || '';
+function mkxHas(st, k) {
+  if (k[0] === 'k' || k[0] === 'f') return !!String(st.a[k[0] + 'x' + k.slice(1)] || '').trim();
+  return !!(mkxW(st, k).trim() || mkxW(st, k + '#2').trim() || (st.d && st.d[k] && st.d[k].length));
+}
+// تصحيح إجابة واحدة حسب نموذج الإجابة (mock-grade.js)؛ يرجع null إذا لم يكتب الطالب شيئاً
+function mkxGradeKey(g, m, st, k) {
+  if (typeof mkgLong !== 'function' || !mkxHas(st, k)) return null;
+  const Q = mkxQ(g, m), t = k[0];
+  if (t === 'k' || t === 'f') { const i = +k.slice(1), q = (t === 'k' ? Q.terms : Q.fill)[i]; return mkgShort(q[1], st.a[t + 'x' + i]); }
+  if (t !== 'e') return null;
+  const [qi, pi, si] = k.slice(1).split('.').map(Number), p = Q.ess[qi].p[pi], w1 = mkxW(st, k).trim(), w2 = mkxW(st, k + '#2').trim();
+  if (p[0] === 'prob') return mkgStep(p[4][si], w1, w2);
+  if (p[0] === 'gr') { const G = MKG_GR[p[3]]; return G ? mkgShape(st.d[k], G[2]) : null; }
+  if (p[0] === 'qa') return mkgLong(p[3], w1);
+  if (p[0] === 'what') return mkgWhat(p[3], p[4], w1, w2);
+  if (p[0] === 'cmp') return mkgCmp(p[3][0][1], p[3][1][1], w1, w2);
+  return null;
+}
+function mkxApply(g, m, st, k) {
+  const r = mkxGradeKey(g, m, st, k); if (!r) return false;
+  st.a[k] = r.v; (st.g = st.g || {})[k] = { v: r.v, why: r.why, hit: (r.hit || []).slice(0, 10), miss: (r.miss || []).slice(0, 10) };
+  return true;
+}
+function mkxGradeAll(g, m, st) {
+  const Q = mkxQ(g, m), one = k => { if (st.a[k] == null) mkxApply(g, m, st, k); };
+  Q.terms.forEach((q, i) => one('k' + i)); Q.fill.forEach((q, i) => one('f' + i));
+  Q.ess.forEach((E, qi) => mkxEssKeys(E, qi).forEach(one));
+}
+
 // مفاتيح أجزاء السؤال المقالي التي يقيّمها الطالب
 function mkxEssKeys(E, qi) {
   const ks = [];
@@ -276,27 +310,45 @@ function mkxScore(g, m, st) {
   let auto = 0, self = 0;
   Q.mcq.forEach((q, i) => { if (a['m' + i] === q[2]) auto++; });
   Q.tf.forEach((q, i) => { if (a['t' + i] === q[1]) auto++; });
-  Q.terms.forEach((q, i) => { if (a['k' + i] === 1) self++; });
-  Q.fill.forEach((q, i) => { if (a['f' + i] === 1) self++; });
-  const es = Q.ess.map((E, qi) => { const ks = mkxEssKeys(E, qi), ok = ks.filter(k => a[k] === 1).length; return { s: ks.length ? 10 * ok / ks.length : 0, marked: ks.filter(k => a[k] != null).length, n: ks.length }; });
+  Q.terms.forEach((q, i) => { self += mkxVal(a['k' + i]); });
+  Q.fill.forEach((q, i) => { self += mkxVal(a['f' + i]); });
+  const es = Q.ess.map((E, qi) => { const ks = mkxEssKeys(E, qi), ok = ks.reduce((s, k) => s + mkxVal(a[k]), 0); return { s: ks.length ? 10 * ok / ks.length : 0, marked: ks.filter(k => a[k] != null).length, n: ks.length }; });
   const top3 = es.map((x, i) => [x.s, i]).sort((x, y) => y[0] - x[0]).slice(0, 3);
   const ess = top3.reduce((s, x) => s + x[0], 0), obj = auto + self, raw = obj + ess;
-  const marked = Object.keys(a).filter(k => /^(k|f|e)\d/.test(k) && (a[k] === 0 || a[k] === 1)).length;
+  const marked = Object.keys(a).filter(k => /^(k|f|e)\d/.test(k) && (a[k] === 0 || a[k] === .5 || a[k] === 1)).length;
   return { auto, self, obj, es, ess, raw, top: top3.map(x => x[1]), marked, total: Math.round(raw / 52 * 54 * 2) / 2 };
 }
 const mkxShown = (st, k, auto) => !!st.sub || (st.mode === 'learn' && (auto ? st.a[k] != null : !!st.a['r' + k]));
 
 /* ---------- أجزاء الشاشة ---------- */
-function mkxSelf(st, k) {
-  const v = st.a[k];
-  return `<div class="mkx-self"><span>قيّم إجابتك:</span>
-    <button class="${v === 1 ? 'on ok' : ''}" data-act="mk-xself" data-k="${k}" data-v="1">✓ صحيحة</button>
-    <button class="${v === 0 ? 'on no' : ''}" data-act="mk-xself" data-k="${k}" data-v="0">✗ خطأ</button></div>`;
+function mkxSelf(st, k, half = true) {
+  const v = st.a[k], auto = st.g && st.g[k];
+  const b = (val, t, c) => `<button class="${v === val ? 'on ' + c : ''}" data-act="mk-xself" data-k="${k}" data-v="${val}">${t}</button>`;
+  return `<div class="mkx-self ${half ? 'h3' : ''}"><span>${auto ? 'عدّل الدرجة إن لزم:' : mkxHas(st, k) ? 'قيّم إجابتك:' : 'إن حللته على ورقة قيّم نفسك:'}</span>${b(1, '✓ صحيحة', 'ok')}${half ? b(.5, '½ ناقصة', 'part') : ''}${b(0, '✗ خطأ', 'no')}</div>`;
 }
-function mkxReveal(st, k, inner) {
-  if (mkxShown(st, k)) return `<div class="mkx-ans">${inner}</div>${mkxSelf(st, k)}`;
-  if (st.mode === 'learn') return `<button class="mkx-show" data-act="mk-xshow" data-k="${k}">👁️ اكشف الإجابة</button>`;
+// نتيجة التصحيح الآلي تحت إجابة الطالب
+function mkxAutoBox(st, k) {
+  const r = st.g && st.g[k]; if (!r) return '';
+  const cls = r.v === 1 ? 'ok' : r.v ? 'part' : 'no', t = r.v === 1 ? '✓ صحيحة' : r.v ? '½ ناقصة' : '✗ خطأ';
+  const chips = (r.hit && r.hit.length ? `<span class="h">✓ ${r.hit.map(esc).join(' · ')}</span>` : '') + (r.miss && r.miss.length ? `<span class="m">ناقص: ${r.miss.map(esc).join(' · ')}</span>` : '');
+  return `<div class="mkx-auto ${cls}"><b><i>${t}</i> التصحيح حسب نموذج الإجابة</b><small>${mkxT(r.why)}</small>${chips ? `<div class="mkx-kw">${chips}</div>` : ''}</div>`;
+}
+const mkxShowTxt = has => has ? '✔️ صحّح إجابتي' : '👁️ اكشف الإجابة';
+function mkxReveal(st, k, inner, half = true) {
+  if (mkxShown(st, k)) return `${mkxAutoBox(st, k)}<div class="mkx-ans"><span class="mkx-anst">📘 نموذج الإجابة</span>${inner}</div>${mkxSelf(st, k, half)}`;
+  if (st.mode === 'learn') { const has = mkxHas(st, k); return `<button class="mkx-show ${has ? 'go' : ''}" data-act="mk-xshow" data-k="${k}">${mkxShowTxt(has)}</button>`; }
   return '';
+}
+// خانات الكتابة: سطور مثل ورقة الاختبار، والكتابة بالحبر الأزرق
+function mkxTA(st, key, ph, sh) {
+  const v = mkxW(st, key);
+  if (sh && !v.trim()) return '<p class="mkx-empty">— لم تكتب إجابة هنا —</p>';
+  return `<textarea class="mkx-ta" data-w="${key}" rows="2" dir="auto" placeholder="${esc(ph)}" aria-label="${esc(ph)}" ${sh ? 'disabled' : ''}>${esc(v)}</textarea>`;
+}
+function mkxLine(st, key, ph, sh) {
+  const v = mkxW(st, key);
+  if (sh && !v.trim()) return '<span class="mkx-empty">— لم تكتب —</span>';
+  return `<input class="mkx-in mkx-line" data-w="${key}" value="${esc(v)}" dir="auto" placeholder="${esc(ph)}" aria-label="${esc(ph)}" ${sh ? 'disabled' : ''} autocomplete="off">`;
 }
 function mkxItem(g, m, st, k) {
   const Q = mkxQ(g, m), a = st.a, t = k[0], i = +k.slice(1);
@@ -317,27 +369,45 @@ function mkxItem(g, m, st, k) {
   if (t === 'k' || t === 'f') {
     const q = (t === 'k' ? Q.terms : Q.fill)[i], sh = mkxShown(st, k), typed = a[t + 'x' + i] || '';
     const stem = t === 'f' ? mkxT(q[0]).replace('……', '<span class="mkx-gap">……</span>') : mkxT(q[0]);
-    const inp = sh && !typed ? '' : `<input class="mkx-in" data-k="${t}x${i}" value="${esc(typed)}" placeholder="${t === 'k' ? 'اكتب المصطلح هنا (اختياري)' : 'اكتب الإجابة هنا (اختياري)'}" ${sh ? 'disabled' : ''} autocomplete="off" aria-label="إجابتك">`;
+    const inp = sh && !typed ? '<p class="mkx-empty">— لم تكتب إجابة هنا —</p>' : `<input class="mkx-in mkx-line" data-k="${t}x${i}" value="${esc(typed)}" dir="auto" placeholder="${t === 'k' ? 'اكتب المصطلح العلمي هنا' : 'اكتب الكلمة الناقصة هنا'}" ${sh ? 'disabled' : ''} autocomplete="off" aria-label="إجابتك">`;
     const v = a[k];
-    return `<div class="mkx-card ${sh && v != null ? (v === 1 ? 'good' : 'bad') : ''}" id="mkx-${k}"><div class="mkx-q"><span class="mkx-n">${i + 1}</span><p>${stem}</p></div>${inp}
-      ${mkxReveal(st, k, `<small>الإجابة</small><b>${mkxT(q[1])}</b>`)}</div>`;
+    return `<div class="mkx-card ${sh ? mkxCls(v) : ''}" id="mkx-${k}"><div class="mkx-q"><span class="mkx-n">${i + 1}</span><p>${stem}</p></div>${inp}
+      ${mkxReveal(st, k, `<small>الإجابة</small><b>${mkxT(q[1])}</b>`, false)}</div>`;
   }
   if (t === 'e') {
     const [qi, pi] = k.slice(1).split('.').map(Number), p = Q.ess[qi].p[pi];
     if (p[0] === 'prob') {
-      const steps = p[4].map((s, si) => { const sk = `${k}.${si}`, v = a[sk];
-        return `<div class="mkx-step ${mkxShown(st, sk) && v != null ? (v === 1 ? 'good' : 'bad') : ''}" id="mkx-${sk}"><p class="mkx-sq"><b>${si + 1})</b> ${mkxT(s[0])}</p>
+      const steps = p[4].map((s, si) => { const sk = `${k}.${si}`, v = a[sk], ssh = mkxShown(st, sk);
+        const num = s[1] && typeof mkgTargets === 'function' && mkgTargets(s[1]).length;
+        return `<div class="mkx-step ${ssh ? mkxCls(v) : ''}" id="mkx-${sk}"><p class="mkx-sq"><b>${si + 1})</b> ${mkxT(s[0])}</p>
+          <span class="mkx-wl">الحل:</span>${mkxTA(st, sk, 'اكتب القانون، ثم التعويض، ثم الناتج', ssh)}
+          ${num ? `<div class="mkx-resl"><span>الناتج النهائي:</span>${mkxLine(st, sk + '#2', 'الرقم مع الوحدة', ssh)}</div>` : ''}
           ${mkxReveal(st, sk, `${s[1] ? mkxF(s[1]) : ''}${s[2] ? `<b class="mkx-note">${mkxT(s[2])}</b>` : ''}`)}</div>`; }).join('');
       return `<div class="mkx-card mkx-prob" id="mkx-${k}"><p class="mkx-lab">${esc(p[1])}</p><div class="mkx-pq">${mkxFig(p[3], 'شكل المسألة')}<p>${mkxT(p[2])}</p></div>${steps}</div>`;
     }
-    const v = a[k], sh = mkxShown(st, k), cls = sh && v != null ? (v === 1 ? 'good' : 'bad') : '';
-    let head, ans;
-    if (p[0] === 'qa') { head = `<p class="mkx-lab">${esc(p[1])}</p><p>${mkxT(p[2])}</p>`; ans = `<small>${/علل/.test(p[1]) ? 'التعليل' : /فسر/.test(p[1]) ? 'التفسير' : 'الإجابة'}</small><b>${mkxT(p[3])}</b>`; }
-    else if (p[0] === 'what') { head = `<p class="mkx-lab">${esc(p[1])}</p><p>${mkxT(p[2])}</p>`; ans = `<small>الحدث</small><b>${mkxT(p[3])}</b><small>التفسير</small><b>${mkxT(p[4])}</b>`; }
-    else if (p[0] === 'cmp') { head = `<p class="mkx-lab">${esc(p[1])} وجه المقارنة</p><p><b>${mkxT(p[2])}</b></p><div class="mkx-cmp-h"><span>${mkxT(p[3][0][0])}</span><i>مقابل</i><span>${mkxT(p[3][1][0])}</span></div>`;
-      ans = `<div class="mkx-cmp"><div><small>${mkxT(p[3][0][0])}</small><b>${mkxT(p[3][0][1])}</b></div><div><small>${mkxT(p[3][1][0])}</small><b>${mkxT(p[3][1][1])}</b></div></div>`; }
-    else { head = `<p class="mkx-lab">${esc(p[1])} ارسم العلاقة البيانية بين:</p><p><b>${mkxT(p[2])}</b></p>`; ans = mkxFig(p[3], 'الرسم البياني'); }
-    return `<div class="mkx-card ${cls}" id="mkx-${k}">${head}${mkxReveal(st, k, ans)}</div>`;
+    const v = a[k], sh = mkxShown(st, k), cls = sh ? mkxCls(v) : '';
+    let head, body, ans;
+    if (p[0] === 'qa') {
+      const lab = /علل/.test(p[1]) ? 'التعليل' : /فسر/.test(p[1]) ? 'التفسير' : 'الإجابة';
+      head = `<p class="mkx-lab">${esc(p[1])}</p><p>${mkxT(p[2])}</p>`;
+      body = `<span class="mkx-wl">${lab}:</span>${mkxTA(st, k, `اكتب ${lab} هنا`, sh)}`;
+      ans = `<small>${lab}</small><b>${mkxT(p[3])}</b>`;
+    } else if (p[0] === 'what') {
+      head = `<p class="mkx-lab">${esc(p[1])}</p><p>${mkxT(p[2])}</p>`;
+      body = `<span class="mkx-wl">ماذا يحدث:</span>${mkxTA(st, k, 'اكتب ماذا يحدث', sh)}<span class="mkx-wl">التفسير:</span>${mkxTA(st, k + '#2', 'اكتب التفسير', sh)}`;
+      ans = `<small>الحدث</small><b>${mkxT(p[3])}</b><small>التفسير</small><b>${mkxT(p[4])}</b>`;
+    } else if (p[0] === 'cmp') {
+      head = `<p class="mkx-lab">${esc(p[1])} وجه المقارنة</p><p><b>${mkxT(p[2])}</b></p><div class="mkx-cmp-h"><span>${mkxT(p[3][0][0])}</span><i>مقابل</i><span>${mkxT(p[3][1][0])}</span></div>`;
+      body = `<div class="mkx-cmpw">${mkxTA(st, k, 'إجابتك', sh)}${mkxTA(st, k + '#2', 'إجابتك', sh)}</div>`;
+      ans = `<div class="mkx-cmp"><div><small>${mkxT(p[3][0][0])}</small><b>${mkxT(p[3][0][1])}</b></div><div><small>${mkxT(p[3][1][0])}</small><b>${mkxT(p[3][1][1])}</b></div></div>`;
+    } else {
+      const G = (typeof MKG_GR === 'object' && MKG_GR[p[3]]) || ['', ''], drew = !!(st.d && st.d[k] && st.d[k].length);
+      head = `<p class="mkx-lab">${esc(p[1])} ارسم العلاقة البيانية بين:</p><p><b>${mkxT(p[2])}</b></p>`;
+      body = `<div class="mkx-draw"><canvas class="mkx-cv" data-k="${k}" data-y="${esc(G[0])}" data-x="${esc(G[1])}" ${sh ? 'data-lock="1"' : ''} role="img" aria-label="لوحة الرسم: ارسم العلاقة بإصبعك على المحاور"></canvas>
+        ${sh ? (drew ? '<span class="mkx-dcap">رسمك</span>' : '<p class="mkx-empty">— لم ترسم —</p>') : `<div class="mkx-dtools"><span>✍️ ارسم بإصبعك على المحاور</span><button data-act="mk-xundo" data-k="${k}">↶ تراجع</button><button data-act="mk-xclear" data-k="${k}">مسح</button></div>`}</div>`;
+      ans = mkxFig(p[3], 'الرسم البياني في نموذج الإجابة');
+    }
+    return `<div class="mkx-card ${cls}" id="mkx-${k}">${head}${body}${mkxReveal(st, k, ans)}</div>`;
   }
   return '';
 }
@@ -350,8 +420,8 @@ function mkxResult(g, m, st) {
       <defs><linearGradient id="mkxg"><stop offset="0" stop-color="#22C55E"/><stop offset="1" stop-color="#5CC8FF"/></linearGradient></defs></svg>
       <div><b>${mkNum(R.total)}</b><small>من 54</small></div></div>
     <p class="mkx-msg">${msg}</p>
-    <div class="mkx-brk"><span><b>${R.obj}</b><small>الموضوعي من 22</small></span><span><b>${mkNum(R.ess)}</b><small>المقالي من 30</small></span><span><b>${R.auto}</b><small>اختيار وصواب من 11</small></span></div>
-    <p class="mkx-note2">المقالي يُحسب بأفضل 3 أسئلة. الأسئلة المكتوبة تصحّحها بنفسك بزر ✓ أو ✗ تحت كل إجابة، والدرجة تتحدّث مباشرة.</p>
+    <div class="mkx-brk"><span><b>${mkNum(R.obj)}</b><small>الموضوعي من 22</small></span><span><b>${mkNum(R.ess)}</b><small>المقالي من 30</small></span><span><b>${R.auto}</b><small>اختيار وصواب من 11</small></span></div>
+    <p class="mkx-note2">المقالي يُحسب بأفضل 3 أسئلة. صحّح التطبيق إجاباتك المكتوبة ورسوماتك حسب نموذج الإجابة؛ راجع كل إجابة بالأسفل، وعدّل الدرجة بزر ✓ أو ½ أو ✗ إن لزم، والدرجة تتحدّث مباشرة.</p>
     <div class="mkx-acts"><button class="btn" data-act="mk-xreset" data-g="${g}" data-m="${m}">🔁 أعد الاختبار</button><button class="btn" data-go="mockm:${g}:${m}">📄 نموذج الإجابة</button></div>
   </section>`;
 }
@@ -383,7 +453,7 @@ function vMockX(g, m) {
       ${E.p.map((p, pi) => mkxItem(g, m, st, `e${qi}.${pi}`)).join('')}</section>`).join('');
   const answered = Q.mcq.filter((q, i) => st.a['m' + i] != null).length + Q.tf.filter((q, i) => st.a['t' + i] != null).length;
   return `<div class="view push mk mkx" style="--mc:${MK_C[m - 1]}">${top(chip)}
-    ${st.sub ? mkxResult(g, m, st) : `<p class="mk-hint">${st.mode === 'exam' ? '⏱️ اختبار بالوقت: اختر إجاباتك، وحلّ الأسئلة المكتوبة على ورقة. بعد التسليم تظهر الإجابات وتصحّح نفسك.' : '✍️ تدريب: الاختيار والصواب يُصحَّحان فوراً، وللأسئلة المكتوبة اضغط «اكشف الإجابة» ثم قيّم نفسك.'}</p>`}
+    ${st.sub ? mkxResult(g, m, st) : `<p class="mk-hint">${st.mode === 'exam' ? '⏱️ اكتب إجاباتك في الأماكن المخصّصة وارسم العلاقات البيانية بإصبعك على المحاور. بعد التسليم يصحّح التطبيق إجاباتك حسب نموذج الإجابة.' : '✍️ تدريب: الاختيار والصواب يُصحَّحان فوراً. اكتب إجابتك ثم اضغط «صحّح إجابتي» لتقارنها بنموذج الإجابة.'}</p>`}
     <div class="mkx-grp"><b>المجموعة الأولى: الأسئلة الموضوعية (إجبارية)</b><span>22 درجة</span></div>
     ${sub('السؤال الأول (أ): ضع علامة (✓) في المربع الواقع أمام أنسب إجابة:', '5 درجات')}${keys('m', Q.mcq.length)}
     ${sub('السؤال الأول (ب): ضع علامة (✓) أمام العبارة الصحيحة وعلامة (✗) أمام غير الصحيحة:', '6 درجات')}${keys('t', Q.tf.length)}
@@ -404,6 +474,7 @@ let mkxTick = 0;
 function mkxAfterRender(top) {
   if (mkxTick) { clearInterval(mkxTick); mkxTick = 0; }
   if (!top || top.type !== 'mockx') return;
+  if (typeof mkgAfter === 'function') mkgAfter();
   const g = top.k, m = +top.i, st = mkxGet(g, m);
   if (!st || st.sub || st.mode !== 'exam') return;
   const run = () => {
@@ -417,6 +488,7 @@ function mkxAfterRender(top) {
 }
 function mkxSubmit(g, m, msg) {
   const st = mkxGet(g, m); if (!st || st.sub) return;
+  mkxGradeAll(g, m, st);                                                 // تصحيح كل ما كتبه الطالب ورسمه حسب نموذج الإجابة
   st.sub = Date.now(); mkxPut(g, m, st);
   const d = mkDone(), xs = (d[g] || []).filter(x => x !== m); xs.push(m); d[g] = xs.sort(); store.set('mkDone', d);
   mkSetBest(g, m, mkxScore(g, m, st).total);
@@ -428,7 +500,7 @@ function mkxRefresh(g, m, k) {
   const st = mkxGet(g, m); if (!st) return;
   const host = k[0] === 'e' && k.split('.').length === 3 ? k.split('.').slice(0, 2).join('.') : k;
   const el = document.getElementById('mkx-' + host);
-  if (el) el.outerHTML = mkxItem(g, m, st, host);
+  if (el) { el.outerHTML = mkxItem(g, m, st, host); if (typeof mkgAfter === 'function') mkgAfter(); }
   const R = mkxScore(g, m, st), chip = document.getElementById('mkx-chip');
   if (chip) chip.textContent = `${mkNum(R.total)} / 54`;
   const res = document.getElementById('mkx-result');
@@ -453,11 +525,11 @@ function mkxAct(act, el) {
   if (act === 'mk-xsub') {
     if (st.mode === 'learn') return mkxSubmit(g, m);
     const Q = mkxQ(g, m), n = Q.mcq.filter((q, i) => st.a['m' + i] != null).length + Q.tf.filter((q, i) => st.a['t' + i] != null).length;
-    sheet(`<div class="lw-done"><div class="em">✅</div><h2>تسليم الاختبار؟</h2><p>أجبت ${n} من 11 سؤال اختيار وصواب.${n < 11 ? ' الأسئلة التي لم تُجب عنها تُحسب خطأ.' : ''}<br>بعد التسليم تظهر كل الإجابات، وتصحّح أسئلتك المكتوبة بنفسك.</p>
+    sheet(`<div class="lw-done"><div class="em">✅</div><h2>تسليم الاختبار؟</h2><p>أجبت ${n} من 11 سؤال اختيار وصواب.${n < 11 ? ' الأسئلة التي لم تُجب عنها تُحسب خطأ.' : ''}<br>بعد التسليم يصحّح التطبيق إجاباتك المكتوبة ورسوماتك حسب نموذج الإجابة، وتظهر لك كل الإجابات.</p>
       <button class="btn primary wide" data-act="mk-xsubok" data-g="${g}" data-m="${m}">نعم، سلّم الاختبار</button><button class="btn wide" data-act="close" style="margin-top:8px">أكمل الحل</button></div>`);
     return;
   }
-  if (act === 'mk-xsubok') { closeSheet(); mkxSubmit(g, m, 'تم التسليم! صحّح أسئلتك المكتوبة لتكتمل درجتك'); return; }
+  if (act === 'mk-xsubok') { closeSheet(); mkxSubmit(g, m, 'تم التسليم وصُحّحت إجاباتك! راجعها بالأسفل'); return; }
   if (!k) return;
   if (act === 'mk-xpick' || act === 'mk-xtf') {
     if (st.sub || (st.mode === 'learn' && st.a[k] != null)) return;
@@ -465,13 +537,25 @@ function mkxAct(act, el) {
     if (st.mode === 'learn' && navigator.vibrate) { const Q = mkxQ(g, m), q = k[0] === 'm' ? Q.mcq[+k.slice(1)] : Q.tf[+k.slice(1)]; if (v !== (k[0] === 'm' ? q[2] : q[1])) try { navigator.vibrate(60); } catch (e) {} }
     return;
   }
-  if (act === 'mk-xshow') { st.a['r' + k] = 1; mkxPut(g, m, st); mkxRefresh(g, m, k); return; }
+  if (act === 'mk-xshow') { if (st.a[k] == null) mkxApply(g, m, st, k); st.a['r' + k] = 1; mkxPut(g, m, st); mkxRefresh(g, m, k); return; }
+  if (act === 'mk-xundo' || act === 'mk-xclear') { if (typeof mkgUndo === 'function') mkgUndo(k, act === 'mk-xclear'); mkxBtnSync(el); return; }
   if (act === 'mk-xself') { st.a[k] = st.a[k] === v ? null : v; if (st.a[k] == null) delete st.a[k]; mkxPut(g, m, st); mkxRefresh(g, m, k); return; }
 }
-// ما يكتبه الطالب في خانات المصطلحات والإكمال يُحفظ دون إعادة رسم الشاشة
+// في التدريب: زر «صحّح إجابتي» يظهر بدل «اكشف الإجابة» بمجرد أن يكتب الطالب أو يرسم
+function mkxBtnSync(el) {
+  const top = S.stack[S.stack.length - 1]; if (!top || top.type !== 'mockx' || !el || !el.closest) return;
+  const st = mkxGet(top.k, +top.i), box = el.closest('.mkx-step') || el.closest('.mkx-card'); if (!st || !box) return;
+  const b = [...box.children].find(x => x.classList.contains('mkx-show')); if (!b) return;
+  const has = mkxHas(st, b.dataset.k); b.classList.toggle('go', has); b.textContent = mkxShowTxt(has);
+}
+// ما يكتبه الطالب يُحفظ على الجهاز أولاً بأول دون إعادة رسم الشاشة
 document.addEventListener('input', e => {
-  const t = e.target; if (!t.classList || !t.classList.contains('mkx-in')) return;
+  const t = e.target; if (!t.dataset || (t.dataset.w == null && !(t.classList && t.classList.contains('mkx-in')))) return;
   const top = S.stack[S.stack.length - 1]; if (!top || top.type !== 'mockx') return;
   const st = mkxGet(top.k, +top.i); if (!st) return;
-  st.a[t.dataset.k] = t.value.slice(0, 120); mkxPut(top.k, +top.i, st);
+  if (t.dataset.w != null) { st.w = st.w || {}; const v = t.value.slice(0, 2000); if (v.trim()) st.w[t.dataset.w] = v; else delete st.w[t.dataset.w]; }
+  else st.a[t.dataset.k] = t.value.slice(0, 120);
+  mkxPut(top.k, +top.i, st);
+  if (t.tagName === 'TEXTAREA' && typeof mkgGrow === 'function') mkgGrow(t);
+  mkxBtnSync(t);
 });

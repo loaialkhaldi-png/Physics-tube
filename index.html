@@ -1366,6 +1366,32 @@ button.td-row:active, .td-who:active { transform: scale(.99); }
 .mkx-brk b { font-size: 20px; color: #5CC8FF; } .mkx-brk small { font-size: 11px; color: rgba(255,255,255,.75); }
 .mkx-note2 { margin: 12px 0 0; color: rgba(255,255,255,.75); font-size: 12.5px; line-height: 1.7; }
 .mkx-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+/* الكتابة والرسم والتصحيح حسب نموذج الإجابة (mock-grade.js) — بنفس ألوان الاختبار */
+.mkx-wl { display: block; margin-top: 10px; font-size: 13px; font-weight: 800; color: var(--muted); }
+.mkx-ta { display: block; width: 100%; min-height: 64px; margin-top: 6px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); color: var(--fg); font: inherit; font-size: 15px; line-height: 1.7; resize: none; overflow: hidden; }
+.mkx-ta:focus { outline: none; border-color: #5CC8FF; } .mkx-ta:disabled { opacity: .75; }
+.mkx-empty { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.mkx-resl { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .mkx-resl span { flex: none; font-size: 13px; font-weight: 800; color: var(--muted); } .mkx-resl .mkx-in, .mkx-resl .mkx-empty { margin-top: 0; }
+.mkx-cmpw { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .mkx-cmpw .mkx-ta { margin-top: 8px; }
+.mkx-draw { position: relative; margin-top: 12px; }
+.mkx-cv { display: block; width: 100%; height: 240px; touch-action: none; border-radius: 12px; background: #fff; border: 1px solid rgba(255,255,255,.1); cursor: crosshair; }
+.mkx-cv[data-lock] { cursor: default; }
+.mkx-dtools { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .mkx-dtools span { flex: 1; font-size: 12.5px; color: var(--muted); }
+.mkx-dtools button { padding: 7px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); font-weight: 800; font-size: 13px; color: var(--fg); }
+.mkx-dcap { position: absolute; top: 6px; right: 8px; padding: 1px 8px; border-radius: 999px; background: #1D4ED8; color: #fff; font-size: 11.5px; font-weight: 800; }
+.mkx-show.go { background: rgba(92,200,255,.22); border-style: solid; color: #fff; }
+.mkx-auto { display: grid; gap: 4px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid; animation: rise .25s ease; }
+.mkx-auto b { font-size: 13px; } .mkx-auto b i { font-style: normal; margin-left: 6px; padding: 1px 8px; border-radius: 999px; }
+.mkx-auto small { font-size: 13px; line-height: 1.7; color: rgba(255,255,255,.85); }
+.mkx-auto.ok { background: rgba(50,209,122,.1); border-color: rgba(50,209,122,.35); } .mkx-auto.ok b i { background: #32D17A; color: #062012; }
+.mkx-auto.part { background: rgba(245,166,35,.1); border-color: rgba(245,166,35,.4); } .mkx-auto.part b i { background: #F5A623; color: #1A1000; }
+.mkx-auto.no { background: rgba(255,90,110,.1); border-color: rgba(255,90,110,.35); } .mkx-auto.no b i { background: #FF5A6E; color: #fff; }
+.mkx-kw { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; line-height: 1.6; } .mkx-kw .h { color: #4ADE80; } .mkx-kw .m { color: #FF8A98; }
+.mkx-anst { font-size: 12px; font-weight: 800; color: #4ADE80; }
+.mkx-card.part { border-color: rgba(245,166,35,.55); } .mkx-step.part .mkx-sq b { color: #F5B44A; }
+.mkx-self { flex-wrap: wrap; } .mkx-self.h3 span { flex-basis: 100%; }
+.mkx-self button.on.part { background: #F5A623; border-color: #F5A623; color: #1A1000; }
+@media (min-width: 700px) { .mkx-draw { max-width: 540px; } }
 body.mk-lock { overflow: hidden; }
 .mk-zoom { position: fixed; inset: 0; z-index: 200; display: grid; grid-template-rows: auto 1fr auto; background: #05080F; animation: rise .25s ease; }
 .mk-zt { display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px; } .mk-zt b { flex: 1; min-width: 0; font-size: 15px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -5609,5 +5635,6 @@ if ('serviceWorker' in navigator && CAN_EMBED && location.protocol === 'https:')
 <script src="mock-q11.js"></script>
 <script src="mock-q12.js"></script>
 <script src="mock.js"></script>
+<script src="mock-grade.js"></script>
 </body>
 </html>
