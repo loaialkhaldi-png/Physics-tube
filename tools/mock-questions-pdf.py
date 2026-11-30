@@ -13,6 +13,7 @@
 التشغيل من جذر المستودع (بعد أي تعديل على mock-q11.js أو mock-q12.js):
     python3 tools/mock-questions-pdf.py
 الناتج: mockpdf/questions-g11.pdf و mockpdf/questions-g12.pdf (النماذج الخمسة مع الغلاف)،
+وملفا «الأسئلة مع الإجابات» mockpdf/answers-g11.pdf و answers-g12.pdf (صفحات نموذج الإجابة كما هي) وملف لكل نموذج answers-<صف>-m<نموذج>.pdf،
 وملف لكل نموذج وحده mockpdf/questions-g11-m1.pdf … questions-g12-m5.pdf (7 صفحات، لزر «الأسئلة PDF» في بطاقة النموذج).
 """
 import base64, functools, http.server, pathlib, subprocess, sys, tarfile, tempfile, threading
@@ -279,6 +280,64 @@ FOOT = """<div style="width:100%;font-size:8px;color:#6b7280;text-align:center;f
 physics-tube.com &nbsp;·&nbsp; <span class="pageNumber"></span> / <span class="totalPages"></span></div>"""
 
 
+# ---------- ملف «الأسئلة مع الإجابات» (نموذج الإجابة) ----------
+# صفحات ملف المعلم كما هي (صور mock11/ و mock12/ التي يعرضها التطبيق في «نموذج الإجابة»)، كل صفحة على ورقة A4 مستقلة،
+# وأعلى كل صفحة سطر صغير باسم النموذج ورقم الصفحة. الصور تُحوَّل إلى JPEG فيبقى حجم الملف مناسباً للتحميل من الجوال.
+ANS_JPEG_Q = 85
+ANS_CSS = r"""
+@page { size: A4; margin: 8mm 8mm 12mm; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; width: 194mm; font-family: 'Cairo', 'DejaVu Sans', sans-serif; direction: rtl; color: #0F172A; }
+.ap { break-before: page; height: 277mm; overflow: hidden; }
+.ap:first-child { break-before: auto; }
+.rh { width: 100%; display: flex; justify-content: space-between; padding: 0 1mm 1.2mm; margin-bottom: 2.5mm; border-bottom: 1px solid #E2E8F0; font-size: 8.5pt; font-weight: 600; color: #64748B; }
+.rh b { color: #0F172A; font-weight: 700; } .rh .ok { color: #047857; font-weight: 700; }
+.ap img { display: block; margin: 0 auto; border-radius: 2mm; }
+"""
+
+
+def jpeg_img(path, max_h):
+    # الصورة بحجم ثابت بالمليمتر: بعرض 194mm، أو أقل إن كانت أطول من المساحة (max_h)
+    from PIL import Image
+    import io
+    im = Image.open(path).convert('RGB')
+    w = 194.0; h = w * im.height / im.width
+    if h > max_h: w, h = w * max_h / h, max_h
+    b = io.BytesIO()
+    im.save(b, 'JPEG', quality=ANS_JPEG_Q, optimize=True)
+    return f'<img src="data:image/jpeg;base64,{base64.b64encode(b.getvalue()).decode()}" style="width:{w:.2f}mm;height:{h:.2f}mm" alt="">' 
+
+
+def build_answers(ctx, app, fonts, g):
+    D = app.evaluate("g => ({ name: MK_DATA[g].name, dir: MK_DATA[g].dir, models: MK_DATA[g].models, n: MK_DATA[g].h.map(x => x.length), em: MK_EM, ord: MK_ORD })", g)
+    pages = [f'<section class="ap cv">{jpeg_img(ROOT / D["dir"] / "cover.webp", 276)}</section>']
+    for m, title in enumerate(D['models'], 1):
+        n = D['n'][m - 1]
+        for k in range(1, n + 1):
+            rh = (f'<div class="rh"><span>{D["em"][m - 1]} <b>النموذج المتوقع {D["ord"][m - 1]}</b> · {title} · <span class="ok">نموذج الإجابة</span></span>'
+                  f'<span>{D["name"]} · صفحة {k} من {n}</span></div>')
+            pages.append(f'<section class="ap" data-m="{m}">{rh}{jpeg_img(ROOT / D["dir"] / f"m{m}-{k}.webp", 266)}</section>')
+    html = f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>نماذج اختبارات فاينال تجريبية مع الإجابات - {D["name"]}</title><style>{fonts}{ANS_CSS}</style></head><body>{''.join(pages)}</body></html>"""
+    pg = ctx.new_page()
+    pg.set_viewport_size({'width': 794, 'height': 1123})
+    pg.set_content(html, wait_until='networkidle')
+    pg.evaluate('document.fonts.ready')
+    pg.evaluate('Promise.all([...document.images].map(i => i.decode()))')
+    opts = dict(format='A4', print_background=True, prefer_css_page_size=True,
+                display_header_footer=True, header_template='<span></span>', footer_template=FOOT)
+    out = OUT / f'answers-{g}.pdf'
+    pg.pdf(path=str(out), **opts)
+    print(out.relative_to(ROOT), f'{out.stat().st_size / 1024:.0f} KB', f'pages={len(pages)} (want {1 + sum(D["n"])})')
+    for m in range(1, len(D['models']) + 1):
+        pg.evaluate("m => document.querySelectorAll('.ap').forEach(p => p.style.display = +p.dataset.m === m ? '' : 'none')", m)
+        one = OUT / f'answers-{g}-m{m}.pdf'
+        pg.pdf(path=str(one), **opts)
+        print('  ', one.relative_to(ROOT), f'{one.stat().st_size / 1024:.0f} KB')
+    pg.close()
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     fonts = font_css() + app_math_css()
@@ -331,6 +390,7 @@ def main():
                 print('  ', one.relative_to(ROOT), f'{one.stat().st_size / 1024:.0f} KB')
             pg.evaluate("() => { document.querySelector('.cover').style.display = ''; document.querySelectorAll('.pg').forEach(p => p.style.display = ''); }")
             pg.close()
+            build_answers(ctx, app, fonts, g)
         b.close()
     srv.shutdown()
 

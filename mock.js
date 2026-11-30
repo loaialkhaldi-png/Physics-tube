@@ -61,7 +61,7 @@ function vMock() {
           <span class="mk-meta"><span>${best != null ? `أفضل نتيجة: <b>${mkNum(best)} من 54</b>` : 'اختبار تفاعلي · الدرجة من 54'}</span></span></span>
         <span class="mk-st">${going ? 'تابع' : ok ? 'أعد' : 'ابدأ'}</span></button>
       <div class="mk-pdfs"><button class="mk-pdf" data-go="mockm:${g}:${m}">📄 نموذج الإجابة (${ar(mkPages(g, m))} صفحات)</button>
-        <button class="mk-pdf mk-pdfq" data-act="mk-qpdf" data-g="${g}" data-m="${m}">📥 الأسئلة PDF</button></div></div>`;
+        <button class="mk-pdf mk-pdfq" data-act="mk-pdfs" data-g="${g}" data-m="${m}">🖨️ PDF للطباعة</button></div></div>`;
   };
   return `<div class="view push mk">${navBar()}
     <section class="mk-hero">
@@ -75,8 +75,8 @@ function vMock() {
     <div class="mk-prog"><div class="mk-prog-t"><b>النماذج التي أنهيتها</b><span>${ar(done.length)} من 5</span></div><span class="mk-bar"><i style="width:${pct}%"></i></span></div>
     <h2 class="sec">النماذج الخمسة <small>اضغط على النموذج لتبدأ الاختبار</small></h2>
     <div class="mk-list">${D.models.map(card).join('')}</div>
-    <button class="mk-qpdf" data-act="mk-qpdf" data-g="${g}"><span class="mk-qpdf-ic" aria-hidden="true">📥</span>
-      <span class="t"><b>حمّل أسئلة النماذج الخمسة</b><small>ملف PDF · الأسئلة فقط بدون إجابات · للطباعة والحل على الورق</small></span><span class="mk-qpdf-go">تحميل</span></button>
+    <button class="mk-qpdf" data-act="mk-pdfs" data-g="${g}" data-m="0"><span class="mk-qpdf-ic" aria-hidden="true">🖨️</span>
+      <span class="t"><b>حمّل النماذج الخمسة PDF</b><small>الأسئلة فقط، أو الأسئلة مع الإجابات · للطباعة والحل على الورق</small></span><span class="mk-qpdf-go">اختر</span></button>
     <button class="mk-cover" data-act="mk-zoom" data-g="${g}" data-m="0" data-p="1"><img src="${mkSrc(g, 0)}" width="1191" height="1576" alt="" loading="lazy" decoding="async"><span><b>غلاف النماذج</b><small>معلومات النماذج وتوزيع الدرجات</small></span>${icon('chev')}</button>
     <div class="mk-units"><b>الوحدات المشمولة</b><div>${D.units.map(u => `<span>${esc(u)}</span>`).join('')}</div></div>
     <p class="mk-tip">💡 اكتب إجاباتك داخل ورقة الاختبار، وارسم العلاقات البيانية بإصبعك على المحاور. يصحّح التطبيق كل إجابة حسب نموذج الإجابة، ويمكنك مراجعة التصحيح وتعديل الدرجة.</p>
@@ -97,6 +97,7 @@ function vMockModel(g, m) {
       <div class="t"><b>${MK_EM[m - 1]} ${esc(mkTitle(g, m))}</b><small>${esc(D.models[m - 1])} · ${esc(D.short)}</small></div>
       <span class="mk-pc" id="mk-pc">1 / ${ar(n)}</span><span class="mk-rd"><i id="mk-rd"></i></span></div>
     <button class="mk-tox" data-go="mockx:${g}:${m}" data-replace="1">✍️ حلّ هذا النموذج تفاعلياً واحصل على درجتك من 54</button>
+    <button class="mk-apdf" data-act="mk-pdfs" data-g="${g}" data-m="${m}">🖨️ حمّل هذا النموذج PDF للطباعة <small>الأسئلة فقط أو مع الإجابات</small></button>
     <p class="mk-hint">اضغط على أي صفحة لتكبيرها · الإجابات الصحيحة مظلّلة بالأخضر</p>
     <div class="mk-pages">${pages}</div>
     <button class="mk-done ${ok ? 'ok' : ''}" data-act="mk-done" data-g="${g}" data-m="${m}">${ok ? '✓ راجعت هذا النموذج' : 'أنهيت مراجعة هذا النموذج'}</button>
@@ -131,7 +132,9 @@ function mkAct(act, el) {
     d[g] = xs.sort(); store.set('mkDone', d); render(false);
     toast(on ? (xs.length === 5 ? 'أحسنت! راجعت النماذج الخمسة كلها 🏆' : 'أحسنت! تم حفظ تقدّمك') : 'تم إلغاء العلامة');
   }
-  else if (act === 'mk-qpdf') { const g = el.dataset.g, m = +el.dataset.m || 0; if (MK_DATA[g] && needLogin(() => mkQPdf(g, m))) mkQPdf(g, m); }
+  else if (act === 'mk-pdfs') { const g = el.dataset.g, m = +el.dataset.m || 0; if (MK_DATA[g] && needLogin(() => mkPdfSheet(g, m))) mkPdfSheet(g, m); }
+  else if (act === 'mk-qpdf' || act === 'mk-qprint') { const g = el.dataset.g, m = +el.dataset.m || 0, k = el.dataset.k === 'a' ? 'a' : 'q';
+    if (MK_DATA[g] && needLogin(() => mkQPdf(g, m, k, act === 'mk-qprint'))) mkQPdf(g, m, k, act === 'mk-qprint'); }
   else if (act === 'mk-zoom') mkZoom(el.dataset.g, +el.dataset.m, +el.dataset.p);
   else if (act.startsWith('mk-x')) mkxAct(act, el);
   else if (act === 'mk-zclose') mkZoomClose();
@@ -141,16 +144,33 @@ function mkAct(act, el) {
   else if (act === 'mk-zout') mkZoomBy(1 / 1.6);
 }
 
-/* ملف أسئلة النماذج الخمسة بدون إجابات (mockpdf/questions-<صف>.pdf، يُبنى بـ tools/mock-questions-pdf.py من نفس أسئلة الاختبار التفاعلي) */
-// وملف لكل نموذج وحده (mockpdf/questions-<صف>-m<نموذج>.pdf، 7 صفحات بلا غلاف) لزر «الأسئلة PDF» بجانب «نموذج الإجابة»
-const mkQPdfSrc = (g, m) => m ? `mockpdf/questions-${g}-m${m}.pdf` : `mockpdf/questions-${g}.pdf`;
-function mkQPdf(g, m) {
+/* ملفات PDF للطباعة (تُبنى كلها بـ tools/mock-questions-pdf.py):
+   k = 'q' الأسئلة فقط بدون إجابات: mockpdf/questions-<صف>.pdf (النماذج الخمسة مع الغلاف) و questions-<صف>-m<نموذج>.pdf (7 صفحات)
+   k = 'a' الأسئلة مع الإجابات (صفحات «نموذج الإجابة» كما هي): mockpdf/answers-<صف>.pdf و answers-<صف>-m<نموذج>.pdf */
+const mkQPdfSrc = (g, m, k = 'q') => `mockpdf/${k === 'a' ? 'answers' : 'questions'}-${g}${m ? `-m${m}` : ''}.pdf`;
+const mkQPdfName = (g, m, k) => `${m ? `النموذج المتوقع ${MK_ORD[m - 1]}` : 'نماذج الفاينال التجريبية'} ${k === 'a' ? 'مع الإجابات' : '- الأسئلة فقط'} - ${MK_DATA[g].name}.pdf`;
+function mkQPdf(g, m, k = 'q', print = false) {
+  closeSheet();
+  if (print) {   // يفتح الملف في عارض PDF في نافذة جديدة، ومنه الطباعة (في الجوال: زر المشاركة ← طباعة)
+    const w = window.open(mkQPdfSrc(g, m, k), '_blank');
+    if (w) { try { w.opener = null; } catch (e) {} toast('يُفتح الملف الآن… اضغط زر الطباعة 🖨️ (في الجوال: زر المشاركة ثم «طباعة»)'); return; }
+    print = false;   // إن منع المتصفح فتح نافذة جديدة: يُحمَّل الملف بدلاً من ذلك، ويُطبع من التنزيلات
+  }
   const a = document.createElement('a');
-  a.href = mkQPdfSrc(g, m);
-  a.download = m ? `أسئلة النموذج المتوقع ${MK_ORD[m - 1]} - ${MK_DATA[g].name}.pdf` : `أسئلة نماذج الفاينال التجريبية - ${MK_DATA[g].name}.pdf`;
-  a.rel = 'noopener';
+  a.href = mkQPdfSrc(g, m, k); a.download = mkQPdfName(g, m, k); a.rel = 'noopener';
   document.body.appendChild(a); a.click(); a.remove();
-  toast('جارٍ تحميل ملف الأسئلة… ستجده في التنزيلات 📥');
+  toast(`جارٍ تحميل ${k === 'a' ? 'ملف الأسئلة مع الإجابات' : 'ملف الأسئلة'}… ستجده في التنزيلات 📥`);
+}
+// نافذة الاختيار: الأسئلة فقط أو الأسئلة مع الإجابات، ولكل ملف «تحميل» و«طباعة»
+function mkPdfSheet(g, m) {
+  const D = MK_DATA[g], n = m ? D.h[m - 1].length : 1 + D.h.reduce((s, x) => s + x.length, 0);
+  const row = (k, ic, t, d) => `<div class="mk-dlr ${k}"><span class="ic">${ic}</span><span class="t"><b>${t}</b><small>${d} · ${ar(n)} ${n > 2 && n < 11 ? 'صفحات' : 'صفحة'}</small></span>
+      <span class="bt"><button data-act="mk-qpdf" data-k="${k}" data-g="${g}" data-m="${m}">📥 تحميل</button><button data-act="mk-qprint" data-k="${k}" data-g="${g}" data-m="${m}">🖨️ طباعة</button></span></div>`;
+  sheet(`<div class="mk-dl"><h2>${m ? `${MK_EM[m - 1]} النموذج المتوقع ${MK_ORD[m - 1]}` : '📚 النماذج الخمسة'}</h2><p>${esc(m ? D.models[m - 1] : D.name)} · اختر الملف الذي تريده</p>
+    ${row('q', '📝', 'الأسئلة فقط', 'بدون إجابات · للحل على الورق')}
+    ${row('a', '✅', 'الأسئلة مع الإجابات', 'نموذج الإجابة كاملاً · للمراجعة والتصحيح')}
+    <p class="mk-dlh">💡 «تحميل» يحفظ الملف في جهازك. «طباعة» يفتح الملف، ثم اضغط زر الطباعة (في الجوال: زر المشاركة ثم «طباعة»).</p>
+    <button class="btn wide" data-act="close">إغلاق</button></div>`);
 }
 
 /* ---------- تكبير الصفحة: إصبعان للتكبير، إصبع للتحريك، ضغطتان للتكبير السريع ---------- */
