@@ -74,6 +74,8 @@ function vMock() {
     <div class="mk-prog"><div class="mk-prog-t"><b>النماذج التي أنهيتها</b><span>${ar(done.length)} من 5</span></div><span class="mk-bar"><i style="width:${pct}%"></i></span></div>
     <h2 class="sec">النماذج الخمسة <small>اضغط على النموذج لتبدأ الاختبار</small></h2>
     <div class="mk-list">${D.models.map(card).join('')}</div>
+    <button class="mk-qpdf" data-act="mk-qpdf" data-g="${g}"><span class="mk-qpdf-ic" aria-hidden="true">📥</span>
+      <span class="t"><b>حمّل أسئلة النماذج الخمسة</b><small>ملف PDF · الأسئلة فقط بدون إجابات · للطباعة والحل على الورق</small></span><span class="mk-qpdf-go">تحميل</span></button>
     <button class="mk-cover" data-act="mk-zoom" data-g="${g}" data-m="0" data-p="1"><img src="${mkSrc(g, 0)}" width="1191" height="1576" alt="" loading="lazy" decoding="async"><span><b>غلاف النماذج</b><small>معلومات النماذج وتوزيع الدرجات</small></span>${icon('chev')}</button>
     <div class="mk-units"><b>الوحدات المشمولة</b><div>${D.units.map(u => `<span>${esc(u)}</span>`).join('')}</div></div>
     <p class="mk-tip">💡 اكتب إجاباتك داخل ورقة الاختبار، وارسم العلاقات البيانية بإصبعك على المحاور. يصحّح التطبيق كل إجابة حسب نموذج الإجابة، ويمكنك مراجعة التصحيح وتعديل الدرجة.</p>
@@ -128,6 +130,7 @@ function mkAct(act, el) {
     d[g] = xs.sort(); store.set('mkDone', d); render(false);
     toast(on ? (xs.length === 5 ? 'أحسنت! راجعت النماذج الخمسة كلها 🏆' : 'أحسنت! تم حفظ تقدّمك') : 'تم إلغاء العلامة');
   }
+  else if (act === 'mk-qpdf') { const g = el.dataset.g; if (MK_DATA[g] && needLogin(() => mkQPdf(g))) mkQPdf(g); }
   else if (act === 'mk-zoom') mkZoom(el.dataset.g, +el.dataset.m, +el.dataset.p);
   else if (act.startsWith('mk-x')) mkxAct(act, el);
   else if (act === 'mk-zclose') mkZoomClose();
@@ -135,6 +138,15 @@ function mkAct(act, el) {
   else if (act === 'mk-zprev') mkZoomGo(-1);
   else if (act === 'mk-zin') mkZoomBy(1.6);
   else if (act === 'mk-zout') mkZoomBy(1 / 1.6);
+}
+
+/* ملف أسئلة النماذج الخمسة بدون إجابات (mockpdf/questions-<صف>.pdf، يُبنى بـ tools/mock-questions-pdf.py من نفس أسئلة الاختبار التفاعلي) */
+const mkQPdfSrc = g => `mockpdf/questions-${g}.pdf`;
+function mkQPdf(g) {
+  const a = document.createElement('a');
+  a.href = mkQPdfSrc(g); a.download = `أسئلة نماذج الفاينال التجريبية - ${MK_DATA[g].name}.pdf`; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('جارٍ تحميل ملف الأسئلة… ستجده في التنزيلات 📥');
 }
 
 /* ---------- تكبير الصفحة: إصبعان للتكبير، إصبع للتحريك، ضغطتان للتكبير السريع ---------- */
