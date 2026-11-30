@@ -60,9 +60,8 @@ function vMock() {
         <span class="t"><small>النموذج المتوقع ${MK_ORD[i]}</small><b>${esc(t)}</b>
           <span class="mk-meta"><span>${best != null ? `أفضل نتيجة: <b>${mkNum(best)} من 54</b>` : 'اختبار تفاعلي · الدرجة من 54'}</span></span></span>
         <span class="mk-st">${going ? 'تابع' : ok ? 'أعد' : 'ابدأ'}</span></button>
-      <div class="mk-pdfs"><button class="mk-pdf" data-go="mockm:${g}:${m}">📄 نموذج الإجابة (${ar(mkPages(g, m))} صفحات)</button>
-        <button class="mk-pdf mk-pdfq" data-act="mk-qpdf" data-k="q" data-g="${g}" data-m="${m}">📥 الأسئلة PDF</button>
-        <button class="mk-pdf mk-pdfa" data-act="mk-qpdf" data-k="a" data-g="${g}" data-m="${m}">✅ الأسئلة مع الإجابات PDF</button>
+      <div class="mk-pdfs"><button class="mk-pdf mk-pdfq" data-act="mk-qpdf" data-k="q" data-g="${g}" data-m="${m}">📥 الأسئلة PDF</button>
+        <button class="mk-pdf mk-pdfa" data-act="mk-qpdf" data-k="a" data-g="${g}" data-m="${m}">✅ الأسئلة والإجابات</button>
         <button class="mk-pdf mk-pdfp" data-act="mk-pdfs" data-g="${g}" data-m="${m}">🖨️ طباعة</button></div></div>`;
   };
   return `<div class="view push mk">${navBar()}
