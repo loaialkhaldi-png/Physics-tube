@@ -8,6 +8,7 @@
 ترتيب الصفحات (طلب المعلم): غلاف، ثم كل نموذج في 7 صفحات بالضبط:
   1) السؤال الأول (أ)   2) السؤال الأول (ب)   3) السؤال الثاني (أ و ب)   4–7) السؤال الثالث، الرابع، الخامس، السادس (كل سؤال صفحة).
 كل صفحة بارتفاع ثابت، وأماكن الكتابة تتمدد لتملأها؛ وإن زاد سؤال عن صفحته يُصغَّر خطه قليلاً حتى يتسع (fit()).
+التصميم والخط (Cairo) بنفس شكل صفحات «نموذج الإجابة» في mock11/ و mock12/ (طلب المعلم).
 
 التشغيل من جذر المستودع (بعد أي تعديل على mock-q11.js أو mock-q12.js):
     python3 tools/mock-questions-pdf.py
@@ -20,12 +21,12 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'mockpdf'
-FONT_PKG = '@fontsource/ibm-plex-sans-arabic'   # نفس خط التطبيق (IBM Plex Sans Arabic)
+FONT_PKG = '@fontsource/cairo'   # نفس خط «نموذج الإجابة» (Cairo من Google Fonts)
 PAGES_PER_MODEL = 7
 
 
 def font_css():
-    tmp = pathlib.Path(tempfile.gettempdir()) / 'pt-fonts'
+    tmp = pathlib.Path(tempfile.gettempdir()) / 'pt-fonts-cairo'
     files = tmp / 'package' / 'files'
     if not files.exists():
         tmp.mkdir(exist_ok=True)
@@ -34,10 +35,10 @@ def font_css():
         with tarfile.open(tgz) as t:
             t.extractall(tmp, **({'filter': 'data'} if hasattr(tarfile, 'data_filter') else {}))
     css = []
-    for w in (400, 500, 700):
+    for w in (400, 500, 600, 700, 800):
         for sub, rng in (('arabic', 'U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E'), ('latin', 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD')):
-            data = base64.b64encode((files / f'ibm-plex-sans-arabic-{sub}-{w}-normal.woff2').read_bytes()).decode()
-            css.append(f"@font-face{{font-family:'Plex';font-weight:{w};src:url(data:font/woff2;base64,{data}) format('woff2');unicode-range:{rng};}}")
+            data = base64.b64encode((files / f'cairo-{sub}-{w}-normal.woff2').read_bytes()).decode()
+            css.append(f"@font-face{{font-family:'Cairo';font-weight:{w};src:url(data:font/woff2;base64,{data}) format('woff2');unicode-range:{rng};}}")
     return '\n'.join(css)
 
 
@@ -48,75 +49,87 @@ def app_math_css():
 
 
 # يُنفَّذ داخل صفحة التطبيق: يستعمل MKQ و MK_DATA و MKG_GR و mkxIso و qtext و esc و fixRoots كما هي
+# التصميم على شكل «نموذج الإجابة» (صفحات mock11/ و mock12/): رأس داكن، أشرطة المجموعات، بطاقات الأسئلة، خيارات في مربعات 2×2، جداول، خط Cairo
 BUILD_JS = r"""
 (g) => {
-  const D = MK_DATA[g], Q = MKQ[g], ORD = MK_ORD, EORD = MKX_ORD, L = ['أ', 'ب', 'ج', 'د'], NP = %NP%;
+  const D = MK_DATA[g], Q = MKQ[g], ORD = MK_ORD, EORD = MKX_ORD, NP = %NP%;
   const T = t => qtext(mkxIso(t));
-  const fig = (n, cls = '') => n ? `<img class="fig ${cls}" src="mockfig/${n}.webp" alt="">` : '';
+  const fig = (n, cls = '') => n ? `<div class="fbox ${cls}"><img src="mockfig/${n}.webp" alt=""></div>` : '';
   const ans = (n, w = 1) => `<div class="ans" style="--n:${n};--w:${w}"></div>`;          // مكان كتابة بسطور منقّطة يتمدد ليملأ الصفحة
+  const tag = t => `<span class="tag">${t}</span>`;
   const sub = s => esc(s).replace(/_([A-Za-z0-9]+)/g, '<tspan baseline-shift="sub" font-size="72%">$1</tspan>');
   const axes = (y, x) => `<svg class="axes" viewBox="0 0 220 170" aria-hidden="true">
-      <path d="M34 150V18M34 150H204" stroke="#111827" stroke-width="2" fill="none"/>
-      <path d="M34 10l-5 10h10zM212 150l-10-5v10z" fill="#111827"/>
-      <text x="40" y="16" font-size="15" direction="ltr" text-anchor="start">${sub(y)}</text>
+      <path d="M34 150V18M34 150H204" stroke="#1E293B" stroke-width="2.2" fill="none"/>
+      <path d="M34 10l-5 10h10zM212 150l-10-5v10z" fill="#1E293B"/>
+      <text x="42" y="16" font-size="15" direction="ltr" text-anchor="start">${sub(y)}</text>
       <text x="206" y="168" font-size="15" direction="ltr" text-anchor="end">${sub(x)}</text>
       <text x="22" y="164" font-size="13">0</text></svg>`;
-  const head = (t, d) => `<div class="qh"><b>${t}</b><span>${d}</span></div>`;
+  const qh = (t, d) => `<div class="qh"><b>${t}</b><span class="pill">${d}</span></div>`;
+  const grp = (t, d, cls = '') => `<div class="grp ${cls}"><b>${t}</b><span>${d}</span></div>`;
+  const ln = l => esc(l).replace(/^\(([^)]*)\)/, '($1)');
 
   const part = p => {
-    if (p[0] === 'qa') return `<div class="it e" style="--g:2"><p><span class="lab">${esc(p[1])}</span> ${T(p[2])}</p>${ans(2)}</div>`;
-    if (p[0] === 'what') return `<div class="it e" style="--g:2"><p><span class="lab">${esc(p[1])}</span> ${T(p[2])}</p>
-      <div class="wl"><span>الحدث:</span>${ans(1, 0)}</div><div class="wl grow"><span>التفسير:</span>${ans(1)}</div></div>`;
-    if (p[0] === 'cmp') return `<div class="it e" style="--g:.6"><p><span class="lab">${esc(p[1])}</span> قارن حسب الجدول التالي:</p>
-      <table class="cmp"><tr><th>وجه المقارنة</th><th>${T(p[3][0][0])}</th><th>${T(p[3][1][0])}</th></tr>
-      <tr><td>${T(p[2])}</td><td></td><td></td></tr></table></div>`;
+    if (p[0] === 'qa') return `<div class="card e" style="--g:2"><div class="ch">${ln(p[1])}: ${T(p[2])}</div>
+      <div class="cb"><div class="wl grow">${tag(/علل/.test(p[1]) ? 'التعليل' : 'الإجابة')}${ans(2)}</div></div></div>`;
+    if (p[0] === 'what') return `<div class="card e" style="--g:2"><div class="ch">${ln(p[1])}: ${T(p[2])}</div>
+      <div class="cb"><div class="wl">${tag('الحدث')}${ans(1, 0)}</div><div class="wl grow">${tag('التفسير')}${ans(1)}</div></div></div>`;
+    if (p[0] === 'cmp') return `<div class="card e" style="--g:1"><div class="ch">${ln(p[1])} وجه المقارنة: ${T(p[2])}</div>
+      <div class="cb vs"><div class="col a"><b>${T(p[3][0][0])}</b><i></i></div><span class="mq">مقابل</span><div class="col b"><b>${T(p[3][1][0])}</b><i></i></div></div></div>`;
     if (p[0] === 'gr') { const G = (typeof MKG_GR === 'object' && MKG_GR[p[3]]) || ['y', 'x'];
-      return `<div class="gr"><p><span class="lab">${esc(p[1])}</span> ارسم العلاقة البيانية بين: <b>${T(p[2])}</b></p>${axes(G[0], G[1])}</div>`; }
-    if (p[0] === 'prob') return `<div class="it e prob" style="--g:4"><p><span class="lab">${esc(p[1])}</span> ${T(p[2])}</p>
-      <div class="pb"><div class="steps">${p[4].map((s, i) => `<div class="step"><p><b>${i + 1})</b> ${T(s[0])}</p>${ans(2)}</div>`).join('')}</div>${fig(p[3], 'pf')}</div></div>`;
+      return `<div class="gcard">${axes(G[0], G[1])}<p><b>${ln(p[1])}</b> ارسم العلاقة البيانية بين: ${T(p[2])}</p></div>`; }
+    if (p[0] === 'prob') return `<div class="card e prob" style="--g:4"><div class="ph"><p>${ln(p[1])}: ${T(p[2])}</p>${fig(p[3], 'pf')}</div>
+      <div class="steps">${p[4].map((s, i) => `<div class="step"><p class="sh">${i + 1}) ${T(s[0])}</p>${ans(2)}</div>`).join('')}</div></div>`;
     return '';
   };
   // الرسوم البيانية المتتالية تُجمع في صف واحد
   const parts = ps => { let h = '', grs = [];
-    const flush = () => { if (grs.length) { h += `<div class="grs">${grs.join('')}</div>`; grs = []; } };
+    const flush = () => { if (grs.length) { h += `<div class="grs n${grs.length}">${grs.join('')}</div>`; grs = []; } };
     ps.forEach(p => { if (p[0] === 'gr') grs.push(part(p)); else { flush(); h += part(p); } }); flush(); return h; };
 
   const model = (M, i) => {
-    const run = n => `<div class="run"><span>النموذج المتوقع ${ORD[i]} · ${esc(D.name)}</span><span>صفحة ${n} من ${NP}</span></div>`;
+    const run = n => `<div class="run"><span>${MK_EM[i]} النموذج المتوقع ${ORD[i]} · ${esc(D.models[i])}</span><span>${esc(D.name)} · صفحة ${n} من ${NP}</span></div>`;
     const page = (n, inner) => `<section class="pg" style="--mc:${MK_C[i]}">${n > 1 ? run(n) : ''}${inner}</section>`;
-    const mcq = M.mcq.map((q, k) => `<div class="it o"><p><span class="n">${k + 1}</span>${T(q[0])}</p>${fig(q[3])}
-        <div class="opts">${q[1].map((o, j) => `<span><i class="box"></i>${L[j]}) ${T(o)}</span>`).join('')}</div></div>`).join('');
-    const tf = M.tf.map((q, k) => `<div class="it o row"><span class="pr">(&emsp;&ensp;)</span><div><p><span class="n">${k + 1}</span>${T(q[0])}</p>${fig(q[2])}</div></div>`).join('');
-    const terms = M.terms.map((q, k) => `<div class="it o"><p><span class="n">${k + 1}</span>${T(q[0])} <span class="br">(<span class="gap"></span>)</span></p></div>`).join('');
-    const fill = M.fill.map((q, k) => `<div class="it o"><p><span class="n">${k + 1}</span>${T(q[0]).replace('……', '<span class="gap"></span>')}</p></div>`).join('');
-    const ess = (E, qi) => head(`السؤال ${EORD[qi]}: <small>${esc(E.t)}</small>`, '10 درجات') + parts(E.p);
+    const mcq = M.mcq.map((q, k) => `<div class="card o mcq"><div class="qm"><p class="qt"><span class="qn">${k + 1}.</span> ${T(q[0])}</p>
+        <div class="opts">${q[1].map(o => `<span class="opt"><i class="box"></i><span>${T(o)}</span></span>`).join('')}</div></div>${fig(q[3])}</div>`).join('');
+    const tf = M.tf.map((q, k) => `<tr><td class="n">${k + 1}</td><td>${T(q[0])}${fig(q[2], 'tfig')}</td><td class="a"><i class="abox"></i></td></tr>`).join('');
+    const terms = M.terms.map((q, k) => `<tr><td class="n">${k + 1}</td><td>${T(q[0])}</td><td class="a"></td></tr>`).join('');
+    const fill = M.fill.map((q, k) => `<div class="card o fl"><p><span class="fn">${k + 1}.</span> ${T(q[0]).replace('……', '<span class="gap"></span>')}</p></div>`).join('');
+    const ess = (E, qi) => qh(`السؤال ${EORD[qi]}: <small>${esc(E.t)}</small>`, '10 درجات') + parts(E.p);
     return [
-      page(1, `<header class="mh"><div><small>${esc(D.name)} · الفصل الدراسي الأول</small><h2>النموذج المتوقع ${ORD[i]}</h2><p>${esc(D.models[i])}</p></div>
-        <div class="mm"><span>الدرجة: <b>54</b> · الزمن: <b>ساعتان وربع</b></span><span dir="ltr">${esc(D.consts)}</span><span>صفحة 1 من ${NP}</span></div></header>
-        <div class="who"><span>اسم الطالب: <i></i></span><span>الصف: <i></i></span><span>الدرجة: <i></i> / 54</span></div>
-        <div class="grp"><b>المجموعة الأولى: الأسئلة الموضوعية (إجبارية)</b><span>22 درجة</span></div>
-        ${head('السؤال الأول (أ): ضع علامة (✓) في المربع الواقع أمام أنسب إجابة:', '5 درجات')}${mcq}`),
-      page(2, `${head('السؤال الأول (ب): ضع علامة (✓) أمام العبارة الصحيحة وعلامة (✗) أمام غير الصحيحة:', '6 درجات')}${tf}`),
-      page(3, `${head('السؤال الثاني (أ): اكتب الاسم أو المصطلح العلمي الدال على كل عبارة:', '5 درجات')}${terms}
-        ${head('السؤال الثاني (ب): أكمل العبارات التالية بما يناسبها علمياً:', '6 درجات')}${fill}`),
-      ...M.ess.map((E, qi) => page(4 + qi, (qi ? '' : '<div class="grp"><b>المجموعة الثانية: الأسئلة المقالية (أجب عن ثلاثة أسئلة فقط من الأربعة)</b><span>30 درجة</span></div>')
+      page(1, `<header class="mh"><div class="mt"><h2>${MK_EM[i]} النموذج المتوقع ${ORD[i]} <small>(${esc(D.models[i])})</small></h2><span class="pill">الدرجة الكلية: 54 درجة</span></div>
+        <div class="mm"><span>المادة: الفيزياء – الصف ${esc(D.name)}</span><span>الفترة الدراسية الأولى</span><span>الزمن: ساعتان وربع</span><span>حيثما لزم اعتبر: <bdi dir="ltr">${esc(D.consts).replace(/ · /g, ' ، ')}</bdi></span></div></header>
+        <div class="who"><span>اسم الطالب: <i></i></span><span>الصف: <i></i></span><span>الدرجة: <i class="s"></i> / 54</span></div>
+        ${grp('المجموعة الأولى: الأسئلة الموضوعية (إجبارية)', '22 درجة')}
+        ${qh('السؤال الأول (أ): ضع علامة (✓) في المربع الواقع أمام أنسب إجابة:', '5 درجات')}${mcq}`),
+      page(2, `${qh('السؤال الأول (ب): ضع علامة (✓) أمام العبارة الصحيحة وعلامة (✗) أمام غير الصحيحة:', '6 درجات')}
+        <table class="tb tf"><thead><tr><th class="n">#</th><th>العبارة</th><th class="a">الإجابة</th></tr></thead><tbody>${tf}</tbody></table>`),
+      page(3, `${qh('السؤال الثاني (أ): اكتب الاسم أو المصطلح العلمي الدال على كل عبارة:', '5 درجات')}
+        <table class="tb tm"><thead><tr><th class="n">#</th><th>العبارة العلمية</th><th class="a">المصطلح العلمي</th></tr></thead><tbody>${terms}</tbody></table>
+        ${qh('السؤال الثاني (ب): أكمل العبارات التالية بما يناسبها علمياً:', '6 درجات')}<div class="fls">${fill}</div>`),
+      ...M.ess.map((E, qi) => page(4 + qi, (qi ? '' : grp('المجموعة الثانية: الأسئلة المقالية (أجب عن ثلاثة أسئلة فقط من الأربعة)', '30 درجة (10 لكل سؤال)', 'g2'))
         + ess(E, qi) + (qi === M.ess.length - 1 ? `<p class="end">انتهت أسئلة النموذج ${ORD[i]} · نموذج الإجابة وتصحيح إجاباتك في تطبيق Physics Tube</p>` : ''))),
     ].join('');
   };
 
+  const icon = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="15" y="9" width="34" height="44" rx="6" fill="none" stroke="#38BDF8" stroke-width="3.2"/>
+    <path d="M23 21h18M23 29h18M23 37h11" stroke="#FCD34D" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="45" cy="47" r="9" fill="#0B1736" stroke="#22C55E" stroke-width="3"/><text x="45" y="51.5" font-size="13" font-weight="800" fill="#22C55E" text-anchor="middle" font-family="Cairo">؟</text></svg>`;
   const cover = `<section class="cover">
-    <img class="logo" src="icons/icon-192.png" alt="">
-    <p class="brand">Physics Tube · فيزياء تيوب</p>
-    <span class="base">${esc(D.base)}</span>
-    <h1>نماذج اختبارات فاينال تجريبية</h1>
-    <p class="g">مادة الفيزياء · ${esc(D.name)} · الفصل الدراسي الأول</p>
-    <p class="noans">الأسئلة فقط · بدون إجابات</p>
-    <div class="stats"><span><b>5</b>نماذج</span><span><b>54</b>الدرجة</span><span><b>2:15</b>الزمن</span><span dir="ltr"><b style="font-size:13pt">${esc(D.consts)}</b><bdi dir="rtl">الثوابت</bdi></span></div>
-    <ol class="toc">${D.models.map((t, i) => `<li style="--mc:${MK_C[i]}"><b>النموذج ${ORD[i]}</b><span>${esc(t)}</span><small>${NP} صفحات</small></li>`).join('')}</ol>
-    <div class="units"><b>الوحدات المشمولة</b><div>${D.units.map(u => `<span>${esc(u)}</span>`).join('')}</div></div>
-    <p class="how">📝 كل نموذج ${NP} صفحات: السؤال الأول (أ) ثم (ب)، ثم السؤال الثاني، ثم الأسئلة المقالية من الثالث إلى السادس (كل سؤال في صفحة). المجموعة الأولى (الموضوعية) إجبارية من 22 درجة، والمجموعة الثانية (المقالية) أجب فيها عن ثلاثة أسئلة من أربعة، 10 درجات لكل سؤال.<br>
-      ✅ بعد الحل: افتح النموذج نفسه في تطبيق Physics Tube لترى نموذج الإجابة، أو حلّه هناك ليصحّحه لك التطبيق.</p>
-    <p class="site" dir="ltr">physics-tube.com</p>
+    <div class="ctop"><div><p>دولة الكويت – وزارة التربية</p><p>الصف ${esc(D.name)} – الفصل الدراسي الأول</p><p>المجال الدراسي: الفيزياء</p></div>
+      <span class="cpill gold">المراجعة النهائية وليلة الامتحان</span></div>
+    <div class="cmid">
+      <span class="cic">${icon}</span>
+      <span class="cbase">${esc(D.base)}</span>
+      <h1>5 نماذج اختبارات متوقعة<br>في مادة الفيزياء</h1>
+      <p class="csub">مطابقة 100% لهيكل وتوزيع درجات الاختبار الرسمي لوزارة التربية</p>
+      <span class="cpill gold big">🎯 الأكثر تكراراً وتوقعاً لنهاية الفترة الدراسية الأولى</span>
+      <span class="cnoans">📝 ورقة الأسئلة فقط · بدون إجابات</span>
+    </div>
+    <ol class="ctoc">${D.models.map((t, i) => `<li style="--mc:${MK_C[i]}"><span>${MK_EM[i]}</span><b>النموذج ${ORD[i]}</b><em>${esc(t)}</em><small>${NP} صفحات</small></li>`).join('')}</ol>
+    <div class="cstats"><span><b>5</b>نماذج متكاملة</span><span><b>54</b>درجة لكل نموذج</span><span><b>${NP}</b>صفحات لكل نموذج</span><span><b>2:15</b>الزمن المعتمد</span></div>
+    <div class="cdist"><b>توزيع الدرجات والثوابت:</b><span>الموضوعي: 22 درجة • المقالي (3 من 4): 30 درجة</span><bdi dir="ltr">${esc(D.consts).replace(/ · /g, '  |  ')}</bdi></div>
+    <div class="cfoot"><span>${D.units.map(esc).join(' • ')}</span><span class="cpill green">ورقة الأسئلة (الطالب)</span></div>
+    <p class="chow">✅ بعد الحل: افتح النموذج نفسه في تطبيق Physics Tube لترى نموذج الإجابة، أو حلّه هناك ليصحّحه لك التطبيق · <b dir="ltr">physics-tube.com</b></p>
   </section>`;
   // نفس معالجة التطبيق للمعادلات: v_x و m₁ حرف سفلي، و √ جذر بخط، و ÷ كسر (fixRoots في index.html)
   const box = document.createElement('div');
@@ -144,78 +157,122 @@ CSS = r"""
 @page { size: A4; margin: 11mm 12mm 13mm; }
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { margin: 0; width: 186mm; font-family: 'Plex', 'DejaVu Sans', sans-serif; direction: rtl; color: #111827; font-size: 11.5pt; line-height: 1.7; }
+body { margin: 0; width: 186mm; font-family: 'Cairo', 'DejaVu Sans', sans-serif; direction: rtl; color: #0F172A; font-size: 11.5pt; line-height: 1.6; }
 p { margin: 0; }
 bdi.nw { white-space: nowrap; }
-.cover { height: 270mm; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4mm; padding-top: 6mm; }
-.cover .logo { width: 26mm; height: 26mm; border-radius: 6mm; }
-.cover .brand { font-weight: 700; color: #1D4ED8; letter-spacing: .02em; }
-.cover .base { font-size: 10pt; color: #92400E; background: #FEF3C7; border-radius: 99px; padding: 1mm 4mm; }
-.cover h1 { font-size: 27pt; margin: 2mm 0 0; line-height: 1.3; }
-.cover .g { font-size: 14pt; font-weight: 500; color: #374151; }
-.cover .noans { font-size: 13pt; font-weight: 700; color: #B91C1C; border: 1.5px solid #FCA5A5; background: #FEF2F2; border-radius: 3mm; padding: 1mm 6mm; }
-.cover .stats { display: flex; gap: 4mm; margin-top: 2mm; }
-.cover .stats span { display: grid; min-width: 28mm; padding: 2mm 4mm; border: 1px solid #E5E7EB; border-radius: 3mm; font-size: 9.5pt; color: #6B7280; }
-.cover .stats b { font-size: 17pt; color: #111827; line-height: 1.4; }
-.cover .toc { list-style: none; padding: 0; margin: 3mm 0 0; width: 138mm; display: grid; gap: 2mm; }
-.cover .toc li { display: flex; gap: 4mm; align-items: center; padding: 2mm 4mm; border: 1px solid #E5E7EB; border-right: 5px solid var(--mc); border-radius: 2.5mm; text-align: right; }
-.cover .toc b { min-width: 30mm; } .cover .toc span { flex: 1; color: #374151; } .cover .toc small { color: #6B7280; font-size: 9pt; }
-.cover .units { width: 150mm; }
-.cover .units div { display: flex; flex-wrap: wrap; justify-content: center; gap: 2mm; margin-top: 1.5mm; }
-.cover .units span { padding: .5mm 3.5mm; background: #EFF6FF; color: #1E3A8A; border-radius: 99px; font-size: 10pt; }
-.cover .how { width: 165mm; font-size: 10pt; color: #374151; text-align: right; background: #F9FAFB; border-radius: 3mm; padding: 3mm 5mm; }
-.cover .site { margin-top: auto; font-weight: 700; color: #1D4ED8; font-size: 13pt; }
+/* القيم والرموز داخل الجمل: شريحة رمادية صغيرة كما في نموذج الإجابة */
+.pg bdi[dir="ltr"] { display: inline-block; padding: 0 .3em; margin: 0 .12em; border-radius: .3em; background: #F1F5F9; font-size: .86em; font-weight: 700; line-height: 1.45; color: #0F172A; }
+.pg .mm bdi[dir="ltr"], .pg .run bdi[dir="ltr"] { background: none; padding: 0; margin: 0; font-size: 1em; color: inherit; }
 
-/* كل صفحة: ارتفاع ثابت، والمحتوى عمود مرن يوزّع المساحة الزائدة على أماكن الكتابة */
-.pg { break-before: page; height: 270mm; overflow: hidden; display: flex; flex-direction: column; font-size: calc(11.5pt * var(--k, 1)); }
-.run { flex: none; display: flex; justify-content: space-between; padding-bottom: .4em; margin-bottom: .2em; border-bottom: 1px solid #E5E7EB; font-size: .78em; color: #6B7280; }
-.mh { flex: none; display: flex; justify-content: space-between; align-items: flex-end; gap: 4mm; padding: .6em 1.2em .6em 1em; border-right: 6px solid var(--mc); background: #F8FAFC; border-radius: 2.5mm; }
-.mh small { color: #6B7280; font-size: .82em; }
-.mh h2 { margin: 0; font-size: 1.5em; line-height: 1.35; }
-.mh p { font-size: .92em; color: #374151; }
-.mh .mm { display: grid; gap: .1em; font-size: .82em; color: #374151; text-align: left; white-space: nowrap; }
-.who { flex: none; display: flex; gap: 6mm; margin: .7em 0 .2em; font-size: .87em; color: #374151; }
-.who i { display: inline-block; width: 38mm; border-bottom: 1px dotted #6B7280; }
-.who span:last-child i { width: 14mm; }
-.grp { flex: none; display: flex; justify-content: space-between; gap: 3mm; margin: .7em 0 .3em; padding: .35em 1em; background: #111827; color: #fff; border-radius: 2mm; font-size: .96em; }
-.qh { flex: none; display: flex; justify-content: space-between; gap: 3mm; margin: .8em 0 .2em; padding-bottom: .25em; border-bottom: 2px solid var(--mc); }
-.qh b { font-size: 1em; } .qh b small { font-weight: 500; color: #6B7280; font-size: .82em; }
-.qh span { flex: none; font-size: .82em; font-weight: 700; color: #374151; }
-.run + .qh, .run + .grp { margin-top: .4em; }
-.it { padding: .45em 0 .5em; border-bottom: 1px solid #F1F5F9; display: flex; flex-direction: column; }
-.it.o { flex: 1 1 auto; }                        /* الأسئلة الموضوعية: مسافات متساوية تملأ الصفحة (مكان للحل) */
-.it.e { flex: var(--g, 1) 1 auto; }
-.it.row { flex-direction: row; gap: 2mm; align-items: flex-start; }
-.it.row > div { flex: 1; }
-.n { display: inline-grid; place-items: center; width: 1.55em; height: 1.55em; margin-left: .5em; border-radius: 50%; background: #F1F5F9; font-size: .8em; font-weight: 700; vertical-align: .1em; }
-.pr { flex: none; font-weight: 700; padding-top: .05em; }
-.opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: .25em 3mm; margin: .35em 2em 0 0; }
-.opts span { display: flex; align-items: center; gap: .4em; }
-.box { flex: none; width: 1em; height: 1em; border: 1.4px solid #374151; border-radius: .2em; }
-.gap { display: inline-block; min-width: 34mm; border-bottom: 1.3px dotted #374151; margin: 0 1mm; vertical-align: -.25em; }
-.br { white-space: nowrap; margin-right: 1mm; }
-.br .gap { min-width: 40mm; }
-.fig { display: block; max-width: 62mm; max-height: 9.5em; margin: .35em auto 0; }
-.lab { font-weight: 700; color: #1F2937; margin-left: .25em; }
-/* مكان الكتابة يتمدد حسب --w، ثم تُرسم فيه سطور منقّطة كل 2em تملؤه (lines() في FIT_JS) */
-.ans { flex: var(--w, 1) 1 0; min-height: calc(2em * var(--n, 1)); margin-top: .1em; overflow: hidden; }
-.ans .ln { height: 2em; border-bottom: 1.1px dotted #9CA3AF; }
-.wl { display: flex; align-items: flex-end; gap: .5em; } .wl.grow { flex: 1 1 auto; align-items: stretch; }
-.wl > span { flex: none; font-weight: 700; font-size: .87em; padding-top: .9em; } .wl .ans { flex: 1; }
-.cmp { width: 100%; border-collapse: collapse; margin-top: .4em; font-size: .92em; }
-.cmp th, .cmp td { border: 1px solid #9CA3AF; padding: .35em .6em; text-align: center; vertical-align: middle; }
-.cmp th { background: #F3F4F6; }
-.cmp td { height: 3.4em; } .it.e .cmp { flex: 1 1 auto; } .cmp td:first-child { width: 34%; font-weight: 500; }
-.grs { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; padding: .5em 0; border-bottom: 1px solid #F1F5F9; }
-.gr p { font-size: .87em; line-height: 1.55; min-height: 3.2em; }
-.axes { display: block; width: 100%; max-height: 13em; height: auto; margin-top: .2em; font-family: 'Plex', sans-serif; }
-.axes text { fill: #111827; font-weight: 700; }
-.pb { flex: 1 1 auto; display: flex; gap: 4mm; align-items: stretch; }
-.steps { flex: 1; display: flex; flex-direction: column; }
-.step { flex: 1 1 auto; display: flex; flex-direction: column; margin-top: .35em; }
-.step p { font-weight: 500; }
-.pf { flex: none; align-self: flex-start; max-width: 56mm; max-height: 10em; margin: .4em 0 0; }
-.end { flex: none; margin-top: .6em; text-align: center; font-size: .8em; color: #6B7280; }
+/* ---------- الغلاف (بطاقة داكنة كغلاف نموذج الإجابة) ---------- */
+.cover { height: 270mm; overflow: hidden; border-radius: 6mm; padding: 8mm 10mm 6mm; color: #E2E8F0; display: flex; flex-direction: column; gap: 3.6mm;
+  background: radial-gradient(70mm 55mm at 18% 8%, rgba(56,189,248,.16), transparent 70%), radial-gradient(70mm 60mm at 85% 92%, rgba(250,204,21,.12), transparent 70%), linear-gradient(160deg, #0F1E45 0%, #13265A 45%, #0B1736 100%); }
+.ctop { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 4mm; border-bottom: 1px solid rgba(255,255,255,.14); }
+.ctop p { font-weight: 600; font-size: 11pt; line-height: 1.75; color: #F1F5F9; }
+.cpill { display: inline-block; padding: 1.2mm 5mm; border-radius: 99px; font-weight: 700; font-size: 10pt; }
+.cpill.gold { color: #FCD34D; border: 1.2px solid rgba(252,211,77,.35); background: rgba(255,255,255,.04); }
+.cpill.gold.big { font-size: 11pt; padding: 2mm 7mm; border-radius: 3mm; color: #E7C76A; }
+.cpill.green { background: #22C55E; color: #052E16; }
+.cmid { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2.6mm; padding-top: 1mm; }
+.cic { width: 21mm; height: 21mm; border-radius: 5mm; display: grid; place-items: center; background: #142A5C; border: 1.2px solid rgba(56,189,248,.35); }
+.cic svg { width: 15mm; height: 15mm; }
+.cbase { padding: 1.3mm 6mm; border-radius: 99px; background: linear-gradient(90deg, #0EA5E9, #14B8A6); color: #04202B; font-weight: 800; font-size: 10.5pt; }
+.cover h1 { margin: 0; font-size: 27pt; font-weight: 800; line-height: 1.3; color: #fff; }
+.csub { font-size: 13pt; color: #93C5FD; }
+.cnoans { padding: 1.5mm 6mm; border-radius: 3mm; background: rgba(244,63,94,.14); border: 1.2px solid rgba(251,113,133,.5); color: #FDA4AF; font-weight: 800; font-size: 12pt; }
+.ctoc { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6mm; }
+.ctoc li { display: flex; align-items: center; gap: 3mm; padding: 1mm 4mm; border-radius: 2.5mm; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-right: 4px solid var(--mc); }
+.ctoc b { min-width: 30mm; color: #fff; } .ctoc em { flex: 1; font-style: normal; color: #CBD5E1; } .ctoc small { color: #94A3B8; font-size: 9pt; }
+.cstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+.cstats span { display: grid; justify-items: center; padding: 2.5mm 2mm; border-radius: 3mm; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); font-size: 9.5pt; color: #CBD5E1; }
+.cstats b { font-size: 19pt; line-height: 1.35; color: #38BDF8; font-weight: 800; }
+.cdist { display: flex; align-items: center; gap: 4mm; padding: 2.5mm 5mm; border-radius: 3mm; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); font-size: 10pt; white-space: nowrap; }
+.cdist b { color: #FCD34D; } .cdist span { flex: 1; font-weight: 700; color: #fff; } .cdist bdi { font-weight: 700; color: #fff; }
+.cfoot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 4mm; padding-top: 4mm; border-top: 1px solid rgba(255,255,255,.14); font-size: 9.5pt; color: #94A3B8; }
+.chow { font-size: 9pt; color: #94A3B8; text-align: center; } .chow b { color: #7DD3FC; white-space: nowrap; }
+
+/* ---------- كل صفحة: ارتفاع ثابت، والمحتوى عمود مرن يوزّع المساحة الزائدة على أماكن الكتابة ---------- */
+.pg { break-before: page; height: 270mm; overflow: hidden; display: flex; flex-direction: column; gap: 2.2mm; font-size: calc(11.5pt * var(--k, 1)); }
+.run { flex: none; display: flex; justify-content: space-between; padding: 0 1mm .35em; border-bottom: 1px solid #E2E8F0; font-size: .76em; font-weight: 600; color: #64748B; }
+
+/* رأس النموذج الداكن */
+.mh { flex: none; padding: .75em 1.1em .65em; border-radius: 3mm; border-right: 5px solid var(--mc); background: linear-gradient(135deg, #0F1E45, #1B2F66); color: #E2E8F0; }
+.mh .mt { display: flex; justify-content: space-between; align-items: center; gap: 3mm; padding-bottom: .45em; border-bottom: 1px solid rgba(255,255,255,.14); }
+.mh h2 { margin: 0; font-size: 1.42em; font-weight: 800; line-height: 1.45; color: #fff; } .mh h2 small { font-size: .82em; font-weight: 700; color: #fff; }
+.mh .pill { flex: none; background: transparent; padding: .15em .9em; border-radius: 99px; border: 1px solid rgba(255,255,255,.3); color: #FDE68A; font-weight: 700; font-size: .8em; }
+.mh .mm { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .2em 4mm; padding-top: .45em; font-size: .8em; font-weight: 600; color: #CBD5E1; }
+.who { flex: none; display: flex; justify-content: space-between; gap: 4mm; padding: .45em 1em; border: 1px solid #E2E8F0; border-radius: 2.5mm; font-size: .86em; font-weight: 600; color: #334155; }
+.who i { display: inline-block; width: 40mm; border-bottom: 1.2px dotted #64748B; } .who i.s { width: 13mm; }
+
+/* أشرطة المجموعات ورؤوس الأسئلة */
+.grp { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 3mm; padding: .45em 1em; border-radius: 2.5mm; background: #EFF6FF; border: 1px solid #DBEAFE; border-right: 4px solid #2563EB; color: #1E3A8A; font-size: .98em; }
+.grp b { font-weight: 800; } .grp span { flex: none; font-weight: 800; color: #1E40AF; }
+.grp.g2 { background: #ECFDF5; border-color: #A7F3D0; border-right-color: #10B981; color: #065F46; } .grp.g2 span { color: #047857; }
+.qh { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 3mm; padding: .4em 1em; border-radius: 2.5mm; background: #F8FAFC; border: 1px solid #E2E8F0; border-right: 4px solid #2563EB; }
+.qh b { font-weight: 800; font-size: .95em; } .qh b small { font-weight: 800; font-size: 1em; color: #0F172A; }
+.pill { flex: none; padding: .1em .75em; border-radius: 99px; background: #E5E7EB; color: #374151; font-weight: 700; font-size: .76em; }
+
+/* بطاقات الأسئلة */
+.card { border: 1px solid #E5E7EB; border-radius: 3mm; background: #fff; overflow: hidden; }
+.card.o { flex: 1 1 auto; }                     /* الأسئلة الموضوعية: البطاقات تتمدد بالتساوي لتملأ الصفحة (مكان للحل) */
+.card.e { flex: var(--g, 1) 1 auto; display: flex; flex-direction: column; }
+.mcq { display: flex; gap: 4mm; align-items: flex-start; padding: .55em .9em .65em; }
+.qm { flex: 1; min-width: 0; }
+.qt { font-weight: 700; font-size: 1.08em; line-height: 1.6; }
+.qn { font-weight: 800; margin-left: .2em; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: .4em 3mm; margin-top: .5em; }
+.opt { display: flex; align-items: center; gap: .55em; padding: .3em .8em; border: 1px solid #E5E7EB; border-radius: 2mm; background: #F9FAFB; font-size: .92em; font-weight: 600; }
+.box { flex: none; width: 1.05em; height: 1.05em; border: 1.6px solid #94A3B8; border-radius: .25em; background: #fff; }
+.fbox { flex: none; padding: 1.5mm; border: 1px solid #E5E7EB; border-radius: 2.5mm; background: #fff; }
+.fbox img { display: block; max-width: 52mm; max-height: 9em; }
+.fbox.tfig { display: inline-block; margin-top: .3em; } .fbox.tfig img { max-width: 48mm; max-height: 7em; }
+
+/* جداول الصواب والخطأ والمصطلحات */
+.tb { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #E5E7EB; border-radius: 3mm; overflow: hidden; }
+.tb.tf { flex: 1 1 auto; } .tb.tm { flex: 5 1 auto; }
+.tb th { background: #F1F5F9; padding: .45em .9em; text-align: right; font-weight: 800; font-size: 1em; border-bottom: 1.5px solid #E2E8F0; }
+.tb td { padding: .4em .9em; border-bottom: 1px solid #EEF2F7; vertical-align: middle; font-weight: 500; }
+.tb tr:last-child td { border-bottom: 0; }
+.tb .n { width: 2.4em; text-align: center; color: #2563EB; font-weight: 800; }
+.tb th.n { color: #0F172A; }
+.tb .a { border-right: 1px solid #EEF2F7; text-align: center; }
+.tf .a { width: 5.5em; } .tm .a { width: 30%; }
+.abox { display: inline-block; width: 2.1em; height: 2.1em; border: 1.5px solid #CBD5E1; border-radius: .45em; }
+.fls { flex: 6 1 auto; display: flex; flex-direction: column; gap: 1.6mm; }
+.fl { display: flex; align-items: center; padding: .4em .9em; }
+.fl p { font-weight: 500; line-height: 2; }
+.fn { color: #2563EB; font-weight: 800; margin-left: .25em; }
+.gap { display: inline-block; min-width: 32mm; border-bottom: 1.5px solid #64748B; margin: 0 1.2mm; vertical-align: -.25em; }
+
+/* الأسئلة المقالية */
+.ch { flex: none; padding: .5em .95em; background: #F8FAFC; border-bottom: 1px solid #EEF2F7; font-weight: 800; font-size: 1.04em; line-height: 1.6; }
+.cb { flex: 1 1 auto; display: flex; flex-direction: column; padding: .3em .95em .45em; }
+.tag { flex: none; align-self: flex-start; margin-top: .6em; padding: 0 .65em; border-radius: .35em; background: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8; font-size: .76em; font-weight: 800; line-height: 1.75; }
+.wl { display: flex; align-items: flex-end; gap: .6em; } .wl:not(.grow) .tag { align-self: flex-end; margin: 0 0 .3em; } .wl.grow { flex: 1 1 auto; align-items: stretch; } .wl .ans { flex: 1; }
+.vs { flex-direction: row; align-items: stretch; gap: 3mm; padding: .55em .95em .65em; }
+.vs .col { flex: 1; display: flex; flex-direction: column; border: 1px solid #E5E7EB; border-radius: 2.5mm; overflow: hidden; }
+.vs .col b { padding: .3em .6em; text-align: center; font-weight: 800; font-size: .92em; border-bottom: 1px solid #E5E7EB; }
+.vs .col.a b { background: #EFF6FF; color: #1D4ED8; } .vs .col.b b { background: #ECFDF5; color: #047857; }
+.vs .col i { flex: 1 1 auto; min-height: 2.4em; }
+.mq { flex: none; align-self: center; display: grid; place-items: center; width: 2.9em; height: 2.9em; border-radius: 50%; background: #F1F5F9; border: 1px solid #E2E8F0; color: #475569; font-size: .72em; font-weight: 800; }
+.grs { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+.grs.n2 { grid-template-columns: repeat(2, 1fr); } .grs.n1 { grid-template-columns: 1fr; }
+.gcard { border: 1px solid #E5E7EB; border-radius: 3mm; padding: 1.5mm 2.5mm 2mm; background: #fff; }
+.gcard p { font-size: .82em; font-weight: 600; line-height: 1.55; text-align: center; min-height: 3.1em; color: #334155; } .gcard p b { color: #0F172A; }
+.axes { display: block; width: 100%; max-height: 11.5em; height: auto; font-family: 'Cairo', sans-serif; }
+.axes text { fill: #1E293B; font-weight: 700; }
+.prob { flex: 4 1 auto; }
+.ph { flex: none; display: flex; gap: 4mm; align-items: flex-start; padding: .55em .95em; background: #F8FAFC; border-bottom: 1px solid #EEF2F7; }
+.ph p { flex: 1; font-weight: 800; font-size: 1.04em; line-height: 1.75; }
+.ph .fbox img { max-width: 50mm; max-height: 8.5em; }
+.steps { flex: 1 1 auto; display: flex; flex-direction: column; }
+.step { flex: 1 1 auto; display: flex; flex-direction: column; padding: .3em .95em .35em; border-top: 1px dashed #E2E8F0; }
+.step:first-child { border-top: 0; }
+.sh { color: #1E3A8A; font-weight: 800; font-size: 1.04em; }
+.end { flex: none; text-align: center; font-size: .8em; font-weight: 600; color: #64748B; }
+/* مكان الكتابة يتمدد حسب --w، ثم تُرسم فيه سطور منقّطة كل 2em تملؤه (FIT_JS) */
+.ans { flex: var(--w, 1) 1 0; min-height: calc(2em * var(--n, 1)); overflow: hidden; }
+.ans .ln { height: 2em; border-bottom: 1.1px dotted #94A3B8; }
 """
 
 FOOT = """<div style="width:100%;font-size:8px;color:#6b7280;text-align:center;font-family:sans-serif">
