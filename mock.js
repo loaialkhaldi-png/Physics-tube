@@ -69,7 +69,7 @@ function vMock() {
       <span class="mk-ic">${MK_ART}</span>
       <span class="mk-base">${esc(D.base)}</span>
       <h1>نماذج اختبارات فاينال تجريبية</h1>
-      <p>5 نماذج متوقعة في مادة الفيزياء<br>${esc(D.name)} · الفصل الدراسي الأول<br>مطابقة 100% لهيكل وتوزيع درجات الاختبار الرسمي لوزارة التربية</p>
+      <p>5 نماذج متوقعة في مادة الفيزياء<br>${esc(D.name)} · الفصل الدراسي الأول</p>
       <div class="mk-stats"><span><b>5</b><small>نماذج متكاملة</small></span><span><b>54</b><small>الدرجة الكلية</small></span><span><b>2:15</b><small>الزمن</small></span><span><b>100%</b><small>محلولة</small></span></div>
       <div class="mk-dist"><span>📝 الموضوعي: <b>22</b></span><span>✍️ المقالي (3 من 4): <b>30</b></span><span>🎯 النتيجة النهائية من <b>54</b></span><span dir="ltr">${D.consts}</span></div>
     </section>

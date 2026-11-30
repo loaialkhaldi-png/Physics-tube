@@ -43,6 +43,19 @@ def font_css():
     return '\n'.join(css)
 
 
+def tinos_css():
+    # خط كلمة «Physics Tube» في الشعار (Tinos من Google Fonts، بشكل خط أيقونة التطبيق)
+    tmp = pathlib.Path(tempfile.gettempdir()) / 'pt-fonts-tinos'
+    files = tmp / 'package' / 'files'
+    if not files.exists():
+        tmp.mkdir(exist_ok=True)
+        subprocess.run(['npm', 'pack', '@fontsource/tinos', '--silent'], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
+        with tarfile.open(next(tmp.glob('*.tgz'))) as t:
+            t.extractall(tmp, **({'filter': 'data'} if hasattr(tarfile, 'data_filter') else {}))
+    data = base64.b64encode((files / 'tinos-latin-700-normal.woff2').read_bytes()).decode()
+    return f"@font-face{{font-family:'Tinos';font-weight:700;src:url(data:font/woff2;base64,{data}) format('woff2');}}"
+
+
 def app_math_css():
     # قواعد شكل الجذر والكسر والحرف السفلي كما في index.html
     keep = ('.rt', '.fr', 'code sub')
@@ -112,17 +125,14 @@ BUILD_JS = r"""
     ].join('');
   };
 
-  const icon = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="15" y="9" width="34" height="44" rx="6" fill="none" stroke="#38BDF8" stroke-width="3.2"/>
-    <path d="M23 21h18M23 29h18M23 37h11" stroke="#FCD34D" stroke-width="3.2" stroke-linecap="round"/>
-    <circle cx="45" cy="47" r="9" fill="#0B1736" stroke="#22C55E" stroke-width="3"/><text x="45" y="51.5" font-size="13" font-weight="800" fill="#22C55E" text-anchor="middle" font-family="Cairo">؟</text></svg>`;
   const cover = `<section class="cover">
     <div class="ctop"><div><p>دولة الكويت – وزارة التربية</p><p>الصف ${esc(D.name)} – الفصل الدراسي الأول</p><p>المجال الدراسي: الفيزياء</p></div>
       <span class="cpill gold">المراجعة النهائية وليلة الامتحان</span></div>
     <div class="cmid">
-      <span class="cic">${icon}</span>
+      <img class="clogo" src="icons/icon-512.png" alt="Physics Tube">
       <span class="cbase">${esc(D.base)}</span>
       <h1>5 نماذج اختبارات متوقعة<br>في مادة الفيزياء</h1>
-      <p class="csub">مطابقة 100% لهيكل وتوزيع درجات الاختبار الرسمي لوزارة التربية</p>
+      <p class="cmark" dir="ltr"><span>Physics</span><b>Tube</b></p>
       <span class="cpill gold big">🎯 الأكثر تكراراً وتوقعاً لنهاية الفترة الدراسية الأولى</span>
       <span class="cnoans">📝 ورقة الأسئلة فقط · بدون إجابات</span>
     </div>
@@ -175,11 +185,11 @@ bdi.nw { white-space: nowrap; }
 .cpill.gold.big { font-size: 11pt; padding: 2mm 7mm; border-radius: 3mm; color: #E7C76A; }
 .cpill.green { background: #22C55E; color: #052E16; }
 .cmid { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2.6mm; padding-top: 1mm; }
-.cic { width: 21mm; height: 21mm; border-radius: 5mm; display: grid; place-items: center; background: #142A5C; border: 1.2px solid rgba(56,189,248,.35); }
-.cic svg { width: 15mm; height: 15mm; }
+.clogo { width: 23mm; height: 23mm; border-radius: 5.2mm; box-shadow: 0 0 0 .8mm rgba(255,255,255,.2), 0 2mm 5mm rgba(0,0,0,.35); }
+.cmark { display: flex; align-items: center; gap: 2.4mm; font: 700 22pt/1 'Tinos', serif; color: #fff; }
+.cmark b { font-weight: 700; background: #E0452B; padding: .7mm 2.8mm 1.3mm; border-radius: 1.8mm; }
 .cbase { padding: 1.3mm 6mm; border-radius: 99px; background: linear-gradient(90deg, #0EA5E9, #14B8A6); color: #04202B; font-weight: 800; font-size: 10.5pt; }
 .cover h1 { margin: 0; font-size: 27pt; font-weight: 800; line-height: 1.3; color: #fff; }
-.csub { font-size: 13pt; color: #93C5FD; }
 .cnoans { padding: 1.5mm 6mm; border-radius: 3mm; background: rgba(244,63,94,.14); border: 1.2px solid rgba(251,113,133,.5); color: #FDA4AF; font-weight: 800; font-size: 12pt; }
 .ctoc { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6mm; }
 .ctoc li { display: flex; align-items: center; gap: 3mm; padding: 1mm 4mm; border-radius: 2.5mm; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-right: 4px solid var(--mc); }
@@ -340,7 +350,7 @@ def build_answers(ctx, app, fonts, g):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    fonts = font_css() + app_math_css()
+    fonts = font_css() + tinos_css() + app_math_css()
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
     handler = functools.partial(Quiet, directory=str(ROOT))
