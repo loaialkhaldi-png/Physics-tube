@@ -11,7 +11,8 @@
 
 التشغيل من جذر المستودع (بعد أي تعديل على mock-q11.js أو mock-q12.js):
     python3 tools/mock-questions-pdf.py
-الناتج: mockpdf/questions-g11.pdf و mockpdf/questions-g12.pdf
+الناتج: mockpdf/questions-g11.pdf و mockpdf/questions-g12.pdf (النماذج الخمسة مع الغلاف)،
+وملف لكل نموذج وحده mockpdf/questions-g11-m1.pdf … questions-g12-m5.pdf (7 صفحات، لزر «الأسئلة PDF» في بطاقة النموذج).
 """
 import base64, functools, http.server, pathlib, subprocess, sys, tarfile, tempfile, threading
 
@@ -260,6 +261,18 @@ def main():
             print(out.relative_to(ROOT), f'{out.stat().st_size / 1024:.0f} KB', f'pages={len(fit) + 1} (want {want})',
                   'shrunk:', [(f['i'] // PAGES_PER_MODEL + 1, f['i'] % PAGES_PER_MODEL + 1, f['k']) for f in shrunk],
                   'STILL OVERFLOWING:' if bad else '', bad if bad else '')
+            # ملف لكل نموذج (زر «الأسئلة PDF» بجانب «نموذج الإجابة» في بطاقة النموذج):
+            # نفس الصفحات بعد ضبطها، بلا غلاف، وترقيم الصفحات من 1 إلى 7
+            for m in range(1, models + 1):
+                pg.evaluate("""([m, NP]) => {
+                  document.querySelector('.cover').style.display = 'none';
+                  document.querySelectorAll('.pg').forEach((p, i) => p.style.display = Math.floor(i / NP) + 1 === m ? '' : 'none');
+                }""", [m, PAGES_PER_MODEL])
+                one = OUT / f'questions-{g}-m{m}.pdf'
+                pg.pdf(path=str(one), format='A4', print_background=True, prefer_css_page_size=True,
+                       display_header_footer=True, header_template='<span></span>', footer_template=FOOT)
+                print('  ', one.relative_to(ROOT), f'{one.stat().st_size / 1024:.0f} KB')
+            pg.evaluate("() => { document.querySelector('.cover').style.display = ''; document.querySelectorAll('.pg').forEach(p => p.style.display = ''); }")
             pg.close()
         b.close()
     srv.shutdown()

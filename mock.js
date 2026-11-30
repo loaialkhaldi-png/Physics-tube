@@ -60,7 +60,8 @@ function vMock() {
         <span class="t"><small>النموذج المتوقع ${MK_ORD[i]}</small><b>${esc(t)}</b>
           <span class="mk-meta"><span>${best != null ? `أفضل نتيجة: <b>${mkNum(best)} من 54</b>` : 'اختبار تفاعلي · الدرجة من 54'}</span></span></span>
         <span class="mk-st">${going ? 'تابع' : ok ? 'أعد' : 'ابدأ'}</span></button>
-      <button class="mk-pdf" data-go="mockm:${g}:${m}">📄 نموذج الإجابة (${ar(mkPages(g, m))} صفحات)</button></div>`;
+      <div class="mk-pdfs"><button class="mk-pdf" data-go="mockm:${g}:${m}">📄 نموذج الإجابة (${ar(mkPages(g, m))} صفحات)</button>
+        <button class="mk-pdf mk-pdfq" data-act="mk-qpdf" data-g="${g}" data-m="${m}">📥 الأسئلة PDF</button></div></div>`;
   };
   return `<div class="view push mk">${navBar()}
     <section class="mk-hero">
@@ -130,7 +131,7 @@ function mkAct(act, el) {
     d[g] = xs.sort(); store.set('mkDone', d); render(false);
     toast(on ? (xs.length === 5 ? 'أحسنت! راجعت النماذج الخمسة كلها 🏆' : 'أحسنت! تم حفظ تقدّمك') : 'تم إلغاء العلامة');
   }
-  else if (act === 'mk-qpdf') { const g = el.dataset.g; if (MK_DATA[g] && needLogin(() => mkQPdf(g))) mkQPdf(g); }
+  else if (act === 'mk-qpdf') { const g = el.dataset.g, m = +el.dataset.m || 0; if (MK_DATA[g] && needLogin(() => mkQPdf(g, m))) mkQPdf(g, m); }
   else if (act === 'mk-zoom') mkZoom(el.dataset.g, +el.dataset.m, +el.dataset.p);
   else if (act.startsWith('mk-x')) mkxAct(act, el);
   else if (act === 'mk-zclose') mkZoomClose();
@@ -141,10 +142,13 @@ function mkAct(act, el) {
 }
 
 /* ملف أسئلة النماذج الخمسة بدون إجابات (mockpdf/questions-<صف>.pdf، يُبنى بـ tools/mock-questions-pdf.py من نفس أسئلة الاختبار التفاعلي) */
-const mkQPdfSrc = g => `mockpdf/questions-${g}.pdf`;
-function mkQPdf(g) {
+// وملف لكل نموذج وحده (mockpdf/questions-<صف>-m<نموذج>.pdf، 7 صفحات بلا غلاف) لزر «الأسئلة PDF» بجانب «نموذج الإجابة»
+const mkQPdfSrc = (g, m) => m ? `mockpdf/questions-${g}-m${m}.pdf` : `mockpdf/questions-${g}.pdf`;
+function mkQPdf(g, m) {
   const a = document.createElement('a');
-  a.href = mkQPdfSrc(g); a.download = `أسئلة نماذج الفاينال التجريبية - ${MK_DATA[g].name}.pdf`; a.rel = 'noopener';
+  a.href = mkQPdfSrc(g, m);
+  a.download = m ? `أسئلة النموذج المتوقع ${MK_ORD[m - 1]} - ${MK_DATA[g].name}.pdf` : `أسئلة نماذج الفاينال التجريبية - ${MK_DATA[g].name}.pdf`;
+  a.rel = 'noopener';
   document.body.appendChild(a); a.click(); a.remove();
   toast('جارٍ تحميل ملف الأسئلة… ستجده في التنزيلات 📥');
 }
