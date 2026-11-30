@@ -452,8 +452,10 @@ function vMockX(g, m) {
   const ess = Q.ess.map((E, qi) => `<section class="mkx-ess" id="mkx-q${qi}">${sub(`السؤال ${MKX_ORD[qi]}: ${esc(E.t)}`, '10 درجات')}
       ${E.p.map((p, pi) => mkxItem(g, m, st, `e${qi}.${pi}`)).join('')}</section>`).join('');
   const answered = Q.mcq.filter((q, i) => st.a['m' + i] != null).length + Q.tf.filter((q, i) => st.a['t' + i] != null).length;
+  const sw = st.sub ? '' : `<button class="mkx-switch" data-act="mk-xswitch" data-g="${g}" data-m="${m}">${st.mode === 'exam' ? '✍️ غيّر إلى: تدرّب مع التصحيح الفوري' : '⏱️ غيّر إلى: اختبار حقيقي بالوقت'}</button>`;
   return `<div class="view push mk mkx" style="--mc:${MK_C[m - 1]}">${top(chip)}
     ${st.sub ? mkxResult(g, m, st) : `<p class="mk-hint">${st.mode === 'exam' ? '⏱️ اكتب إجاباتك في الأماكن المخصّصة وارسم العلاقات البيانية بإصبعك على المحاور. بعد التسليم يصحّح التطبيق إجاباتك حسب نموذج الإجابة.' : '✍️ تدريب: الاختيار والصواب يُصحَّحان فوراً. اكتب إجابتك ثم اضغط «صحّح إجابتي» لتقارنها بنموذج الإجابة.'}</p>`}
+    ${sw}
     <div class="mkx-grp"><b>المجموعة الأولى: الأسئلة الموضوعية (إجبارية)</b><span>22 درجة</span></div>
     ${sub('السؤال الأول (أ): ضع علامة (✓) في المربع الواقع أمام أنسب إجابة:', '5 درجات')}${keys('m', Q.mcq.length)}
     ${sub('السؤال الأول (ب): ضع علامة (✓) أمام العبارة الصحيحة وعلامة (✗) أمام غير الصحيحة:', '6 درجات')}${keys('t', Q.tf.length)}
@@ -462,7 +464,7 @@ function vMockX(g, m) {
     <div class="mkx-grp two"><b>المجموعة الثانية: الأسئلة المقالية (أجب عن ثلاثة أسئلة فقط من الأربعة)</b><span>30 درجة</span></div>
     ${ess}
     ${st.sub ? `<button class="mkx-totop" data-act="mk-xtop">⬆️ العودة إلى نتيجتك: ${mkNum(R.total)} من 54</button>`
-      : `<button class="mkx-submit" data-act="mk-xsub" data-g="${g}" data-m="${m}">${st.mode === 'exam' ? `✅ سلّم الاختبار <small>(أجبت ${answered} من 11 سؤال اختيار وصواب)</small>` : '✅ أنهيت التدريب، اعرض درجتي'}</button>`}
+      : `<button class="mkx-submit" data-act="mk-xsub" data-g="${g}" data-m="${m}">${st.mode === 'exam' ? `✅ سلّم الاختبار <small>(أجبت ${answered} من 11 سؤال اختيار وصواب)</small>` : '✅ أنهيت التدريب، اعرض درجتي'}</button>${sw}`}
   </div>`;
 }
 function mkxClock(g, m, st) {
@@ -513,7 +515,20 @@ function mkxAct(act, el) {
   if (!MK_DATA[g] || !mkxQ(g, m)) return;
   let st = mkxGet(g, m);
   const k = el.dataset.k, v = el.dataset.v != null ? +el.dataset.v : null;
-  if (act === 'mk-xstart') { mkxPut(g, m, { mode: el.dataset.mode === 'exam' ? 'exam' : 'learn', t0: Date.now(), a: {}, sub: 0 }); render(); return; }
+  if (act === 'mk-xstart') { if (el.closest('.sheet')) closeSheet(); mkxPut(g, m, { mode: el.dataset.mode === 'exam' ? 'exam' : 'learn', t0: Date.now(), a: {}, sub: 0 }); render(); return; }
+  // تغيير الطريقة أثناء الحل: من الاختبار بالوقت إلى التدريب (تبقى الإجابات)، أو من التدريب إلى اختبار جديد بالوقت
+  if (act === 'mk-xswitch' && st && !st.sub) {
+    sheet(st.mode === 'exam'
+      ? `<div class="lw-done"><div class="em">✍️</div><h2>تحويل إلى التدريب مع التصحيح الفوري؟</h2><p>يتوقف الوقت، وتبقى كل إجاباتك التي كتبتها، وتعرف إجابة كل سؤال مباشرة بعد حلّه.</p>
+        <button class="btn primary wide" data-act="mk-xtolearn" data-g="${g}" data-m="${m}">نعم، حوّل إلى التدريب</button>
+        <button class="btn wide" data-act="mk-xresetok" data-g="${g}" data-m="${m}" style="margin-top:8px">ابدأ من جديد واختر الطريقة</button>
+        <button class="btn wide" data-act="close" style="margin-top:8px">إلغاء</button></div>`
+      : `<div class="lw-done"><div class="em">⏱️</div><h2>بدء اختبار حقيقي بالوقت؟</h2><p>يبدأ اختبار جديد مدته ساعتان وربع، وتُمسح إجاباتك في التدريب لأن بعض الإجابات ظهرت لك.</p>
+        <button class="btn primary wide" data-act="mk-xstart" data-mode="exam" data-g="${g}" data-m="${m}">نعم، ابدأ الاختبار بالوقت</button>
+        <button class="btn wide" data-act="close" style="margin-top:8px">إلغاء</button></div>`);
+    return;
+  }
+  if (act === 'mk-xtolearn' && st && !st.sub) { closeSheet(); st.mode = 'learn'; mkxPut(g, m, st); render(); toast('صار الحل تدريباً مع التصحيح الفوري، وإجاباتك محفوظة'); return; }
   if (act === 'mk-xreset') {
     sheet(`<div class="lw-done"><div class="em">🔁</div><h2>إعادة الاختبار؟</h2><p>ستُمسح إجاباتك في هذا النموذج وتبدأ من جديد. أفضل نتيجة لك تبقى محفوظة.</p>
       <button class="btn primary wide" data-act="mk-xresetok" data-g="${g}" data-m="${m}">نعم، أعد الاختبار</button><button class="btn wide" data-act="close" style="margin-top:8px">إلغاء</button></div>`);
