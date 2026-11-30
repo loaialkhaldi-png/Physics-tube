@@ -407,6 +407,12 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bo
 .nhead .n { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
 .nhead .n .glyph { width: 26px; }
 .nhead .t { flex: 1; min-width: 0; display: grid; } .nhead .t small { color: var(--muted); font-size: 13px; }
+.nadd { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 24px); margin: 0 12px 12px; min-height: 46px; border-radius: 14px; border: 1.5px dashed rgba(255,165,58,.6); color: #FFC56B; background: transparent; font: inherit; font-size: 15px; font-weight: 700; }
+.nadd .ico { width: 18px; height: 18px; }
+.nadd:active { transform: scale(.98); }
+.nadd-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+.sheet.fsheet .editor { margin-top: 16px; }
+.sheet.fsheet .editor .btn { margin-top: 0; }
 .count { min-width: 26px; height: 26px; padding: 0 8px; border-radius: 13px; display: grid; place-items: center; background: rgba(47,140,255,.18); color: var(--accent); font-weight: 700; font-size: 13px; }
 .editor .ed-row .field { min-width: 0; }
 .editor select { width: 100%; min-height: 48px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); font: inherit; font-size: 15px; }
@@ -1006,7 +1012,7 @@ html[data-nav="tab"]::view-transition-new(root) { animation: vt-fade-in .3s cubi
   .sims { grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .g-list { grid-template-columns: repeat(2, 1fr); gap: 18px; }
   .view:has(> .unitgroup) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; align-items: start; }
-  .view:has(> .unitgroup) > .page-h { grid-column: 1 / -1; }
+  .view:has(> .unitgroup) > :is(.page-h, .chips, .nadd-hint) { grid-column: 1 / -1; }
 
   /* Experiment and game level: stage on one side, controls on the other */
   .view:has(> .stage), .view:has(> .g-stage) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(330px, 2fr); column-gap: 24px; align-items: start; grid-auto-flow: row dense; }
@@ -2179,7 +2185,7 @@ const unitFiles = u => u.files || parseFiles(u.pdf);
 const fileWord = n => n === 1 ? 'ملف واحد' : n === 2 ? 'ملفان' : n <= 10 ? `${n} ملفات` : `${n} ملفاً`;
 const fileTitle = f => f.title || FILE_KINDS[f.kind || 'other'].t;
 const isPdf = url => /\.pdf($|\?)/i.test(url) || /\/storage\/v1\/object\/public\/notes\//.test(url);
-async function saveFiles(key, list) { return saveRow(key, { pdf: list.length ? JSON.stringify(list) : '' }); }
+async function saveFiles(key, list) { const ok = await saveRow(key, { pdf: list.length ? JSON.stringify(list) : '' }); refreshFileSheet(); return ok; }
 async function uploadUnitFile(key, file, btn) {
   if (!file) return;
   const kind = (document.getElementById('uf-kind') || {}).value || 'other', title = ((document.getElementById('uf-title') || {}).value || '').trim();
@@ -2188,12 +2194,12 @@ async function uploadUnitFile(key, file, btn) {
   if (btn) { btn.classList.add('busy'); btn.lastChild.textContent = 'جارٍ الرفع…'; }
   const path = `${key}/${kind}-${Date.now()}.pdf`;
   const { error } = await db.storage.from('notes').upload(path, file, { contentType: 'application/pdf', upsert: false });
-  if (error) { toast(dbError(error)); render(false); return; }
+  if (error) { toast(dbError(error)); render(false); refreshFileSheet(); return; }
   const url = db.storage.from('notes').getPublicUrl(path).data.publicUrl;
   const list = unitFiles(UNIT_BY_ID[key]).concat([{ url, kind, title }]);
   if (await saveFiles(key, list)) toast(`تم رفع «${title || FILE_KINDS[kind].t}»`);
 }
-function filesEditor(unit) {
+function filesEditor(unit, pick = '') {
   const fs = unitFiles(unit), key = unit.id;
   return `<section class="editor" aria-label="ملفات الوحدة">
     <div class="ed-h"><b>ملفات الوحدة</b><span class="tag">وضع المعلم</span></div>
@@ -2205,7 +2211,7 @@ function filesEditor(unit) {
     </div>`; }).join('')}</div>` : '<p class="hint">لم تُرفع ملفات لهذه الوحدة بعد.</p>'}
     <div class="label" style="padding:0">إضافة ملف</div>
     <div class="ed-row">
-      <div class="field"><label for="uf-kind">نوع الملف</label><select id="uf-kind">${Object.entries(FILE_KINDS).map(([k, v]) => `<option value="${k}">${v.t}</option>`).join('')}</select></div>
+      <div class="field"><label for="uf-kind">نوع الملف</label><select id="uf-kind">${Object.entries(FILE_KINDS).map(([k, v]) => `<option value="${k}"${k === pick ? ' selected' : ''}>${v.t}</option>`).join('')}</select></div>
       <div class="field"><label for="uf-title">العنوان (اختياري)</label><input id="uf-title" maxlength="60" placeholder="مثال: مراجعة الفصل الأول"></div>
     </div>
     <div class="ed-row">
@@ -2215,6 +2221,25 @@ function filesEditor(unit) {
     </div>
     <div class="field"><label for="uf-url">رابط بدلاً من الرفع (Google Drive أو غيره)</label><input id="uf-url" type="url" inputmode="url" placeholder="https://..."></div>
   </section>`;
+}
+// Teacher mode, notes tab: the same file editor in a sheet, opened from «إضافة ملف» under each unit.
+let fileSheetKey = null;
+function fileSheetBody(unit, pick) {
+  return `<div class="grab"></div><h2>${esc(unit.title)}</h2><p>ارفع ملف PDF أو أضف رابطاً، ويظهر للطلاب في صفحة المذكرات فوراً.</p>
+    ${filesEditor(unit, pick)}
+    <button class="btn wide" data-act="close">تم</button>`;
+}
+function fileSheet(key) {
+  const unit = UNIT_BY_ID[key]; if (!unit) return;
+  fileSheetKey = key;
+  sheet(fileSheetBody(unit, S.fileKind && S.fileKind !== 'all' ? S.fileKind : '').replace('<div class="grab"></div>', ''), 'fsheet');
+}
+// After an upload / delete / move, redraw the open sheet in place (keeps the chosen file type).
+function refreshFileSheet() {
+  const sh = layer.querySelector('.sheet.fsheet'), unit = UNIT_BY_ID[fileSheetKey];
+  if (!sh || !unit) return;
+  const pick = (sh.querySelector('#uf-kind') || {}).value || '', top = sh.scrollTop;
+  sh.innerHTML = fileSheetBody(unit, pick); sh.scrollTop = top;
 }
 // Student view: one card per file, coloured by type.
 function fileCards(unit, cls = '') {
@@ -3478,6 +3503,7 @@ function vNotes() {
   const kinds = Object.keys(FILE_KINDS).filter(k => g.units.some(u => unitFiles(u).some(x => (x.kind || 'other') === k)));
   return `<div class="view">
     <div class="page-h"><h1>المذكرات والملفات</h1><p>${total ? `${fileWord(total)} في ${esc(g.name)}.` : `ملفات ${esc(g.name)} ستظهر هنا.`} غيّر الصف من الرئيسية لرؤية ملفات صف آخر.</p></div>
+    ${ADMIN ? `<p class="hint nadd-hint"><span class="tag">وضع المعلم</span> لرفع ملف، اضغط «إضافة ملف» تحت الوحدة التي تريدها.</p>` : ''}
     ${kinds.length > 1 ? `<div class="chips" role="group" aria-label="نوع الملف">
       <button class="chip-f" data-fkind="all" aria-pressed="${f === 'all'}">الكل</button>
       ${kinds.map(k => `<button class="chip-f" data-fkind="${k}" aria-pressed="${f === k}" style="--fc:${FILE_KINDS[k].c}">${FILE_KINDS[k].t}</button>`).join('')}
@@ -3488,6 +3514,7 @@ function vNotes() {
           <span class="t"><b>${esc(u.title)}</b><small>${u.unit ? esc(u.unit.split(':')[0]) + ' · ' : ''}${unitLabel(S.grade, i)}</small></span>
           <span class="end">${fs.length ? `<span class="count">${ar(fs.length)}</span>` : '<span class="soon">قريباً</span>'}</span></button>
         ${fs.length ? fileCards(Object.assign({}, u, { files: fs }), 'compact') : ''}
+        ${ADMIN ? `<button class="nadd" data-act="notes-add" data-key="${u.id}">${icon('plus')}إضافة ملف</button>` : ''}
       </div>`).join('')}</div>`; }).join('')}
   </div>`;
 }
@@ -5473,6 +5500,7 @@ document.addEventListener('click', e => {
     const list = unitFiles(UNIT_BY_ID[el.dataset.key]).slice(), j = +el.dataset.j; [list[j - 1], list[j]] = [list[j], list[j - 1]];
     saveFiles(el.dataset.key, list);
   }
+  else if (act === 'notes-add') fileSheet(el.dataset.key);
   else if (act === 'file-link') {
     const url = (document.getElementById('uf-url').value || '').trim(), kind = document.getElementById('uf-kind').value, title = document.getElementById('uf-title').value.trim();
     if (!/^https?:\/\//i.test(url)) return toast('الصق رابطاً كاملاً يبدأ بـ https://');
