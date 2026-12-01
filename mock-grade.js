@@ -136,8 +136,17 @@ function mkgLong(model, student) {
   const why = c || (v === 1 ? 'إجابتك تحتوي على الأفكار الأساسية في نموذج الإجابة' : v ? 'إجابتك ناقصة: قارنها بنموذج الإجابة' : 'إجابتك بعيدة عن نموذج الإجابة');
   return { v, why, hit: o.hit, miss: o.miss };
 }
+// بدائل نموذج الإجابة: «الكتلة أو الزمن أو المسافة» = ثلاث إجابات صحيحة، يكفي الطالب أن يكتب واحدة منها
+const mkgOr = m => String(m).split(/\s+أو\s+/).map(s => s.trim()).filter(Boolean);
 // إجابة قصيرة (مصطلح، إكمال، خانة مقارنة، الحدث): تُقبل أي صيغة من صيغ النموذج، مثل «الجول (J)» = «الجول» أو «J»
 function mkgShortOk(model, student) {
+  const parts = mkgOr(model);
+  if (parts.length > 1) {
+    let best = null;
+    parts.forEach(p => { const r = mkgShortOk(p, student); if (!best || (r.ok && !best.ok) || (r.ok === best.ok && (r.o.r || 0) > (best.o.r || 0))) best = r; });
+    if (!best.ok) best.o = Object.assign({}, best.o, { miss: [parts.join(' أو ').replace(/[()]/g, '')] });   // الناقص: أي واحدة من البدائل
+    return best;
+  }
   const m = String(model), alts = [m.replace(/\([^)]*\)/g, ' ').trim()];
   (m.match(/\(([^)]*)\)/g) || []).forEach(x => { const y = x.slice(1, -1).trim(); if (y && !/^[−+\-]$/.test(y)) alts.push(y); });
   let best = null;
@@ -151,7 +160,7 @@ function mkgShortOk(model, student) {
   // الأرقام في النموذج (مثل 180°) يجب أن تظهر في إجابة الطالب
   const nums = mkgNums(m), sn = mkgNums(student);
   if (best && nums.length && !best.c && nums.every(x => sn.some(y => Math.abs(x - y) < 1e-9))) best.ok = true;
-  return best || { ok: false, c: '', o: { hit: [], miss: [] } };
+  return best || { ok: false, c: '', o: { r: 0, hit: [], miss: [] } };
 }
 function mkgShort(model, student) {
   const b = mkgShortOk(model, student);
@@ -168,12 +177,21 @@ function mkgWhat(ev, ex, sEv, sEx) {
   return { v, why, hit: (a ? a.o.hit : []).concat(b.hit), miss: (a && !evOk ? a.o.miss : []).concat(b.miss) };
 }
 // المقارنة: خانتان
+// إذا كان في نموذج الإجابة بدائل («الكتلة أو الزمن أو المسافة») يكفي مثال واحد صحيح في كل خانة،
+// ولا يُقبل أن يكتب الطالب في الخانة مثالاً من الخانة الأخرى (مثل «المسافة والإزاحة» في الخانتين)
 function mkgCmp(m1, m2, s1, s2) {
   const a = s1 ? mkgShortOk(m1, s1) : null, b = s2 ? mkgShortOk(m2, s2) : null;
-  const ok1 = !!(a && (a.ok || (!a.c && mkgOverlap(m1, s1).r >= .5))), ok2 = !!(b && (b.ok || (!b.c && mkgOverlap(m2, s2).r >= .5)));
+  const near = (m, s) => Math.max(...mkgOr(m).map(p => mkgOverlap(p, s).r)) >= .5;
+  let ok1 = !!(a && (a.ok || (!a.c && near(m1, s1)))), ok2 = !!(b && (b.ok || (!b.c && near(m2, s2))));
+  let mix = '';
+  if (mkgOr(m1).length > 1 || mkgOr(m2).length > 1) {
+    if (ok1 && mkgShortOk(m2, s1).ok) { ok1 = false; mix = 'في الخانة الأولى'; }
+    if (ok2 && mkgShortOk(m1, s2).ok) { ok2 = false; mix = mix ? 'في الخانتين' : 'في الخانة الثانية'; }
+  }
   const v = ok1 && ok2 ? 1 : ok1 || ok2 ? .5 : 0;
-  const why = v === 1 ? 'الخانتان صحيحتان' : v ? `الخانة ${ok1 ? 'الثانية' : 'الأولى'} لا تطابق نموذج الإجابة` : 'الخانتان لا تطابقان نموذج الإجابة';
-  return { v, why, hit: [].concat(a ? a.o.hit : [], b ? b.o.hit : []), miss: [].concat(a && !ok1 ? a.o.miss : [], b && !ok2 ? b.o.miss : []) };
+  const why = mix ? `${mix} كتبت مثالاً من الخانة الأخرى` :
+    v === 1 ? 'الخانتان صحيحتان' : v ? `الخانة ${ok1 ? 'الثانية' : 'الأولى'} لا تطابق نموذج الإجابة` : 'الخانتان لا تطابقان نموذج الإجابة';
+  return { v, why, hit: [].concat(a ? a.o.hit : [], b ? b.o.hit : []), miss: [].concat(a && !ok1 && !mix ? a.o.miss : [], b && !ok2 && !mix ? b.o.miss : []) };
 }
 
 /* ---------------- المسائل: الناتج العددي ---------------- */
