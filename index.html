@@ -1612,6 +1612,7 @@ code sub, .rr sub, .fr sub, bdi sub { font-size: .68em; line-height: 0; vertical
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
 <script src="quiz-bank.js"></script>
 <script>
+try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
 /* =====================================================================
    ربط لوحة المعلم بـ Supabase
    الصق القيمتين من: Supabase → Project Settings → API
@@ -3338,8 +3339,8 @@ function vHome() {
       </span>
     </header>
     <div class="grade-row"><h1>${esc(g.name)}</h1><button class="link" data-act="grade">غيّر مرحلتك</button></div>
-    ${!S.last && !totalWatched() && !ADMIN ? startBlock() : ''}
     ${wheelHtml(g, lessons)}
+    ${!S.last && !totalWatched() && !ADMIN ? startBlock() : ''}
     ${typeof mkCard === 'function' ? mkCard() : ''}
     ${ADMIN ? `<button class="admin-bar" data-go="admin">${icon('chart')}<span>وضع المعلم: لوحة الإحصائيات والطلاب</span>${icon('chev')}</button>` : ''}
     ${noticeCard()}
