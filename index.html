@@ -3340,7 +3340,6 @@ function vHome() {
     </header>
     <div class="grade-row"><h1>${esc(g.name)}</h1><button class="link" data-act="grade">غيّر مرحلتك</button></div>
     ${wheelHtml(g, lessons)}
-    ${!S.last && !totalWatched() && !ADMIN ? startBlock() : ''}
     ${typeof mkCard === 'function' ? mkCard() : ''}
     ${ADMIN ? `<button class="admin-bar" data-go="admin">${icon('chart')}<span>وضع المعلم: لوحة الإحصائيات والطلاب</span>${icon('chev')}</button>` : ''}
     ${noticeCard()}
