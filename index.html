@@ -1247,6 +1247,66 @@ button.td-row:active, .td-who:active { transform: scale(.99); }
 :is(.prep-entry, .ach-entry, .lw-entry) .t { flex: 1; min-width: 0; display: grid; gap: 2px; } :is(.prep-entry, .ach-entry, .lw-entry) .t b { font-size: 18px; } :is(.prep-entry, .ach-entry, .lw-entry) .t small { color: rgba(255,255,255,.8); font-size: 13px; }
 :is(.prep-entry, .ach-entry, .lw-entry) .qb-go { color: #10132A; }
 .prep-entry .pr { position: relative; width: 54px; height: 54px; display: grid; place-items: center; flex: none; } .prep-entry .pr .ring { position: absolute; inset: 0; } .prep-entry .pr b { font-size: 13px; }
+/* «جهّزني للفاينال» — المراجعة النهائية للحادي عشر (final.js) */
+.fn-entry { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 16px; padding: 16px; border-radius: var(--r-md); text-align: right; overflow: hidden; border: 1px solid rgba(255,92,138,.42);
+  background: radial-gradient(120% 140% at 0% 100%, rgba(255,92,138,.4), transparent 60%), radial-gradient(90% 120% at 100% 0%, rgba(167,139,250,.42), transparent 60%), linear-gradient(160deg, #2C1356, #140A2C); box-shadow: 0 10px 30px -14px rgba(255,92,138,.65); }
+.fn-entry:active { transform: scale(.98); }
+.fn-entry .gi { width: 58px; height: 58px; border-radius: 17px; display: grid; place-items: center; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); flex: none; }
+.fn-entry .gi svg { width: 44px; height: 44px; animation: fn-bob 3.2s ease-in-out infinite; }
+@keyframes fn-bob { 50% { transform: translateY(-2px) rotate(-4deg); } }
+.fn-entry .t { flex: 1; min-width: 0; display: grid; gap: 3px; } .fn-entry .t b { font-size: 19px; line-height: 1.3; } .fn-entry .t small { color: rgba(255,255,255,.84); font-size: 13px; }
+.fn-new { justify-self: start; padding: 2px 9px; border-radius: 999px; background: linear-gradient(90deg, #FF5C8A, #FFB020); color: #2A0614; font-size: 11px; font-weight: 800; }
+.fn-mini { display: block; height: 5px; margin-top: 4px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; } .fn-mini i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #FF5C8A, #FFD27A); }
+.fn-entry .qb-go { color: #2C1356; }
+.fn code { font-family: "PT Digits", ui-monospace, "SF Mono", Menlo, monospace; direction: ltr; unicode-bidi: isolate; color: #9EC2FF; font-size: .94em; white-space: nowrap; }
+.fn-hero { position: relative; margin-top: 4px; padding: 18px 16px; border-radius: var(--r-lg); text-align: center; overflow: hidden; border: 1px solid rgba(255,255,255,.12);
+  background: radial-gradient(80% 60% at 15% 0%, rgba(255,92,138,.26), transparent 70%), radial-gradient(70% 60% at 90% 100%, rgba(167,139,250,.26), transparent 70%), linear-gradient(170deg, #2C1356, #120A26 70%); }
+.fn-hero > small { color: rgba(255,255,255,.75); font-size: 13px; font-weight: 700; } .fn-hero h1 { margin: 2px 0 0; font-size: 28px; font-weight: 800; } .fn-hero p { color: rgba(255,255,255,.8); }
+.fn-art svg { width: 70px; height: 70px; }
+.fn-gauge { position: relative; display: block; width: 150px; height: 150px; margin: 12px auto 4px; } .fn-gauge .ring { position: absolute; inset: 0; }
+.fn-gauge .v { position: absolute; inset: 0; display: grid; place-content: center; } .fn-gauge .v b { font-size: 36px; font-weight: 800; line-height: 1.1; } .fn-gauge .v small { color: rgba(255,255,255,.75); font-size: 13px; }
+.fn-lvl { font-weight: 700; margin-top: 2px; }
+.fn-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.fn-stats span { display: grid; padding: 8px 4px; border-radius: 14px; background: rgba(0,0,0,.25); } .fn-stats b { font-size: 20px; } .fn-stats small { color: rgba(255,255,255,.75); font-size: 12px; }
+.fn-main { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 14px; padding: 16px; border-radius: var(--r-md); text-align: right; color: #fff; background: linear-gradient(100deg, #FF5C8A, #A78BFA); box-shadow: 0 12px 26px -14px rgba(255,92,138,.8); }
+.fn-main.alt { background: var(--surface); border: 1px solid var(--line); box-shadow: none; margin-top: 10px; }
+.fn-main:active, .fn-mini-b:active, .fn-sec:active { transform: scale(.98); }
+.fn-main .e { font-size: 28px; flex: none; } .fn-main .t { flex: 1; min-width: 0; display: grid; } .fn-main b { font-size: 18px; } .fn-main small { font-size: 13px; opacity: .9; } .fn-main .ico { width: 20px; height: 20px; flex: none; }
+.fn-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.fn-mini-b { display: grid; gap: 2px; padding: 13px 12px; border-radius: 18px; text-align: right; background: var(--surface); border: 1px solid var(--line); } .fn-mini-b b { font-size: 16px; } .fn-mini-b small { color: var(--muted); font-size: 12.5px; }
+.fn-mini-b[aria-disabled="true"] { opacity: .55; }
+.fn-best { margin-top: 12px; text-align: center; color: #FFC83D; font-size: 14px; }
+.fn-secs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fn-sec { display: grid; gap: 4px; align-content: start; padding: 14px 12px; border-radius: 20px; text-align: right; background: linear-gradient(160deg, color-mix(in srgb, var(--sc) 22%, var(--surface)), var(--surface)); border: 1px solid color-mix(in srgb, var(--sc) 38%, var(--line)); }
+.fn-sec .e { font-size: 26px; line-height: 1.2; } .fn-sec b { font-size: 17px; } .fn-sec small { color: var(--muted); font-size: 12px; line-height: 1.5; } .fn-sec small.p { color: var(--fg); opacity: .8; }
+.fn-sec .bar, .fn-rsecs .bar { display: block; height: 5px; margin-top: 4px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; } .fn-sec .bar i, .fn-rsecs .bar i { display: block; height: 100%; border-radius: 3px; background: var(--sc); }
+.fn-note { margin: 18px 6px 6px; color: var(--muted); font-size: 12.5px; line-height: 1.8; text-align: center; }
+.fn-bar { height: 8px; margin-top: 6px; border-radius: 4px; background: var(--surface-2); overflow: hidden; } .fn-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--qc), #FFD27A); transition: width .4s; }
+.fn-tally { display: flex; justify-content: center; gap: 14px; margin-top: 8px; color: var(--muted); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fn-lead { margin-top: 10px; color: var(--muted); font-size: 14px; font-weight: 700; }
+.fnr .qq { margin-top: 4px; } .fn-big { color: var(--qc); font-size: 22px; }
+.fn-fig { display: block; max-width: 100%; max-height: 230px; margin: 14px auto 0; padding: 6px; border-radius: 14px; background: #fff; }
+.fn-stepl { display: inline-block; margin-top: 16px; padding: 3px 11px; border-radius: 999px; background: color-mix(in srgb, var(--qc) 20%, transparent); color: var(--qc); font-size: 12.5px; font-weight: 800; }
+.fn-step2 { margin-top: 16px; padding-top: 2px; border-top: 1px dashed rgba(255,255,255,.14); animation: rise .3s; scroll-margin-top: 70px; }
+.fn-chead { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 8px; padding-inline: 58px 16px; color: var(--qc); font-size: 12.5px; font-weight: 800; line-height: 1.5; text-align: center; }
+.fn-cells { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 8px; font-size: 14.5px; line-height: 1.5; text-align: center; }
+.fn-cells span { display: grid; place-items: center; padding: 6px 4px; border-radius: 10px; background: rgba(255,255,255,.06); }
+.fn-gopts { grid-template-columns: 1fr 1fr; }
+.fn-gopts .qopt { position: relative; display: block; padding: 10px 6px 6px; }
+.fn-gopts .qopt .ql { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; font-size: 13px; }
+.fn-gopts .qopt > .ico { position: absolute; top: 9px; left: 9px; width: 22px; height: 22px; }
+.fn-g { display: block; width: 100%; max-width: 180px; height: auto; margin: 0 auto; direction: ltr; overflow: visible; }
+.fn-g .ax { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .fn-g .cv { fill: none; stroke: #FF5C5C; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.fn-g text { fill: currentColor; font: italic 700 14px "Times New Roman", Georgia, serif; } .fn-g text.v { font-size: 11px; } .fn-g .sb { font-size: 9.5px; }
+.fn-why p + p { margin-top: 6px; }
+.fn-mtab { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px 8px; text-align: center; }
+.fn-mtab .h { color: var(--muted); font-size: 12.5px; font-weight: 700; line-height: 1.5; } .fn-mtab .v { padding: 6px; border-radius: 10px; background: rgba(50,209,122,.14); font-weight: 700; }
+.fn-work { margin-top: 8px; font-size: 14px; line-height: 2.1; }
+.fn-mg { max-width: 190px; color: var(--fg); }
+.fn-end { display: block; margin: 20px auto 6px; color: var(--muted); font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+.fn-rsecs { display: grid; gap: 8px; margin-top: 14px; padding: 14px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); }
+.fn-rsecs > div { display: grid; grid-template-columns: 9.5em 1fr auto; align-items: center; gap: 10px; font-size: 14px; } .fn-rsecs .bar { margin: 0; height: 7px; } .fn-rsecs b { font-variant-numeric: tabular-nums; }
+.fn .qli .n { font-size: 15px; } .fn .qli-b p { line-height: 1.8; }
 /* Mock final exams (mock.js) */
 .mk-entry { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 16px; padding: 16px; border-radius: var(--r-md); text-align: right; overflow: hidden; border: 1px solid rgba(255,210,122,.35);
   background: radial-gradient(120% 140% at 0% 100%, rgba(56,189,248,.36), transparent 60%), radial-gradient(90% 120% at 100% 0%, rgba(255,176,32,.3), transparent 60%), linear-gradient(160deg, #13234A, #0B1430); box-shadow: 0 10px 30px -14px rgba(56,189,248,.55); }
@@ -3343,6 +3403,7 @@ function vHome() {
     </header>
     <div class="grade-row"><h1>${esc(g.name)}</h1><button class="link" data-act="grade">غيّر مرحلتك</button></div>
     ${wheelHtml(g, lessons)}
+    ${typeof fnCard === 'function' ? fnCard() : ''}
     ${typeof mkCard === 'function' ? mkCard() : ''}
     ${ADMIN ? `<button class="admin-bar" data-go="admin">${icon('chart')}<span>وضع المعلم: لوحة الإحصائيات والطلاب</span>${icon('chev')}</button>` : ''}
     ${noticeCard()}
@@ -5168,6 +5229,8 @@ function render(scroll = true) {
   else if (top.type === 'prep') html = typeof vPrep === 'function' ? vPrep() : '';
   else if (top.type === 'badges') html = typeof vBadges === 'function' ? vBadges() : '';
   else if (top.type === 'laws') html = typeof vLaws === 'function' ? vLaws() : '';
+  else if (top.type === 'fn') html = typeof vFn === 'function' ? vFn() : '';
+  else if (top.type === 'fnx') html = typeof vFnRun === 'function' ? vFnRun() : '';
   else if (top.type === 'mock') html = typeof vMock === 'function' ? vMock() : '';
   else if (top.type === 'mockm') html = typeof vMockModel === 'function' ? vMockModel(top.k, top.i) : '';
   else if (top.type === 'mockx') html = typeof vMockX === 'function' ? vMockX(top.k, top.i) : '';
@@ -5229,7 +5292,7 @@ function go(spec, replace) {
     track('l', lid(S.grade, +a, +b));
   }
   if (type === 'admin') ADMIN_DATA.at = 0;
-  if ((type === 'mockm' || type === 'mockx') && !needLogin(() => go(spec, replace))) return;
+  if ((type === 'mockm' || type === 'mockx' || type === 'fnx') && !needLogin(() => go(spec, replace))) return;
   if (type === 'qrun') {
     if (!needLogin(() => go(spec, replace))) return;
     if (a === 'mx') { if (!startMistakes()) return toast('لا توجد أخطاء للمراجعة'); }
@@ -5394,6 +5457,7 @@ document.addEventListener('click', e => {
   else if (act === 'ct-make' && typeof certTeacherMake === 'function') certTeacherMake(el.dataset.id);
   else if (act && act.startsWith('lw-') && typeof lwAct === 'function') lwAct(act, el);
   else if (act && act.startsWith('mk-') && typeof mkAct === 'function') mkAct(act, el);
+  else if (act && act.startsWith('fn-') && typeof fnAct === 'function') fnAct(act, el);
   else if (act === 'pred-pick' || act === 'pred-show' || act === 'pred-again') { const t = S.stack[S.stack.length - 1]; if (t && t.type === 'sim') predictAct(t.k, act, el); }
   else if (act === 'live-new') liveModelSheet();
   else if (act === 'live-host') liveHost(+el.dataset.m);
@@ -5690,5 +5754,7 @@ if ('serviceWorker' in navigator && CAN_EMBED && location.protocol === 'https:')
 <script src="mock-q12.js"></script>
 <script src="mock.js"></script>
 <script src="mock-grade.js"></script>
+<script src="final-q11.js"></script>
+<script src="final.js"></script>
 </body>
 </html>
