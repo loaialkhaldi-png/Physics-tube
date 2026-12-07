@@ -1295,6 +1295,7 @@ button.td-row:active, .td-who:active { transform: scale(.99); }
 .fn-chead { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 8px; padding-inline: 58px 16px; color: var(--qc); font-size: 12.5px; font-weight: 800; line-height: 1.5; text-align: center; }
 .fn-cells { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 8px; font-size: 14.5px; line-height: 1.5; text-align: center; }
 .fn-cells span { display: grid; place-items: center; padding: 6px 4px; border-radius: 10px; background: rgba(255,255,255,.06); }
+.fn-cells code, .fn-chead code { white-space: normal; }
 .fn-gopts { grid-template-columns: 1fr 1fr; }
 .fn-gopts .qopt { position: relative; display: block; padding: 10px 6px 6px; }
 .fn-gopts .qopt .ql { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; font-size: 13px; }
@@ -5764,6 +5765,8 @@ if ('serviceWorker' in navigator && CAN_EMBED && location.protocol === 'https:')
 <script src="final-fig.js"></script>
 <script src="final-q12.js"></script>
 <script src="final-fig12.js"></script>
+<script src="final-q10.js"></script>
+<script src="final-fig10.js"></script>
 <script src="final.js"></script>
 </body>
 </html>
