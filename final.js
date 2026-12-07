@@ -1,9 +1,10 @@
 'use strict';
-/* «جهّزني للفاينال» — المراجعة النهائية التفاعلية للحادي عشر علمي (7 ديسمبر 2026، طلب المعلم).
-   بطاقة في الرئيسية تحت القرص الدوّار مباشرة (طلاب الحادي عشر فقط)، وصفحة أقسام (fn)، وجولة أسئلة (fnx).
-   كل أسئلة ملف المعلم (final-q11.js، window.FNQ11) اختيار من متعدد: الطالب لا يكتب شيئاً.
+/* «جهّزني للفاينال» — المراجعة النهائية التفاعلية للحادي عشر والثاني عشر علمي (7 ديسمبر 2026، طلب المعلم).
+   بطاقة في الرئيسية تحت القرص الدوّار مباشرة (طلاب الحادي عشر والثاني عشر)، وصفحة أقسام (fn)، وجولة أسئلة (fnx).
+   كل أسئلة ملف المعلم لكل صف (final-q11.js → window.FNQ11، final-q12.js → window.FNQ12) اختيار من متعدد: الطالب لا يكتب شيئاً.
    ترتيب الأسئلة وترتيب الاختيارات عشوائي في كل جولة. «ماذا يحدث» خطوتان: الحدث ثم التفسير.
-   الحالة: pt.fn11 (آخر نتيجة لكل سؤال m[id] = 1 صح / 0 خطأ، وأفضل نتيجة)، pt.fn11run (الجولة الحالية لتُستأنف).
+   الحالة لكل صف وحده (FN_CFG): pt.fn11 / pt.fn12 (آخر نتيجة لكل سؤال m[id] = 1 صح / 0 خطأ، وأفضل نتيجة)،
+   و pt.fn11run / pt.fn12run (الجولة الحالية لتُستأنف). يظهر القسم فقط إن كان له أسئلة في ملف الصف.
    Uses: S, store, esc, icon, navBar, go, render, toast, ring, QCOL, starRow, stars, visit. */
 
 const FN_SEC = [
@@ -12,30 +13,41 @@ const FN_SEC = [
   { k: 'r', t: 'علّل', s: 'اختر السبب الصحيح', em: '🧠', c: '#A78BFA' },
   { k: 'f', t: 'العوامل', s: 'ما يتوقف عليه كل مقدار', em: '🧩', c: '#2BD4B0' },
   { k: 'c', t: 'قارن', s: 'اختر المقارنة الصحيحة', em: '⚖️', c: '#FFB020' },
+  { k: 'p', t: 'متى يُبذل شغل؟', s: 'حدد من الصورة', em: '🖼️', c: '#60A5FA' },
   { k: 'g', t: 'العلاقات البيانية', s: 'اختر الرسم الصحيح', em: '📈', c: '#FF5C8A' },
 ];
 const FN_L = ['أ', 'ب', 'ج', 'د'];
 const FN_SHAPES = ['up', 'flat', 'inv', 'down'];
+const FN_CFG = { g11: { d: 'FNQ11', st: 'fn11', run: 'fn11run' }, g12: { d: 'FNQ12', st: 'fn12', run: 'fn12run' } };
 const FN_ART = `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="27" r="16" fill="#24104A" stroke="#FF5C8A" stroke-width="2.6"/><circle cx="21" cy="27" r="10" fill="none" stroke="#A78BFA" stroke-width="2.6"/><circle cx="21" cy="27" r="4.2" fill="#FFD27A"/>
   <path d="M22.5 25.5 40 8" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><path d="M35 6.5h6.5V13" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M41 26l1.4 2.8 3 .5-2.2 2.1.5 3-2.7-1.4-2.7 1.4.5-3-2.2-2.1 3-.5z" fill="#FFD27A"/></svg>`;
 
 /* ---------- البيانات والحالة ---------- */
-let FN_ALL = null, FN_MAP = null;
+let FN_ALL = null, FN_MAP = null, FN_FOR = null;
+const fnCfg = () => FN_CFG[S.grade] || null;
+const fnD = () => { const c = fnCfg(); return (c && window[c.d]) || null; };
 function fnData() {
-  if (FN_ALL) return FN_ALL;
-  const D = window.FNQ11; if (!D) return [];
-  FN_ALL = []; FN_MAP = {};
+  if (FN_ALL && FN_FOR === S.grade) return FN_ALL;
+  const D = fnD(); if (!D) { FN_ALL = FN_MAP = FN_FOR = null; return []; }
+  FN_ALL = []; FN_MAP = {}; FN_FOR = S.grade;
   FN_SEC.forEach(s => (D[s.k] || []).forEach((q, i) => { const x = Object.assign({ id: s.k + (i + 1), s: s.k }, q); FN_ALL.push(x); FN_MAP[x.id] = x; }));
   return FN_ALL;
 }
-const fnQ = id => (fnData(), FN_MAP[id]);
+const fnQ = id => (fnData(), FN_MAP && FN_MAP[id]);
 const fnSec = k => FN_SEC.find(s => s.k === k) || FN_SEC[0];
-const fnOn = () => S.grade === 'g11' && fnData().length > 0;
-function fnSt() { const v = store.get('fn11', null); return Object.assign({ m: {}, best: null, runs: 0 }, v && typeof v === 'object' ? v : {}); }
-const fnSaveSt = st => store.set('fn11', st);
-function fnRun() { const r = store.get('fn11run', null); return r && Array.isArray(r.ids) && r.ids.length && r.ids.every(id => fnQ(id)) ? r : null; }
-const fnSaveRun = r => store.set('fn11run', r);
+const fnSecs = () => { const D = fnD() || {}; return FN_SEC.filter(s => (D[s.k] || []).length); };
+const fnOn = () => !!fnCfg() && fnData().length > 0;
+function fnSt() { const c = fnCfg(), v = c ? store.get(c.st, null) : null; return Object.assign({ m: {}, best: null, runs: 0 }, v && typeof v === 'object' ? v : {}); }
+const fnSaveSt = st => { const c = fnCfg(); if (c) store.set(c.st, st); };
+function fnRun() { const c = fnCfg(), r = c ? store.get(c.run, null) : null; return r && Array.isArray(r.ids) && r.ids.length && r.ids.every(id => fnQ(id)) ? r : null; }
+const fnSaveRun = r => { const c = fnCfg(); if (c) store.set(c.run, r); };
+// اختيارات السؤال بترتيبها الأصلي (الأول هو الصحيح): عددها 4 عادة، و2 في أسئلة الصور
+function fnOpts(q, step) {
+  if (q.s === 'g') return [q.a, ...(q.o || ((fnD() || {}).shapes || FN_SHAPES).filter(x => x !== q.a)).slice(0, 3)];
+  return step === 2 ? [q.b, ...q.p] : [q.a, ...q.o];
+}
+const fnRange = n => Array.from({ length: n }, (_, i) => i);
 function fnShuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function fnStats(list) {
   const m = fnSt().m, L = list || fnData(); let ok = 0, no = 0;
@@ -48,13 +60,36 @@ const fnT = s => String(s).split('`').map((x, i) => i % 2 ? `<code>${esc(x)}</co
 
 /* ---------- الرسوم البيانية (اختيارات قسم العلاقات البيانية) ---------- */
 function fnLbl(s) {
-  const SUB = { '₀': '0', 'ₓ': 'x', 'ᵧ': 'y' };
+  const SUB = { '₀': '0', 'ₓ': 'x', 'ᵧ': 'y', '₁': '1', '₂': '2' };
   let base = '', sub = '';
   [...String(s)].forEach(ch => { if (SUB[ch]) sub += SUB[ch]; else if (!sub) base += ch; });
   const m = /^(.+)_(.+)$/.exec(base); if (m) { base = m[1]; sub = m[2] + sub; }
   return esc(base) + (sub ? `<tspan class="sb" dy="4">${esc(sub)}</tspan>` : '');
 }
+const FN_CSH = ['U', 'hump', 'flatc', 'upc', 'ex', 'exs', 'exd', 'exl'];
+// رسوم البندول (محور y في المنتصف) ورسم تبادل الطاقة
+function fnGraphC(q, shape) {
+  const cx = 80, oy = 96, par = (f, a, b) => { const p = []; for (let i = 0; i <= 24; i++) { const x = a + (b - a) * i / 24; p.push(`${x.toFixed(1)} ${f(x).toFixed(1)}`); } return 'M' + p.join('L'); };
+  const U = x => oy - 70 * Math.pow((x - cx) / 46, 2), H = x => 26 + 70 * Math.pow((x - cx) / 46, 2);
+  const lb = (x, y, s, c, a = 'start') => `<text x="${x}" y="${y}" class="lb" fill="${c}" text-anchor="${a}">${s}</text>`;
+  const G = '#3EDC8E', A = '#FFB547', R = '#FF5C5C';
+  let cv = '';
+  if (shape === 'U') cv = `<path class="cv" d="${par(U, 34, 126)}"/>`;
+  else if (shape === 'hump') cv = `<path class="cv" d="${par(H, 34, 126)}"/>`;
+  else if (shape === 'flatc') cv = `<path class="cv" d="M30 46H130"/>`;
+  else if (shape === 'upc') cv = `<path class="cv" d="M30 90L130 26"/>`;
+  else {
+    const kU = shape === 'exs', lin = shape === 'exl';
+    const ke = lin ? 'M34 96L126 26' : par(kU ? U : H, 34, 126), pe = lin ? 'M34 26L126 96' : par(kU ? H : U, 34, 126);
+    const me = shape === 'exd' ? 'M34 18L126 58' : 'M34 22H126';
+    cv = `<path class="cv3" d="${me}"/><path class="cv" d="${pe}"/><path class="cv2" d="${ke}"/>
+      ${lb(28, 20, 'ME', A, 'end')}${lb(28, kU ? 92 : 44, 'PE', R, 'end')}${lb(28, kU ? 44 : 92, 'KE', G, 'end')}`;
+  }
+  return `<svg class="fn-g" viewBox="-8 0 160 112" dir="ltr" role="img" aria-label="رسم بياني"><path class="ax" d="M${cx} ${oy + 4}V10M${cx - 4} 15l4-6 4 6M12 ${oy}H146M140 ${oy - 4}l6 4-6 4"/>${cv}
+    <text x="${cx + 6}" y="16">${fnLbl(q.y)}</text><text x="144" y="${oy + 15}" text-anchor="end">${fnLbl(q.x)}</text></svg>`;
+}
 function fnGraph(q, shape) {
+  if (FN_CSH.includes(shape)) return fnGraphC(q, shape);
   const down = shape === 'down', ox = 24, oy = down ? 58 : 96, x2 = 140;
   const axes = down
     ? `<path class="ax" d="M${ox} 104V10M${ox - 4} 15l4-6 4 6M${ox - 4} 99l4 6 4-6M${ox} ${oy}H${x2}M${x2 - 6} ${oy - 4}l6 4-6 4"/>`
@@ -63,6 +98,10 @@ function fnGraph(q, shape) {
   if (shape === 'up') cv = `<path class="cv" d="M${ox} ${oy}L118 26"/>`;
   else if (shape === 'flat') { cv = `<path class="cv" d="M${ox} 48H128"/>`; if (q.v) lv = `<text x="${ox - 4}" y="52" text-anchor="end" class="v">${fnLbl(q.v)}</text>`; }
   else if (shape === 'inv') { const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24; pts.push(`${(34 + 94 * t).toFixed(1)} ${(oy - 74 * (.12 / (t + .12))).toFixed(1)}`); } cv = `<path class="cv" d="M${pts.join('L')}"/>`; }
+  else if (shape === 'dec') cv = `<path class="cv" d="M${ox} 26L122 ${oy}"/>`;
+  else if (shape === 'bell') cv = `<path class="cv" d="M44 ${oy}C64 ${oy} 68 26 83 26C98 26 102 ${oy} 122 ${oy}"/><text x="${ox - 4}" y="${oy + 14}" text-anchor="end" class="v">O</text>
+    <text x="44" y="${oy + 14}" text-anchor="middle" class="v">${fnLbl('t₁')}</text><text x="122" y="${oy + 14}" text-anchor="middle" class="v">${fnLbl('t₂')}</text>`;
+  else if (shape === 'rect') cv = `<path class="dl" d="M46 ${oy}V50M116 ${oy}V50"/><path class="cv" d="M46 50H116"/>`;
   else { cv = `<path class="cv" d="M${ox} 24L112 96"/>`; if (q.v) lv = `<text x="${ox - 4}" y="28" text-anchor="end" class="v">${fnLbl(q.v)}</text>`; }
   return `<svg class="fn-g" viewBox="-8 0 160 112" dir="ltr" role="img" aria-label="رسم بياني">${axes}${cv}
     <text x="${ox + 6}" y="16">${fnLbl(q.y)}</text><text x="${x2 - 2}" y="${oy + 17}" text-anchor="end">${fnLbl(q.x)}</text>${lv}</svg>`;
@@ -82,13 +121,13 @@ function fnCard() {
 /* ---------- صفحة الأقسام ---------- */
 function vFn() {
   if (!fnOn()) return `<div class="view push fn">${navBar()}<section class="fn-hero"><span class="fn-art">${FN_ART}</span><h1>جهّزني للفاينال</h1>
-    <p>المراجعة النهائية متاحة الآن لطلاب الحادي عشر علمي.<br>اختر صفك من الصفحة الرئيسية لتظهر لك.</p></section></div>`;
-  const all = fnData(), s = fnStats(), r = fnRun(), going = r && !r.done, st = fnSt();
+    <p>المراجعة النهائية متاحة الآن لطلاب الحادي عشر والثاني عشر علمي.<br>اختر صفك من الصفحة الرئيسية لتظهر لك.</p></section></div>`;
+  const all = fnData(), s = fnStats(), r = fnRun(), going = r && !r.done, st = fnSt(), D = fnD(), secs = fnSecs();
   const col = s.pct >= 90 ? '#32D17A' : s.pct >= 60 ? '#2BD4B0' : s.pct >= 30 ? '#FFB020' : '#FF5C8A';
   const lvl = s.pct >= 90 ? 'جاهز للفاينال 💪' : s.pct >= 60 ? 'شبه جاهز، بقي القليل' : s.pct >= 30 ? 'في الطريق الصحيح' : s.ok + s.no ? 'بداية قوية، استمر' : 'ابدأ الآن وراقب جاهزيتك ترتفع';
   return `<div class="view push fn">${navBar()}
     <section class="fn-hero">
-      <small>${esc(window.FNQ11.title)}</small><h1>جهّزني للفاينال</h1>
+      <small>${esc(D.title)}</small><h1>جهّزني للفاينال</h1>
       <span class="fn-gauge">${ring(s.pct, 150, col, 12)}<span class="v"><b>${s.pct}%</b><small>جاهزيتك</small></span></span>
       <p class="fn-lvl">${lvl}</p>
       <div class="fn-stats"><span><b>${s.ok}</b><small>أتقنتها ✅</small></span><span><b>${s.no}</b><small>للمراجعة 🎯</small></span><span><b>${s.fresh}</b><small>لم تحلها ⏳</small></span></div>
@@ -100,11 +139,11 @@ function vFn() {
       <button class="fn-mini-b" data-act="fn-start" data-m="wrong" ${s.no ? '' : 'aria-disabled="true"'}><b>🎯 أخطائي</b><small>${s.no ? fnQWord(s.no) + ' للمراجعة' : 'لا توجد أخطاء بعد'}</small></button>
     </div>
     ${st.best != null ? `<p class="fn-best">🏆 أفضل نتيجة لك في المراجعة الشاملة: <b>${st.best}%</b></p>` : ''}
-    <h2 class="sec">راجع قسماً <small>${FN_SEC.length} أقسام</small></h2>
-    <div class="fn-secs">${FN_SEC.map(c => { const L = all.filter(q => q.s === c.k), x = fnStats(L); return `<button class="fn-sec" data-act="fn-start" data-m="${c.k}" style="--sc:${c.c}">
+    <h2 class="sec">راجع قسماً <small>${secs.length} أقسام</small></h2>
+    <div class="fn-secs">${secs.map(c => { const L = all.filter(q => q.s === c.k), x = fnStats(L); return `<button class="fn-sec" data-act="fn-start" data-m="${c.k}" style="--sc:${c.c}">
       <span class="e">${c.em}</span><b>${c.t}</b><small>${fnQWord(L.length)} · ${c.s}</small>
       <span class="bar"><i style="width:${x.pct}%"></i></span><small class="p">أتقنت ${x.ok} من ${x.n}</small></button>`; }).join('')}</div>
-    <p class="fn-note">الأسئلة كلها من ملف «${esc(window.FNQ11.title)}» بلا حذف، وكلها اختيار من متعدد. ترتيب الأسئلة والاختيارات يتغير في كل جولة، وتقدّمك محفوظ على هذا الجهاز.</p>
+    <p class="fn-note">الأسئلة كلها من ملف «${esc(D.title)}» بلا حذف، وكلها اختيار من متعدد. ترتيب الأسئلة والاختيارات يتغير في كل جولة، وتقدّمك محفوظ على هذا الجهاز.</p>
   </div>`;
 }
 function fnModeName(r) {
@@ -127,7 +166,7 @@ function fnStart(mode, ids) {
   if (!L.length) return null;
   L = fnShuffle(L.map(q => q.id));
   const perm = {}, perm2 = {};
-  L.forEach(id => { perm[id] = fnShuffle([0, 1, 2, 3]); if (fnQ(id).b) perm2[id] = fnShuffle([0, 1, 2, 3]); });
+  L.forEach(id => { const q = fnQ(id); perm[id] = fnShuffle(fnRange(fnOpts(q, 1).length)); if (q.b) perm2[id] = fnShuffle(fnRange(fnOpts(q, 2).length)); });
   const r = { mode, ids: L, perm, perm2, i: 0, ans: {}, t0: Date.now(), streak: 0, top: 0 };
   fnSaveRun(r);
   return r;
@@ -135,7 +174,7 @@ function fnStart(mode, ids) {
 
 /* ---------- الجولة ---------- */
 function fnLead(q) {
-  return { t: 'ما المصطلح العلمي الذي تدل عليه العبارة؟', w: 'ماذا يحدث…', r: 'علّل لما يأتي:', f: 'العوامل التي يتوقف عليها:', c: 'قارن بين الأعمدة من حيث:', g: 'اختر الرسم البياني الذي يمثل العلاقة بين:' }[q.s];
+  return { t: 'ما المصطلح العلمي الذي تدل عليه العبارة؟', w: 'ماذا يحدث…', r: 'علّل لما يأتي:', f: 'العوامل التي يتوقف عليها:', c: 'قارن بين الأعمدة من حيث:', p: 'متى يُبذل شغل؟ ومتى لا يُبذل شغل؟ حدد للصورة الآتية:', g: 'اختر الرسم البياني الذي يمثل العلاقة بين:' }[q.s];
 }
 function fnOptBody(q, opt, step) {
   if (q.s === 'g') return fnGraph(q, opt);
@@ -143,7 +182,7 @@ function fnOptBody(q, opt, step) {
   return `<span class="qt">${fnT(opt)}</span>`;
 }
 function fnOptions(q, step, perm, pick) {
-  const opts = q.s === 'g' ? [q.a, ...FN_SHAPES.filter(x => x !== q.a)] : step === 2 ? [q.b, ...q.p] : [q.a, ...q.o];
+  const opts = fnOpts(q, step);
   const head = q.s === 'c' && step === 1 ? `<div class="fn-chead" style="--n:${q.h.length}">${q.h.map(h => `<span>${fnT(h)}</span>`).join('')}</div>` : '';
   return `<div class="qopts ${q.s === 'g' ? 'fn-gopts' : ''} ${head ? 'fn-copts' : ''}">${head}${perm.map((k, j) => {
     const st = pick != null ? (k === 0 ? 'right' : pick === k ? 'wrong' : 'dim') : '';
@@ -272,6 +311,6 @@ function fnFinish(r) {
     if (st.best == null || pct > st.best) { st.best = pct; r.newBest = 1; }
   }
   fnSaveSt(st); fnSaveRun(r);
-  if (typeof visit === 'function') visit('view', 'fn-done:' + r.mode);
+  if (typeof visit === 'function') visit('view', (S.grade === 'g11' ? 'fn-done:' : 'fn12-done:') + r.mode);
   render();
 }
