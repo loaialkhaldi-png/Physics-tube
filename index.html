@@ -1285,7 +1285,11 @@ button.td-row:active, .td-who:active { transform: scale(.99); }
 .fn-tally { display: flex; justify-content: center; gap: 14px; margin-top: 8px; color: var(--muted); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .fn-lead { margin-top: 10px; color: var(--muted); font-size: 14px; font-weight: 700; }
 .fnr .qq { margin-top: 4px; } .fn-big { color: var(--qc); font-size: 22px; }
-.fn-fig { display: block; max-width: 100%; max-height: 230px; margin: 14px auto 0; padding: 6px; border-radius: 14px; background: #fff; }
+.fn-figbox { margin-top: 14px; padding: 10px 8px; border-radius: 18px; border: 1px solid rgba(255,255,255,.1);
+  background: radial-gradient(90% 80% at 20% 0%, rgba(76,195,255,.1), transparent 70%), linear-gradient(165deg, #131D3A, #0A1124); }
+.fn-svg { display: block; width: 100%; max-width: 440px; height: auto; max-height: 270px; margin: 0 auto; direction: ltr; }
+.fn-svg .fm { font-family: "Times New Roman", Georgia, serif; font-style: italic; font-weight: 700; }
+.fn-svg .fa { font-family: var(--font); font-weight: 700; }
 .fn-stepl { display: inline-block; margin-top: 16px; padding: 3px 11px; border-radius: 999px; background: color-mix(in srgb, var(--qc) 20%, transparent); color: var(--qc); font-size: 12.5px; font-weight: 800; }
 .fn-step2 { margin-top: 16px; padding-top: 2px; border-top: 1px dashed rgba(255,255,255,.14); animation: rise .3s; scroll-margin-top: 70px; }
 .fn-chead { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 8px; padding-inline: 58px 16px; color: var(--qc); font-size: 12.5px; font-weight: 800; line-height: 1.5; text-align: center; }
@@ -5755,6 +5759,7 @@ if ('serviceWorker' in navigator && CAN_EMBED && location.protocol === 'https:')
 <script src="mock.js"></script>
 <script src="mock-grade.js"></script>
 <script src="final-q11.js"></script>
+<script src="final-fig.js"></script>
 <script src="final.js"></script>
 </body>
 </html>

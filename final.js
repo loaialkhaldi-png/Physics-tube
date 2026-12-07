@@ -183,7 +183,7 @@ function vFnRun() {
       <span class="qtype">${c.em} ${c.t}</span>
       <p class="fn-lead">${fnLead(q)}</p>
       <h2 class="qq">${q.s === 'c' ? fnT(q.k) : q.s === 'f' ? `<span class="fn-big">${fnT(q.q)}</span>` : fnT(q.q)}</h2>
-      ${q.img ? `<img class="fn-fig" src="fnfig/${q.img}.webp" alt="الشكل" loading="lazy">` : ''}
+      ${q.img && typeof FN_FIG !== 'undefined' && FN_FIG[q.img] ? `<div class="fn-figbox">${FN_FIG[q.img]()}</div>` : ''}
       ${step1}${step2}
     </div>
     ${fb}
