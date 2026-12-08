@@ -1196,6 +1196,17 @@ button.td-row:active, .td-who:active { transform: scale(.99); }
 .lb-entry .gi { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; background: rgba(255,255,255,.14); font-size: 28px; flex: none; }
 .lb-entry .t { flex: 1; min-width: 0; display: grid; gap: 2px; } .lb-entry .t b { font-size: 18px; } .lb-entry .t small { color: rgba(255,255,255,.8); font-size: 13px; }
 .lb-entry .qb-go { color: #22120B; }
+.lb-entry .lb-mini { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.lb-entry .lb-mini span { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.14); white-space: nowrap; }
+.lb-entry .lb-mini span.me { background: #FFD23F; color: #22120B; font-weight: 700; }
+.me.lb-top { font-size: 17px; line-height: 1; }
+/* Certificates the teacher sends inside the app */
+.aw-entry { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 16px; padding: 16px; border-radius: var(--r-md); text-align: right;
+  background: radial-gradient(120% 140% at 0% 100%, rgba(255,210,63,.35), transparent 60%), #1C1A10; border: 1px solid rgba(255,210,63,.45); }
+.aw-entry .gi { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; background: rgba(255,210,63,.18); font-size: 28px; flex: none; }
+.aw-entry .t { flex: 1; min-width: 0; display: grid; gap: 2px; } .aw-entry .t b { font-size: 17px; color: #FFD27A; } .aw-entry .t small { color: rgba(255,255,255,.8); font-size: 13px; }
+.aw-entry .new { background: #FF4D7A; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 99px; }
+.aw-sent { display: grid; gap: 6px; margin-top: 10px; } .aw-sent div { font-size: 13px; color: var(--muted); padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.05); }
 .lb-hero { position: relative; margin-top: 6px; padding: 22px 18px; border-radius: var(--r-lg); overflow: hidden;
   background: radial-gradient(120% 120% at 100% 0%, rgba(255,176,32,.45), transparent 60%), radial-gradient(110% 120% at 0% 100%, rgba(255,77,122,.38), transparent 60%), #1A0F14; border: 1px solid rgba(255,255,255,.1); }
 .lb-hero small { color: rgba(255,255,255,.75); font-size: 13px; } .lb-hero h1 { margin: 4px 0; font-size: 28px; font-weight: 800; } .lb-hero p { margin: 0; color: rgba(255,255,255,.85); font-size: 14px; }
@@ -3404,6 +3415,7 @@ function vHome() {
       <span class="mark" aria-label="Physics Tube">PHYSICS <b>TUBE</b></span>
       <span class="pill">
         <button class="stat" data-tab="profile" aria-label="الدروس المكتملة">${icon('checkc')}<span>${ar(totalWatched())}</span></button>
+        ${db && ACCOUNTS ? `<button class="me lb-top" data-go="leaders" aria-label="المتصدرون هذا الأسبوع">🏆</button>` : ''}
         <button class="me" data-act="share" aria-label="شارك التطبيق">${icon('share')}</button>
         <button class="me" data-tab="profile" aria-label="حسابي">${icon('user')}</button>
       </span>
@@ -3411,6 +3423,8 @@ function vHome() {
     <div class="grade-row"><h1>${esc(g.name)}</h1><button class="link" data-act="grade">غيّر مرحلتك</button></div>
     ${wheelHtml(g, lessons)}
     ${typeof fnCard === 'function' ? fnCard() : ''}
+    ${typeof awCard === 'function' ? awCard() : ''}
+    ${typeof lbCard === 'function' ? lbCard() : ''}
     ${typeof mkCard === 'function' ? mkCard() : ''}
     ${ADMIN ? `<button class="admin-bar" data-go="admin">${icon('chart')}<span>وضع المعلم: لوحة الإحصائيات والطلاب</span>${icon('chev')}</button>` : ''}
     ${noticeCard()}
@@ -3420,7 +3434,6 @@ function vHome() {
     ${rankCard()}
     ${typeof qbCard === 'function' ? qbCard() : ''}
     ${typeof prepCard === 'function' && typeof prepExam === 'function' && prepExam() ? prepCard() : ''}
-    ${typeof lbCard === 'function' ? lbCard() : ''}
     ${typeof lawsCard === 'function' ? lawsCard() : ''}
     ${typeof gamesCard === 'function' ? gamesCard() : ''}
     ${cont}
@@ -5462,6 +5475,7 @@ document.addEventListener('click', e => {
   else if (act && act.startsWith('ach-') && typeof achAct === 'function') achAct(act, el);
   else if (act && act.startsWith('cert-') && typeof certAct === 'function') certAct(act);
   else if (act === 'ct-make' && typeof certTeacherMake === 'function') certTeacherMake(el.dataset.id);
+  else if (act && act.startsWith('aw-') && typeof awAct === 'function') awAct(act, el);
   else if (act && act.startsWith('lw-') && typeof lwAct === 'function') lwAct(act, el);
   else if (act && act.startsWith('mk-') && typeof mkAct === 'function') mkAct(act, el);
   else if (act && act.startsWith('fn-') && typeof fnAct === 'function') fnAct(act, el);

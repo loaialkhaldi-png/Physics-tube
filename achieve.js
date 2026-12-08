@@ -100,6 +100,7 @@ function vBadges() {
   return `<div class="view push ach-v">${navBar()}
     <section class="ach-hero"><div><small>${esc(G().name)}</small><h1>شاراتي</h1><p>${n} من ${d.length} شارة · استمر لتجمعها كلها!</p></div>
       <span class="ach-ring">${ring(pct, 96, '#FFD23F', 9)}<b>${pct}%</b></span></section>
+    ${awList().length ? `<h2 class="sec">📨 شهادات من معلمك</h2><div class="ach-certs">${awList().map(a => `<button class="ach-cert" data-act="aw-open" data-id="${a.id}"><span>🏅</span><b>${esc(a.title)}${a.seen_at ? '' : ' · جديدة'}</b><small>${esc(a.reason)} · ${esc(awDate(a))}</small></button>`).join('')}</div>` : ''}
     <h2 class="sec">🎖️ شهاداتي <small>${certs.length ? 'اضغط لتنزيلها أو طباعتها' : ''}</small></h2>
     ${certs.length ? `<div class="ach-certs">${certs.map(b => `<button class="ach-cert" data-act="ach-cert" data-id="${b.id}"><span>📜</span><b>${esc(achCertText(b).title)}</b><small>${esc(achCertText(b).reason)}</small></button>`).join('')}</div>`
       : `<p class="td-empty">تحصل على شهادة تقدير عندما تتقن فصلاً كاملاً من بنك الأسئلة، أو تصل إلى جاهزية 90% قبل الاختبار، أو تصبح من أبطال الأسبوع في لوحة المتصدرين 🏆</p>`}
@@ -167,6 +168,7 @@ function certShow(o) {
   sheet(`<div class="cert-view"><h2>🎖️ ${esc(o.title)}</h2>
     <img src="${url}" alt="${esc(o.title)} باسم ${esc(o.name)}">
     <div class="cert-acts"><button class="btn primary" data-act="cert-dl">⬇︎ تنزيل</button><button class="btn" data-act="cert-share">${icon('share')}مشاركة</button><button class="btn" data-act="cert-print">🖨️ طباعة</button></div>
+    ${o.sendTo ? `<button class="btn primary wide aw-send" data-act="aw-send" style="margin-top:10px">📨 أرسل الشهادة للطالب داخل التطبيق</button><p class="td-note" style="margin-top:6px">تظهر للطالب فوراً عند فتح التطبيق، ويستطيع تنزيلها وطباعتها.</p>` : ''}
     ${o.edit ? `<button class="btn wide" data-act="ach-name" style="margin-top:8px">✏️ تعديل الاسم</button>` : ''}</div>`, 'cert-sheet');
 }
 function achCert(id, askName) {
@@ -219,8 +221,81 @@ function certTeacherMake(id) {
   if (!reason) return toast('اختر سبب الشهادة أو اكتبه');
   store.set('certSign', sign);
   const title = v('ct-t');
-  certShow({ name: p.full_name, title, reason, grade: (GRADES[p.grade] || G()).name, date: certDate(), signName: sign, badge: title.includes('إتقان') ? 'إتقان' : title.includes('شكر') ? 'شكر' : 'تميّز' });
+  certShow({ name: p.full_name, title, reason, grade: (GRADES[p.grade] || G()).name, date: certDate(), signName: sign, badge: title.includes('إتقان') ? 'إتقان' : title.includes('شكر') ? 'شكر' : 'تميّز', sendTo: p.id });
 }
+
+/* ---------- Certificates the teacher sends inside the app (table "awards" from supabase-awards.sql) ---------- */
+let AW = store.get('aw', null), AW_AT = 0, AW_BUSY = false;
+const awList = () => (AW && USER && AW.uid === USER.id ? AW.list : []);
+const awDate = a => new Date(a.created_at).toLocaleDateString('ar-KW-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
+async function awLoad() {
+  if (!db || !USER || ADMIN || !PROFILE || AW_BUSY) return;
+  AW_BUSY = true; AW_AT = Date.now();
+  const r = await db.from('awards').select('id,title,reason,sign,badge,created_at,seen_at').eq('user_id', USER.id).order('created_at', { ascending: false }).limit(50);
+  AW_BUSY = false;
+  if (r.error || !r.data || !USER) return;
+  const before = JSON.stringify(awList());
+  AW = { uid: USER.id, list: r.data }; store.set('aw', AW);
+  const top = S.stack[S.stack.length - 1];
+  if (JSON.stringify(r.data) !== before && (!top || top.type === 'badges')) render(false);
+  const fresh = r.data.filter(a => !a.seen_at);
+  if (fresh.length) awCelebrate(fresh[fresh.length - 1]);
+}
+function awCelebrate(a) {
+  if (document.querySelector('.celebrate') || document.querySelector('#layer .sheet')) return setTimeout(() => awCelebrate(a), 1500);
+  const top = S.stack[S.stack.length - 1];
+  if (top && (top.type === 'bankrun' || top.type === 'mockx' || top.type === 'fnx' || top.type === 'quiz')) return setTimeout(() => awCelebrate(a), 5000);
+  sheet(`<div class="ach-cel" style="--tc:#FFD23F"><small>📨 رسالة من معلمك</small>
+    <div class="ach-medal big"><span>🏅</span></div>
+    <h2>مبروك! أرسل لك معلمك ${esc(a.title)}</h2><p>${esc(a.reason)}</p>
+    <button class="btn primary wide" data-act="aw-open" data-id="${a.id}">🎖️ افتح شهادتك</button></div>`, 'ach-sheet');
+  awSeen(a);
+}
+function awSeen(a) {
+  if (a.seen_at) return; a.seen_at = new Date().toISOString(); store.set('aw', AW);
+  if (!S.stack.length || S.stack[S.stack.length - 1].type === 'badges') render(false);
+  if (db) db.rpc('award_seen', { p_id: a.id }).then(() => {}, () => {});
+}
+function awShow(a) {
+  awSeen(a);
+  const g = (PROFILE && PROFILE.grade) || S.grade;
+  certShow({ name: (PROFILE && PROFILE.full_name) || store.get('certName', '') || '', title: a.title, reason: a.reason, grade: (GRADES[g] || G()).name, date: awDate(a), signName: a.sign || '', badge: a.badge || 'تميّز' });
+}
+function awCard() {
+  const L = awList(); if (!L.length || ADMIN) return '';
+  const n = L.filter(a => !a.seen_at).length;
+  return `<button class="aw-entry" data-act="aw-open" data-id="${L[0].id}"><span class="gi">🏅</span>
+    <span class="t"><b>${n ? 'شهادة جديدة من معلمك!' : 'شهاداتك من معلمك'}</b><small>${esc(L[0].title)} · ${esc(L[0].reason)}</small></span>
+    ${n ? '<span class="new">جديدة</span>' : `<span class="qb-go">افتح ${icon('chev')}</span>`}</button>`;
+}
+async function awSend(btn) {
+  const o = CERT_LAST && CERT_LAST.o; if (!o || !o.sendTo || !db) return;
+  if (btn) { btn.disabled = true; btn.textContent = 'جارٍ الإرسال…'; }
+  const r = await db.from('awards').insert({ user_id: o.sendTo, title: o.title, reason: o.reason.slice(0, 120), sign: o.signName || null, badge: o.badge });
+  if (r.error) {
+    if (btn) { btn.disabled = false; btn.textContent = '📨 أرسل الشهادة للطالب داخل التطبيق'; }
+    if (/awards|relation|schema cache|does not exist/i.test(r.error.message || '')) return sheet(`<h2>خطوة واحدة لتفعيل الإرسال</h2>
+      <p>شغّل ملف <b dir="ltr">supabase-awards.sql</b> مرة واحدة في Supabase:</p>
+      <p style="margin-top:8px">SQL Editor ← New query ← الصق الملف ← Run</p><p class="td-note" style="margin-top:8px">بعدها ارجع إلى بطاقة الطالب وأرسل الشهادة.</p>`);
+    return toast('تعذّر الإرسال، تأكد من الإنترنت وحاول مرة أخرى');
+  }
+  o.sent = true;
+  if (btn) { btn.textContent = '✓ أُرسلت الشهادة إلى الطالب'; btn.classList.remove('primary'); }
+  toast('🎉 وصلت الشهادة إلى الطالب');
+}
+// the teacher's student sheet: certificates already sent to this student
+async function awSentList(id) {
+  if (!db || !ADMIN) return;
+  const r = await db.from('awards').select('title,reason,created_at,seen_at').eq('user_id', id).order('created_at', { ascending: false }).limit(20);
+  const box = document.getElementById('aw-sent'); if (!box || r.error || !r.data || !r.data.length) return;
+  box.innerHTML = r.data.map(a => `<div>🏅 <b>${esc(a.title)}</b> · ${esc(awDate(a))} · ${a.seen_at ? '👁️ رآها الطالب' : 'لم يفتحها بعد'}<br>${esc(a.reason)}</div>`).join('');
+}
+function awAct(act, el) {
+  if (act === 'aw-open') { const a = awList().find(x => String(x.id) === el.dataset.id); if (a) awShow(a); }
+  else if (act === 'aw-send') awSend(el);
+}
+// check for new certificates when the app opens and whenever the student comes back to it
+setInterval(() => { if (USER && PROFILE && !ADMIN && (!AW_AT || (document.visibilityState === 'visible' && Date.now() - AW_AT > 120000))) awLoad(); }, 3000);
 
 /* check once on start (quietly: no pop-ups when the app opens) */
 setTimeout(() => achCheck(true), 1500);
