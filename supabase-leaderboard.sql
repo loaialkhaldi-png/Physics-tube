@@ -5,6 +5,8 @@
 -- ونماذج اختبارات الفاينال التجريبية: كل نموذج يسلّمه الطالب = نقاط بقدر درجته من 54 في «اختبار بالوقت»،
 -- ونصفها في «التدريب» (لأن الإجابات تظهر فيه)، وتُحسب أفضل محاولة لكل نموذج في الأسبوع.
 -- و«جهّزني للفاينال»: كل إجابة صحيحة = نقطة، والسؤال الواحد يُحسب مرتين بحد أقصى في الأسبوع (مثل البنك).
+-- و«ادعُ صديقك»: كل صديق يسجّل من رابط دعوة الطالب = 20 نقطة للاثنين في أسبوع التسجيل (حتى 10 أصدقاء في الأسبوع)؛
+-- الصديق يأخذها فوراً، والداعي يأخذها بعد أن يبدأ صديقه فعلاً (5 إجابات أو نموذج فاينال) حتى لا تُصنع حسابات وهمية.
 -- الأسبوع يبدأ يوم الأحد 12 منتصف الليل بتوقيت الكويت. تظهر للطلاب الأسماء الأولى فقط (مثل: سارة ك.).
 
 -- درجات نماذج اختبارات الفاينال التجريبية (تُرسل عند تسليم النموذج)
@@ -70,6 +72,35 @@ end $$;
 revoke execute on function public.log_final(jsonb) from public, anon;
 grant execute on function public.log_final(jsonb) to authenticated;
 
+-- دعوات الأصدقاء: من دعا من (الطالب الجديد يُسجَّل مرة واحدة فقط)
+create table if not exists public.referrals (
+  invitee uuid primary key references auth.users on delete cascade,
+  inviter uuid not null references auth.users on delete cascade,
+  created_at timestamptz not null default now()
+);
+create index if not exists referrals_inviter on public.referrals (inviter, created_at);
+alter table public.referrals enable row level security;
+drop policy if exists "admin reads referrals" on public.referrals;
+create policy "admin reads referrals" on public.referrals
+  for select to authenticated using (public.is_admin());
+
+-- يستدعيها الطالب الجديد بعد إنشاء حسابه، باسم مستخدم صديقه الذي دعاه
+create or replace function public.claim_ref(p_ref text) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare inv uuid; mine timestamptz;
+begin
+  if auth.uid() is null or p_ref is null then return false; end if;
+  select created_at into mine from public.profiles where id = auth.uid();
+  if mine is null or mine < now() - interval '2 days' then return false; end if;   -- للحسابات الجديدة فقط
+  select id into inv from public.profiles where username = lower(trim(p_ref));
+  if inv is null or inv = auth.uid() then return false; end if;
+  if (select count(*) from public.referrals where inviter = inv and created_at > now() - interval '1 day') >= 20 then return false; end if;
+  insert into public.referrals (invitee, inviter) values (auth.uid(), inv) on conflict do nothing;
+  return found;
+end $$;
+revoke execute on function public.claim_ref(text) from public, anon;
+grant execute on function public.claim_ref(text) to authenticated;
+
 create or replace function public.leaderboard(p_grade text default null) returns json
 language plpgsql security definer set search_path = public as $$
 declare
@@ -105,10 +136,18 @@ begin
       select m.user_id, m.model, max(round(case when m.timed then m.score else m.score / 2 end)) best, max(m.created_at) t
       from public.mock_scores m join st on st.id = m.user_id
       where m.created_at >= ws and m.grade = g group by 1, 2) x group by 1),
+  rf as (
+    select user_id, least(count(*), 10)::int * 20 pts, count(*)::int n, max(t) t from (
+      select r.inviter user_id, r.created_at t from public.referrals r join st on st.id = r.inviter where r.created_at >= ws
+        and ((select count(*) from public.answers a where a.user_id = r.invitee) + (select count(*) from public.final_answers f where f.user_id = r.invitee) >= 5
+          or exists (select 1 from public.mock_scores m where m.user_id = r.invitee))
+      union all
+      select r.invitee, r.created_at from public.referrals r join st on st.id = r.invitee where r.created_at >= ws) x group by 1),
   pts as (
-    select coalesce(b.user_id, k.user_id) user_id, coalesce(b.pts, 0) + coalesce(k.pts, 0) pts,
-      coalesce(b.answered, 0) answered, coalesce(k.models, 0) models, greatest(b.t, k.t) t
-    from bank b full join mk k on k.user_id = b.user_id),
+    select user_id, sum(pts)::int pts, sum(answered)::int answered, sum(models)::int models, max(t) t from (
+      select user_id, pts, answered, 0 models, t from bank
+      union all select user_id, pts, 0, models, t from mk
+      union all select user_id, pts, 0, 0, t from rf) u group by 1),
   rk as (
     select p.*, st.nm, rank() over (order by p.pts desc) r from pts p join st on st.id = p.user_id where p.pts > 0),
   pv as (
@@ -123,7 +162,14 @@ begin
       select user_id, sum(best) from (
         select m.user_id, m.model, max(round(case when m.timed then m.score else m.score / 2 end)) best
         from public.mock_scores m join st on st.id = m.user_id
-        where m.created_at >= pw and m.created_at < ws and m.grade = g group by 1, 2) y group by 1) z
+        where m.created_at >= pw and m.created_at < ws and m.grade = g group by 1, 2) y group by 1
+      union all
+      select user_id, least(count(*), 10) * 20 from (
+        select r.inviter user_id from public.referrals r join st on st.id = r.inviter where r.created_at >= pw and r.created_at < ws
+        and ((select count(*) from public.answers a where a.user_id = r.invitee) + (select count(*) from public.final_answers f where f.user_id = r.invitee) >= 5
+          or exists (select 1 from public.mock_scores m where m.user_id = r.invitee))
+        union all
+        select r.invitee from public.referrals r join st on st.id = r.invitee where r.created_at >= pw and r.created_at < ws) w group by 1) z
     group by 1 having sum(pts) > 0)
   select json_build_object(
     'grade', g,
@@ -133,6 +179,7 @@ begin
     'top', (select coalesce(json_agg(json_build_object('r', r, 'name', nm, 'pts', pts, 'n', answered, 'mk', models, 'me', user_id = auth.uid()) order by r, t), '[]'::json)
             from (select * from rk order by r, t limit 10) x),
     'me', (select json_build_object('r', r, 'pts', pts, 'n', answered, 'mk', models) from rk where user_id = auth.uid()),
+    'inv', (select count(*) from public.referrals where inviter = auth.uid()),
     'prev', (select coalesce(json_agg(json_build_object('name', nm, 'pts', pts) order by pts desc), '[]'::json)
              from (select st.nm, pv.pts from pv join st on st.id = pv.user_id order by pv.pts desc limit 3) y)
   ) into result;

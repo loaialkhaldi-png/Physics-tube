@@ -224,7 +224,7 @@ function studentRows() {
   if (!list.length) return `<p class="td-empty">${(d.students || []).length ? 'لا يوجد طالب بهذا الاسم.' : 'لم يسجّل أي طالب بعد. شارك رابط التطبيق مع طلابك.'}</p>`;
   return list.slice(0, 300).map(p => { const s = tdStatus(p), a = tdPct(p.ok_all, p.ans_all); return `<button class="td-row td-who st" data-act="td-st" data-id="${p.id}">
     <span class="av">${esc((p.full_name || '?').trim()[0] || '?')}</span>
-    <span class="t"><b>${esc(p.full_name)}</b><small><span dir="ltr">@${esc(p.username)}</span> · ${esc((GRADES[p.grade] || {}).short || p.grade)}</small><small class="stt ${s.k}"><i></i>${s.t}</small></span>
+    <span class="t"><b>${esc(p.full_name)}</b><small><span dir="ltr" class="nomath">@${esc(p.username)}</span> · ${esc((GRADES[p.grade] || {}).short || p.grade)}</small><small class="stt ${s.k}"><i></i>${s.t}</small></span>
     <span class="td-n"><b>${p.ans_7}</b><small>إجابة/أسبوع</small></span>
     <span class="td-n"><b>${a == null ? '—' : a + '%'}</b><small>الدقة</small></span>
   </button>`; }).join('') + (list.length > 300 ? '<p class="td-empty">يظهر أول 300 طالب. استخدم البحث للوصول إلى البقية.</p>' : '');
@@ -236,7 +236,7 @@ async function tdStudent(id) {
   const s = tdStatus(p), wa = tdWa(p, tdMsgBack(p)), acc = tdPct(p.ok_all, p.ans_all);
   const tiles = [['إجابات هذا الأسبوع', p.ans_7], ['الدقة الكلية', acc == null ? '—' : acc + '%'], ['أسئلة أتقنها', p.mastered], ['أيام نشاط (7 أيام)', p.days_7], ['مرات الدخول', p.visits], ['سجّل في', kwDate(p.created_at)]];
   const base = `<div class="td-sh">
-    <header><span class="av big">${esc((p.full_name || '?').trim()[0] || '?')}</span><div><h2>${esc(p.full_name)}</h2><small><span dir="ltr">@${esc(p.username)}</span> · ${esc((GRADES[p.grade] || {}).name || '')}</small><small class="stt ${s.k}"><i></i>${s.t}</small></div></header>
+    <header><span class="av big">${esc((p.full_name || '?').trim()[0] || '?')}</span><div><h2>${esc(p.full_name)}</h2><small><span dir="ltr" class="nomath">@${esc(p.username)}</span> · ${esc((GRADES[p.grade] || {}).name || '')}</small><small class="stt ${s.k}"><i></i>${s.t}</small></div></header>
     <div class="td-acts">${p.phone ? `<a class="btn" href="tel:${esc(p.phone)}">📞 <bdi dir="ltr">${esc(p.phone)}</bdi></a>` : ''}${wa ? `<a class="btn primary" href="${wa}" target="_blank" rel="noopener">💬 واتساب</a>` : ''}</div>
     <button class="btn wide td-certbtn" data-act="td-cert" data-id="${p.id}">🎖️ إصدار شهادة تقدير وإرسالها للطالب</button>
     <div class="aw-sent" id="aw-sent"></div>

@@ -67,12 +67,14 @@ function vLeaders() {
     ${rest.length ? `<div class="lb-list">${rest.map(x => `<div class="lb-row ${x.me ? 'me' : ''}"><span class="r">${x.r}</span><span class="av">${esc((x.name || '?').trim()[0] || '?')}</span><span class="t"><b>${esc(x.name)}${x.me ? ' (أنت)' : ''}</b><small>${lbDone(x)}</small></span><span class="p">${lbPts(x.pts)}</span></div>`).join('')}</div>` : ''}
     ${meOut}
     ${me && !ADMIN ? `<button class="btn wide lb-share" data-act="lb-share">${icon('share')}شارك ترتيبك</button>` : ''}
+    ${!ADMIN && typeof inviteCard === 'function' ? inviteCard() : ''}
     ${typeof MK_DATA !== 'undefined' && MK_DATA[D.grade] ? `<button class="btn primary wide lb-go" data-go="mock">📝 اجمع نقاطاً كثيرة: حل نموذج فاينال</button><button class="btn wide lb-go" data-go="fn">🎯 أو من «جهّزني للفاينال»</button>` : `<button class="btn primary wide lb-go" data-go="fn">🎯 اجمع نقاطاً من «جهّزني للفاينال»</button><button class="btn wide lb-go" data-go="bank">⚡ أو من بنك الأسئلة</button>`}
     ${prev}
     <section class="lb-rules"><h2>كيف تُحسب النقاط؟</h2><ul>
       <li>📝 كل نموذج من «نماذج اختبارات فاينال تجريبية» تسلّمه = نقاط بقدر درجتك من 54 في «اختبار بالوقت»، ونصفها في «التدريب». تُحسب أفضل محاولة لكل نموذج في الأسبوع.</li>
       <li>🎯 كل إجابة صحيحة في «جهّزني للفاينال» = نقطة.</li>
       <li>✅ كل إجابة صحيحة في بنك الأسئلة = نقطة.</li>
+      <li>🎁 ادعُ صديقك: عندما يسجّل من رابطك يحصل على 20 نقطة، وتحصل أنت على 20 نقطة عندما يبدأ الحل (حتى 10 أصدقاء في الأسبوع).</li>
       <li>🔁 السؤال الواحد يُحسب مرتين بحد أقصى في الأسبوع، فنوّع أسئلتك.</li>
       <li>📅 يبدأ الترتيب من الصفر كل يوم أحد، فلكل طالب فرصة جديدة.</li>
       <li>🙈 تظهر الأسماء الأولى فقط، وتظهر أفضل 10 مراكز.</li></ul></section>

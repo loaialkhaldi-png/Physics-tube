@@ -1196,6 +1196,20 @@ button.td-row:active, .td-who:active { transform: scale(.99); }
 .lb-entry .gi { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; background: rgba(255,255,255,.14); font-size: 28px; flex: none; }
 .lb-entry .t { flex: 1; min-width: 0; display: grid; gap: 2px; } .lb-entry .t b { font-size: 18px; } .lb-entry .t small { color: rgba(255,255,255,.8); font-size: 13px; }
 .lb-entry .qb-go { color: #22120B; }
+.inv-entry { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 16px; padding: 16px; border-radius: var(--r-md); text-align: right;
+  background: radial-gradient(120% 140% at 0% 100%, rgba(56,214,140,.32), transparent 60%), #0F1D18; border: 1px solid rgba(56,214,140,.4); }
+.inv-entry:active { transform: scale(.98); }
+.inv-entry .gi { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; background: rgba(56,214,140,.16); font-size: 28px; flex: none; }
+.inv-entry .t { flex: 1; min-width: 0; display: grid; gap: 2px; } .inv-entry .t b { font-size: 17px; color: #7DF0B8; } .inv-entry .t small { color: rgba(255,255,255,.8); font-size: 13px; }
+.join-card { margin-top: 16px; padding: 18px; border-radius: var(--r-md); background: radial-gradient(120% 140% at 100% 0%, rgba(47,123,239,.35), transparent 60%), #0E1424; border: 1px solid rgba(110,160,255,.4); }
+.join-card .jc-h { display: flex; gap: 12px; align-items: center; } .join-card .jc-h > span { font-size: 34px; }
+.join-card .jc-h b { display: block; font-size: 18px; } .join-card .jc-h small { color: rgba(255,255,255,.8); font-size: 13px; }
+.join-card .btn { margin-top: 12px; }
+.join-perks { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 7px; }
+.join-perks li { display: flex; gap: 10px; align-items: center; font-size: 14px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.06); }
+.join-perks li span { font-size: 18px; }
+.auth-sheet .join-perks { margin: 14px 0 4px; }
+.join-ref { margin-top: 14px; padding: 12px 14px; border-radius: 14px; font-size: 14px; line-height: 1.6; background: rgba(56,214,140,.14); border: 1px solid rgba(56,214,140,.45); }
 .lb-entry .lb-mini { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .lb-entry .lb-mini span { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.14); white-space: nowrap; }
 .lb-entry .lb-mini span.me { background: #FFD23F; color: #22120B; font-weight: 700; }
@@ -2443,8 +2457,10 @@ function authSheet(mode = 'login', then) {
       <div class="auth-orbits" aria-hidden="true"><i></i><i></i><i></i></div>
       <img class="auth-logo" src="icons/icon-192.png?v=4" alt="">
       <h2>${signup ? 'أهلاً بك في Physics Tube' : 'أهلاً بعودتك'}</h2>
-      <p>${signup ? 'أنشئ حسابك مرة واحدة، وشاهد كل الشروحات والمذكرات.' : 'سجّل دخولك لتكمل من حيث توقفت.'}</p>
+      <p>${signup ? 'حساب مجاني يفتح لك كل شيء في التطبيق.' : 'سجّل دخولك لتكمل من حيث توقفت.'}</p>
     </div>
+    ${signup && store.get('ref', '') ? `<div class="join-ref">🎁 دعاك صديقك <b class="nomath">\u2066@${esc(store.get('ref', ''))}\u2069</b>: سجّل الآن وتحصل أنت وهو على <b>20 نقطة</b> في لوحة المتصدرين</div>` : ''}
+    ${signup ? joinPerks() : ''}
     <div class="seg auth-seg" role="group" aria-label="نوع العملية">
       <button data-auth="signup" aria-pressed="${signup}">حساب جديد</button>
       <button data-auth="login" aria-pressed="${!signup}">لدي حساب</button>
@@ -2494,9 +2510,45 @@ function authSheet(mode = 'login', then) {
     }
     closeSheet();
     await applySession(res.data.session);
+    if (signup) claimRef();
     toast(ADMIN ? 'مرحباً بك في وضع المعلم' : signup ? 'تم إنشاء حسابك، أهلاً بك!' : 'أهلاً بعودتك!');
     if (then) then();
   };
+}
+// what a free account gives: shown in the sign-up sheet and on the visitor's home card
+function joinPerks(g = S.grade) {
+  const L = [['🎥', 'كل الشروحات والمذكرات'], ['🎯', 'جهّزني للفاينال: مراجعة نهائية تفاعلية']];
+  if (g === 'g11' || g === 'g12') L.push(['📝', 'نماذج اختبارات فاينال تجريبية مع التصحيح']);
+  L.push(['🏆', 'لوحة المتصدرين وشهادات تقدير من معلمك']);
+  return `<ul class="join-perks">${L.map(([i, t]) => `<li><span>${i}</span>${t}</li>`).join('')}</ul>`;
+}
+// the visitor came from a friend's invite link: tell the server once the account exists
+async function claimRef() {
+  const r = store.get('ref', ''); if (!r || !db || !USER || ADMIN) return;
+  const res = await db.rpc('claim_ref', { p_ref: r }).catch(() => null);
+  if (!res || res.error) return;
+  store.set('ref', null);
+  if (res.data === true) { if (typeof lbDirty === 'function') lbDirty(); setTimeout(() => toast('🎁 حصلت أنت وصديقك على 20 نقطة في لوحة المتصدرين'), 1600); }
+}
+// home card for visitors without an account
+function joinCard() {
+  if (!db || !ACCOUNTS || USER) return '';
+  return `<section class="join-card"><div class="jc-h"><span>🎓</span><div><b>سجّل مجاناً في أقل من دقيقة</b><small>${store.get('ref', '') ? '🎁 صديقك دعاك: تحصلان معاً على 20 نقطة' : 'وانضم إلى طلاب صفك في التطبيق'}</small></div></div>
+    ${joinPerks()}<button class="btn primary wide" data-act="join">إنشاء حساب مجاني</button></section>`;
+}
+// «ادعُ صديقك»: the student's own invite link
+const inviteUrl = () => `${APP_URL}?src=share${refQ()}`;
+async function inviteSend() {
+  const text = `أنا أذاكر فيزياء على تطبيق Physics Tube 📚 فيه شروحات ومراجعة نهائية ونماذج فاينال. سجّل من رابطي ونحصل الاثنين على 20 نقطة في لوحة المتصدرين 🏆`;
+  if (navigator.share) { try { await navigator.share({ title: 'Physics Tube', text, url: inviteUrl() }); visit('view', 'shared:invite'); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(`${text}\n${inviteUrl()}`); visit('view', 'shared:invite'); toast('تم نسخ رابط الدعوة، أرسله لأصدقائك'); }
+  catch (e) { prompt('انسخ رابط الدعوة وأرسله لأصدقائك:', inviteUrl()); }
+}
+function inviteCard() {
+  if (!db || !USER || !PROFILE || ADMIN || !PROFILE.username) return '';
+  const n = typeof LB !== 'undefined' && LB.data ? LB.data.inv || 0 : 0;
+  return `<button class="inv-entry" data-act="invite"><span class="gi">🎁</span><span class="t"><b>ادعُ صديقك واربح 20 نقطة</b>
+    <small>${n ? `دعوت ${n} ${n === 1 ? 'صديقاً' : n === 2 ? 'صديقين' : n <= 10 ? 'أصدقاء' : 'صديقاً'} حتى الآن 👏 · ` : ''}لك ولصديقك عندما يسجّل من رابطك ويبدأ</small></span><span class="qb-go">ادعُ ${icon('chev')}</span></button>`;
 }
 const G = () => GRADES[S.grade];
 const lid = (g, u, i) => { const un = GRADES[g].units[u], l = un.lessons[i]; return `${un.id}.${l ? l.n : i}`; };
@@ -2889,7 +2941,7 @@ async function shareCard(o) {
   let blob;
   try { blob = await drawCard(o, true); } catch (e) { try { blob = await drawCard(o, false); } catch (e2) { return toast('تعذّر تجهيز البطاقة'); } }
   if (CARD && CARD.url) URL.revokeObjectURL(CARD.url);
-  CARD = { file: new File([blob], 'physics-tube.png', { type: 'image/png' }), url: URL.createObjectURL(blob), text: o.text };
+  CARD = { file: new File([blob], 'physics-tube.png', { type: 'image/png' }), url: URL.createObjectURL(blob), text: String(o.text || '').replace('?src=share', '?src=share' + refQ()) };
   const canFile = navigator.canShare && navigator.canShare({ files: [CARD.file] });
   sheet(`<h2>بطاقة إنجازك</h2><p>${canFile ? 'شاركها في قصتك أو أرسلها لأصدقائك.' : 'اضغط مطولاً على الصورة واحفظها، ثم شاركها في قصتك.'}</p>
     <img class="card-prev" src="${CARD.url}" alt="بطاقة الإنجاز">
@@ -3422,9 +3474,11 @@ function vHome() {
     </header>
     <div class="grade-row"><h1>${esc(g.name)}</h1><button class="link" data-act="grade">غيّر مرحلتك</button></div>
     ${wheelHtml(g, lessons)}
+    ${joinCard()}
     ${typeof fnCard === 'function' ? fnCard() : ''}
     ${typeof awCard === 'function' ? awCard() : ''}
     ${typeof lbCard === 'function' ? lbCard() : ''}
+    ${inviteCard()}
     ${typeof mkCard === 'function' ? mkCard() : ''}
     ${ADMIN ? `<button class="admin-bar" data-go="admin">${icon('chart')}<span>وضع المعلم: لوحة الإحصائيات والطلاب</span>${icon('chev')}</button>` : ''}
     ${noticeCard()}
@@ -3810,7 +3864,7 @@ function fixRoots(root) {
   if (root.nodeType === 3) list.push(root);
   else { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => MATH_RX.test(n.data) ? 1 : 3 }); let n; while ((n = w.nextNode())) list.push(n); }
   list.forEach(n => {
-    const p = n.parentElement; if (!p || !MATH_RX.test(n.data) || p.closest('.rt, .fr, sub, script, style, textarea, input, svg, title, option')) return;
+    const p = n.parentElement; if (!p || !MATH_RX.test(n.data) || p.closest('.rt, .fr, sub, script, style, textarea, input, svg, title, option, .nomath')) return;
     const html = mathSubs(p.closest(MATH_CTX) ? fracHTML(n.data) : rootHTML(n.data)); if (!/class="(rt|fr)"|<sub>/.test(html)) return;
     n.replaceWith(document.createRange().createContextualFragment(html));
   });
@@ -5436,6 +5490,8 @@ document.addEventListener('click', e => {
     if (S.watched[k]) toast('أحسنت! تم حفظ تقدّمك');
   }
   else if (act === 'share') shareSheet();
+  else if (act === 'invite') inviteSend();
+  else if (act === 'join') authSheet('signup');
   else if (act === 'share-send') shareSend();
   else if (act === 'share-copy') shareCopy();
   else if (act === 'login') authSheet('login');
@@ -5677,7 +5733,10 @@ document.addEventListener('input', e => {
    (after the "open" below) and taken out of the address, so a reload or a saved bookmark doesn't count it again. */
 const ARRIVED_FROM = (() => {
   try {
-    const p = new URLSearchParams(location.search); if (!p.has('src')) return '';
+    const p = new URLSearchParams(location.search);
+    // «ادعُ صديقك»: ?ref=<username of the student who sent the link>, kept until the visitor creates an account
+    if (p.has('ref')) { const r = String(p.get('ref') || '').toLowerCase().replace(/[^a-z0-9_.]/g, '').slice(0, 20); if (r && !savedUser()) store.set('ref', r); p.delete('ref'); }
+    if (!p.has('src')) { const q = p.toString(); history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash); return ''; }
     const s = String(p.get('src') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 16);
     p.delete('src'); const q = p.toString();
     history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
@@ -5701,7 +5760,8 @@ if (!db || navigator.onLine === false) hideSplash();
 /* Direct lesson links: physics-tube.com/?src=yt#lesson/<unit id>.<lesson number>, used in video descriptions.
    ?src= says where the link was posted, so the teacher sees which channel brings visitors (screen «الزوار»). */
 const SOURCES = { yt: 'يوتيوب', tt: 'تيك توك', ig: 'انستغرام', wa: 'واتساب', share: 'مشاركة من طالب' };
-const taggedUrl = (src, key) => `${APP_URL}?src=${src}${key ? '#lesson/' + key : ''}`;
+const refQ = () => (PROFILE && PROFILE.username && !ADMIN ? '&ref=' + encodeURIComponent(PROFILE.username) : '');
+const taggedUrl = (src, key) => `${APP_URL}?src=${src}${src === 'share' ? refQ() : ''}${key ? '#lesson/' + key : ''}`;
 const lessonHashKey = () => { const m = location.hash.match(/^#lesson\/([\w-]+\.\d+)$/); return m ? m[1] : ''; };
 function findLesson(key) {
   const [id, i] = key.split('.');
