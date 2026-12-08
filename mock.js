@@ -585,7 +585,13 @@ function mkxSubmit(g, m, msg) {
   mkxGradeAll(g, m, st);                                                 // تصحيح كل ما كتبه الطالب ورسمه حسب نموذج الإجابة
   st.sub = Date.now(); mkxPut(g, m, st);
   const d = mkDone(), xs = (d[g] || []).filter(x => x !== m); xs.push(m); d[g] = xs.sort(); store.set('mkDone', d);
-  mkSetBest(g, m, mkxScore(g, m, st).total);
+  const total = mkxScore(g, m, st).total;
+  mkSetBest(g, m, total);
+  // نقاط لوحة المتصدرين: الدرجة من 54 في الاختبار بالوقت، ونصفها في التدريب (supabase-leaderboard.sql)
+  if (db && USER && PROFILE && !ADMIN && PROFILE.grade === g) {
+    db.rpc('log_mock', { p_model: m, p_score: total, p_timed: st.mode !== 'learn' }).then(r => { if (!r.error && typeof lbDirty === 'function') lbDirty(); }, () => {});
+    msg = `${msg ? msg + ' · ' : ''}+${Math.round(st.mode === 'learn' ? total / 2 : total)} نقطة في لوحة المتصدرين 🏆`;
+  }
   render(false); window.scrollTo({ top: 0, behavior: 'smooth' });
   if (msg) toast(msg);
 }

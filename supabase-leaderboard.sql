@@ -2,7 +2,41 @@
 -- الصق الملف كاملاً في Supabase → SQL Editor ثم اضغط Run (مرة واحدة فقط).
 -- يحتاج أن تكون قد شغّلت قبله: supabase-teacher.sql (جدول إجابات بنك الأسئلة).
 -- النقاط: كل إجابة صحيحة في بنك الأسئلة = نقطة، والسؤال الواحد يُحسب مرتين بحد أقصى في الأسبوع.
+-- ونماذج اختبارات الفاينال التجريبية: كل نموذج يسلّمه الطالب = نقاط بقدر درجته من 54 في «اختبار بالوقت»،
+-- ونصفها في «التدريب» (لأن الإجابات تظهر فيه)، وتُحسب أفضل محاولة لكل نموذج في الأسبوع.
 -- الأسبوع يبدأ يوم الأحد 12 منتصف الليل بتوقيت الكويت. تظهر للطلاب الأسماء الأولى فقط (مثل: سارة ك.).
+
+-- درجات نماذج اختبارات الفاينال التجريبية (تُرسل عند تسليم النموذج)
+create table if not exists public.mock_scores (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users on delete cascade,
+  grade text not null,
+  model smallint not null check (model between 1 and 20),
+  score numeric(4,1) not null check (score between 0 and 54),
+  timed boolean not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists mock_scores_time on public.mock_scores (created_at);
+create index if not exists mock_scores_user on public.mock_scores (user_id, created_at);
+alter table public.mock_scores enable row level security;
+drop policy if exists "admin reads mock scores" on public.mock_scores;
+create policy "admin reads mock scores" on public.mock_scores
+  for select to authenticated using (public.is_admin());
+
+create or replace function public.log_mock(p_model int, p_score numeric, p_timed boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare g text;
+begin
+  if auth.uid() is null or p_model is null or p_score is null then return; end if;
+  select grade into g from public.profiles where id = auth.uid();
+  if g is null then return; end if;
+  -- حد أقصى 30 تسليماً في اليوم لكل طالب
+  if (select count(*) from public.mock_scores where user_id = auth.uid() and created_at > now() - interval '1 day') >= 30 then return; end if;
+  insert into public.mock_scores (user_id, grade, model, score, timed)
+  values (auth.uid(), g, least(greatest(p_model, 1), 20), least(greatest(p_score, 0), 54), coalesce(p_timed, false));
+end $$;
+revoke execute on function public.log_mock(int, numeric, boolean) from public, anon;
+grant execute on function public.log_mock(int, numeric, boolean) to authenticated;
 
 create or replace function public.leaderboard(p_grade text default null) returns json
 language plpgsql security definer set search_path = public as $$
@@ -28,23 +62,38 @@ begin
     select a.user_id, a.qid, count(*) filter (where a.ok) c, count(*) n, max(a.created_at) t
     from public.answers a join st on st.id = a.user_id
     where a.created_at >= ws and a.qid like g || ':%' group by 1, 2),
+  bank as (
+    select user_id, sum(least(c, 2))::int pts, sum(n)::int answered, max(t) t from wk group by 1),
+  mk as (
+    select user_id, sum(best)::int pts, count(*)::int models, max(t) t from (
+      select m.user_id, m.model, max(round(case when m.timed then m.score else m.score / 2 end)) best, max(m.created_at) t
+      from public.mock_scores m join st on st.id = m.user_id
+      where m.created_at >= ws and m.grade = g group by 1, 2) x group by 1),
   pts as (
-    select user_id, sum(least(c, 2))::int pts, sum(n)::int answered, max(t) t from wk group by 1 having sum(least(c, 2)) > 0),
+    select coalesce(b.user_id, k.user_id) user_id, coalesce(b.pts, 0) + coalesce(k.pts, 0) pts,
+      coalesce(b.answered, 0) answered, coalesce(k.models, 0) models, greatest(b.t, k.t) t
+    from bank b full join mk k on k.user_id = b.user_id),
   rk as (
-    select p.*, st.nm, rank() over (order by p.pts desc) r from pts p join st on st.id = p.user_id),
+    select p.*, st.nm, rank() over (order by p.pts desc) r from pts p join st on st.id = p.user_id where p.pts > 0),
   pv as (
-    select a.user_id, sum(least(c, 2))::int pts from (
-      select a.user_id, a.qid, count(*) filter (where a.ok) c from public.answers a join st on st.id = a.user_id
-      where a.created_at >= pw and a.created_at < ws and a.qid like g || ':%' group by 1, 2) a
-    group by 1 having sum(least(c, 2)) > 0)
+    select user_id, sum(pts)::int pts from (
+      select a.user_id, sum(least(c, 2)) pts from (
+        select a.user_id, a.qid, count(*) filter (where a.ok) c from public.answers a join st on st.id = a.user_id
+        where a.created_at >= pw and a.created_at < ws and a.qid like g || ':%' group by 1, 2) a group by 1
+      union all
+      select user_id, sum(best) from (
+        select m.user_id, m.model, max(round(case when m.timed then m.score else m.score / 2 end)) best
+        from public.mock_scores m join st on st.id = m.user_id
+        where m.created_at >= pw and m.created_at < ws and m.grade = g group by 1, 2) y group by 1) z
+    group by 1 having sum(pts) > 0)
   select json_build_object(
     'grade', g,
     'week_start', ws,
     'week_end', ws + interval '7 days',
     'players', (select count(*) from rk),
-    'top', (select coalesce(json_agg(json_build_object('r', r, 'name', nm, 'pts', pts, 'n', answered, 'me', user_id = auth.uid()) order by r, t), '[]'::json)
+    'top', (select coalesce(json_agg(json_build_object('r', r, 'name', nm, 'pts', pts, 'n', answered, 'mk', models, 'me', user_id = auth.uid()) order by r, t), '[]'::json)
             from (select * from rk order by r, t limit 10) x),
-    'me', (select json_build_object('r', r, 'pts', pts, 'n', answered) from rk where user_id = auth.uid()),
+    'me', (select json_build_object('r', r, 'pts', pts, 'n', answered, 'mk', models) from rk where user_id = auth.uid()),
     'prev', (select coalesce(json_agg(json_build_object('name', nm, 'pts', pts) order by pts desc), '[]'::json)
              from (select st.nm, pv.pts from pv join st on st.id = pv.user_id order by pv.pts desc limit 3) y)
   ) into result;
