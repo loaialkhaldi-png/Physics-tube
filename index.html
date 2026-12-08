@@ -2563,8 +2563,10 @@ const unitLabel = (g, i) => { const u = GRADES[g].units[i]; return u.ch ? `ال�
 const ytId = url => { const m = String(url || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/); return m ? m[1] : ''; };
 // Turns a pasted link into something the lesson player can show.
 // kind: frame (iframe), file (<video>), link (opens in the platform's own app).
+// Keeps only the link itself: pasting can bring other text along (e.g. «شاهد هذا الفيديو https://… يقبل يوتيوب…»).
+const cleanUrl = raw => { const t = String(raw || '').trim(), m = t.match(/https?:\/\/[^\s"'<>]+/); return m ? m[0] : t; };
 function videoSource(raw) {
-  const url = String(raw || '').trim();
+  const url = cleanUrl(raw);
   let u; try { u = new URL(url); } catch (e) { return null; }
   if (!/^https?:$/.test(u.protocol)) return null;
   const host = u.hostname.replace(/^www\.|^m\./, ''), path = u.pathname;
@@ -5573,7 +5575,7 @@ document.addEventListener('click', e => {
   else if (act === 'q-review') { Q.review = !Q.review; render(false); }
   else if (act === 'play-part') { S.vi = +el.dataset.j; render(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   else if (act === 'add-video') {
-    const url = document.getElementById('ed-video').value.trim(), title = document.getElementById('ed-title').value.trim(), min = document.getElementById('ed-min').value.trim().replace(/[^0-9]/g, '');
+    const url = cleanUrl(document.getElementById('ed-video').value), title = document.getElementById('ed-title').value.trim(), min = document.getElementById('ed-min').value.trim().replace(/[^0-9]/g, '');
     if (!url) return toast('الصق رابط الفيديو أولاً');
     const vs0 = videoSource(url);
     if (!vs0) return toast('الرابط غير صحيح. انسخ رابط الفيديو كاملاً، ويبدأ بـ https://');
