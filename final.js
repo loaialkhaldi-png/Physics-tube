@@ -24,6 +24,23 @@ const FN_ART = `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="
   <path d="M22.5 25.5 40 8" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><path d="M35 6.5h6.5V13" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M41 26l1.4 2.8 3 .5-2.2 2.1.5 3-2.7-1.4-2.7 1.4.5-3-2.2-2.1 3-.5z" fill="#FFD27A"/></svg>`;
 
+/* ---------- نقاط لوحة المتصدرين: كل إجابة تُرسل على دفعات إلى log_final (supabase-leaderboard.sql) ---------- */
+const FN_LOGQ = []; let FN_LOGT = 0;
+function fnLog(id, ok) {
+  if (!db || !USER || !PROFILE || ADMIN || PROFILE.grade !== S.grade) return;
+  FN_LOGQ.push({ q: String(id), ok: !!ok });
+  clearTimeout(FN_LOGT); FN_LOGT = setTimeout(fnLogFlush, 4000);
+  if (FN_LOGQ.length >= 30) fnLogFlush();
+}
+function fnLogFlush() {
+  clearTimeout(FN_LOGT);
+  if (!FN_LOGQ.length || !db || !USER) return;
+  db.rpc('log_final', { p: FN_LOGQ.splice(0, 60) }).then(r => { if (r && !r.error && typeof lbDirty === 'function') lbDirty(); }, () => {});
+  if (FN_LOGQ.length) FN_LOGT = setTimeout(fnLogFlush, 1000);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') fnLogFlush(); });
+addEventListener('pagehide', fnLogFlush);
+
 /* ---------- البيانات والحالة ---------- */
 let FN_ALL = null, FN_MAP = null, FN_FOR = null;
 const fnCfg = () => FN_CFG[S.grade] || null;
@@ -290,6 +307,7 @@ function fnAct(act, el) {
       a.fin = 1; a.res = ok ? 1 : 0;
       r.streak = ok ? (r.streak || 0) + 1 : 0; r.top = Math.max(r.top || 0, r.streak);
       st.m[id] = a.res; fnSaveSt(st);
+      fnLog(id, ok);
       if (ok && [3, 5, 10, 15, 20, 30, 50].includes(r.streak)) setTimeout(() => toast(`🔥 ${r.streak} إجابات صحيحة متتالية!`), 250);
     }
     if (navigator.vibrate) navigator.vibrate(k === 0 ? 15 : [30, 40, 30]);

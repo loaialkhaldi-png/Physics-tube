@@ -4,6 +4,7 @@
 -- النقاط: كل إجابة صحيحة في بنك الأسئلة = نقطة، والسؤال الواحد يُحسب مرتين بحد أقصى في الأسبوع.
 -- ونماذج اختبارات الفاينال التجريبية: كل نموذج يسلّمه الطالب = نقاط بقدر درجته من 54 في «اختبار بالوقت»،
 -- ونصفها في «التدريب» (لأن الإجابات تظهر فيه)، وتُحسب أفضل محاولة لكل نموذج في الأسبوع.
+-- و«جهّزني للفاينال»: كل إجابة صحيحة = نقطة، والسؤال الواحد يُحسب مرتين بحد أقصى في الأسبوع (مثل البنك).
 -- الأسبوع يبدأ يوم الأحد 12 منتصف الليل بتوقيت الكويت. تظهر للطلاب الأسماء الأولى فقط (مثل: سارة ك.).
 
 -- درجات نماذج اختبارات الفاينال التجريبية (تُرسل عند تسليم النموذج)
@@ -38,6 +39,37 @@ end $$;
 revoke execute on function public.log_mock(int, numeric, boolean) from public, anon;
 grant execute on function public.log_mock(int, numeric, boolean) to authenticated;
 
+-- إجابات «جهّزني للفاينال» (تُرسل على دفعات)
+create table if not exists public.final_answers (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users on delete cascade,
+  grade text not null,
+  qid text not null,
+  ok boolean not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists final_answers_time on public.final_answers (created_at);
+create index if not exists final_answers_user on public.final_answers (user_id, created_at);
+alter table public.final_answers enable row level security;
+drop policy if exists "admin reads final answers" on public.final_answers;
+create policy "admin reads final answers" on public.final_answers
+  for select to authenticated using (public.is_admin());
+
+create or replace function public.log_final(p jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+declare g text;
+begin
+  if auth.uid() is null or jsonb_typeof(p) <> 'array' then return; end if;
+  select grade into g from public.profiles where id = auth.uid();
+  if g is null then return; end if;
+  insert into public.final_answers (user_id, grade, qid, ok)
+  select auth.uid(), g, left(x ->> 'q', 40), coalesce((x ->> 'ok')::boolean, false)
+  from (select value x from jsonb_array_elements(p) limit 60) a
+  where x ? 'q';
+end $$;
+revoke execute on function public.log_final(jsonb) from public, anon;
+grant execute on function public.log_final(jsonb) to authenticated;
+
 create or replace function public.leaderboard(p_grade text default null) returns json
 language plpgsql security definer set search_path = public as $$
 declare
@@ -61,7 +93,11 @@ begin
   wk as (
     select a.user_id, a.qid, count(*) filter (where a.ok) c, count(*) n, max(a.created_at) t
     from public.answers a join st on st.id = a.user_id
-    where a.created_at >= ws and a.qid like g || ':%' group by 1, 2),
+    where a.created_at >= ws and a.qid like g || ':%' group by 1, 2
+    union all
+    select f.user_id, 'fn:' || f.qid, count(*) filter (where f.ok), count(*), max(f.created_at)
+    from public.final_answers f join st on st.id = f.user_id
+    where f.created_at >= ws and f.grade = g group by 1, 2),
   bank as (
     select user_id, sum(least(c, 2))::int pts, sum(n)::int answered, max(t) t from wk group by 1),
   mk as (
@@ -79,7 +115,10 @@ begin
     select user_id, sum(pts)::int pts from (
       select a.user_id, sum(least(c, 2)) pts from (
         select a.user_id, a.qid, count(*) filter (where a.ok) c from public.answers a join st on st.id = a.user_id
-        where a.created_at >= pw and a.created_at < ws and a.qid like g || ':%' group by 1, 2) a group by 1
+        where a.created_at >= pw and a.created_at < ws and a.qid like g || ':%' group by 1, 2
+        union all
+        select f.user_id, 'fn:' || f.qid, count(*) filter (where f.ok) from public.final_answers f join st on st.id = f.user_id
+        where f.created_at >= pw and f.created_at < ws and f.grade = g group by 1, 2) a group by 1
       union all
       select user_id, sum(best) from (
         select m.user_id, m.model, max(round(case when m.timed then m.score else m.score / 2 end)) best

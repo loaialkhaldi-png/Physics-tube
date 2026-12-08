@@ -34,7 +34,7 @@ function lbCard() {
   if (!LB.loading && (!LB.at || Date.now() - LB.at > 60000)) setTimeout(() => lbLoad(), 0);
   const me = LB.data && LB.data.me, n = LB.data ? LB.data.players : 0;
   const sub = LB.error ? 'قريباً: تنافس مع زملائك في صفك' : !LB.data ? 'جارٍ تحميل الترتيب…'
-    : me ? `ترتيبك #${me.r} من ${n} · ${lbPts(me.pts)}` : n ? `${n} ${n <= 10 ? 'طلاب' : 'طالباً'} يتنافسون · حل نموذج فاينال أو أسئلة البنك لتدخل الترتيب` : 'كن أول من يتصدر هذا الأسبوع!';
+    : me ? `ترتيبك #${me.r} من ${n} · ${lbPts(me.pts)}` : n ? `${n} ${n <= 10 ? 'طلاب' : 'طالباً'} يتنافسون · حل نموذج فاينال أو «جهّزني للفاينال» لتدخل الترتيب` : 'كن أول من يتصدر هذا الأسبوع!';
   const top3 = LB.data && (LB.data.top || []).length ? `<span class="lb-mini">${LB.data.top.slice(0, 3).map((x, i) => `<span class="${x.me ? 'me' : ''}">${['🥇', '🥈', '🥉'][i]} ${esc(x.name)}</span>`).join('')}</span>` : '';
   return `<button class="lb-entry" data-go="leaders"><span class="gi">${me && me.r <= 3 ? ['🥇', '🥈', '🥉'][me.r - 1] : '🏆'}</span>
     <span class="t"><b>المتصدرون هذا الأسبوع</b><small>${sub}</small>${top3}</span><span class="qb-go">${me ? 'الترتيب' : 'شاهد'} ${icon('chev')}</span></button>`;
@@ -56,7 +56,7 @@ function vLeaders() {
     : `<div class="lb-empty"><div class="em">🚀</div><b>لا يوجد متصدر بعد هذا الأسبوع</b><p>حل أسئلة من بنك الأسئلة الآن وكن أول اسم في القائمة!</p><button class="btn primary" data-go="bank">ابدأ من بنك الأسئلة</button></div>`;
   const rest = top.slice(3);
   const meOut = me && me.r > 10 ? `<div class="lb-row me sticky"><span class="r">${me.r}</span><span class="t"><b>أنت</b><small>${lbDone(me)} هذا الأسبوع</small></span><span class="p">${lbPts(me.pts)}</span></div>` : '';
-  const meIn = !ADMIN && !me && top.length ? `<p class="lb-hint">لم تدخل الترتيب بعد هذا الأسبوع. حل نموذج فاينال أو أجب عن سؤال صحيح في البنك لتظهر في القائمة! 💪</p>` : '';
+  const meIn = !ADMIN && !me && top.length ? `<p class="lb-hint">لم تدخل الترتيب بعد هذا الأسبوع. حل نموذج فاينال، أو أجب عن سؤال صحيح في «جهّزني للفاينال» أو البنك لتظهر في القائمة! 💪</p>` : '';
   const gap = me && me.r > 1 && me.r <= 11 ? (() => { const above = top.filter(x => x.pts > me.pts).slice(-1)[0]; return above ? `<p class="lb-hint">🔥 ينقصك <b>${above.pts - me.pts + 1}</b> ${above.pts - me.pts + 1 <= 10 ? 'نقاط' : 'نقطة'} لتتقدم إلى المركز ${above.r}</p>` : ''; })() : me && me.r === 1 ? '<p class="lb-hint">👑 أنت في الصدارة! حافظ على مركزك حتى نهاية الأسبوع.</p>' : '';
   const prev = (D.prev || []).length ? `<section class="lb-prev"><h2>أبطال الأسبوع الماضي</h2><div>${D.prev.map((x, i) => `<span><i>${['🥇', '🥈', '🥉'][i]}</i><b>${esc(x.name)}</b><small>${lbPts(x.pts)}</small></span>`).join('')}</div></section>` : '';
   return `${back}
@@ -67,10 +67,11 @@ function vLeaders() {
     ${rest.length ? `<div class="lb-list">${rest.map(x => `<div class="lb-row ${x.me ? 'me' : ''}"><span class="r">${x.r}</span><span class="av">${esc((x.name || '?').trim()[0] || '?')}</span><span class="t"><b>${esc(x.name)}${x.me ? ' (أنت)' : ''}</b><small>${lbDone(x)}</small></span><span class="p">${lbPts(x.pts)}</span></div>`).join('')}</div>` : ''}
     ${meOut}
     ${me && !ADMIN ? `<button class="btn wide lb-share" data-act="lb-share">${icon('share')}شارك ترتيبك</button>` : ''}
-    ${typeof MK_DATA !== 'undefined' && MK_DATA[D.grade] ? `<button class="btn primary wide lb-go" data-go="mock">📝 اجمع نقاطاً كثيرة: حل نموذج فاينال</button><button class="btn wide lb-go" data-go="bank">⚡ أو من بنك الأسئلة</button>` : `<button class="btn primary wide lb-go" data-go="bank">⚡ اجمع نقاطاً من بنك الأسئلة</button>`}
+    ${typeof MK_DATA !== 'undefined' && MK_DATA[D.grade] ? `<button class="btn primary wide lb-go" data-go="mock">📝 اجمع نقاطاً كثيرة: حل نموذج فاينال</button><button class="btn wide lb-go" data-go="fn">🎯 أو من «جهّزني للفاينال»</button>` : `<button class="btn primary wide lb-go" data-go="fn">🎯 اجمع نقاطاً من «جهّزني للفاينال»</button><button class="btn wide lb-go" data-go="bank">⚡ أو من بنك الأسئلة</button>`}
     ${prev}
     <section class="lb-rules"><h2>كيف تُحسب النقاط؟</h2><ul>
       <li>📝 كل نموذج من «نماذج اختبارات فاينال تجريبية» تسلّمه = نقاط بقدر درجتك من 54 في «اختبار بالوقت»، ونصفها في «التدريب». تُحسب أفضل محاولة لكل نموذج في الأسبوع.</li>
+      <li>🎯 كل إجابة صحيحة في «جهّزني للفاينال» = نقطة.</li>
       <li>✅ كل إجابة صحيحة في بنك الأسئلة = نقطة.</li>
       <li>🔁 السؤال الواحد يُحسب مرتين بحد أقصى في الأسبوع، فنوّع أسئلتك.</li>
       <li>📅 يبدأ الترتيب من الصفر كل يوم أحد، فلكل طالب فرصة جديدة.</li>
