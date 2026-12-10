@@ -276,6 +276,13 @@ p { margin: 0; }
 .poster .msg { display: grid; gap: 4px; justify-items: center; }
 .poster .msg b { font-size: 18px; }
 .poster .msg span { color: rgba(255, 255, 255, .75); font-size: 14px; }
+.poster.locked .msg { gap: 6px; position: relative; }
+.poster.locked .playbtn { width: 52px; height: 52px; }
+.poster.locked .playbtn { color: #14213d; }
+.poster.locked .playbtn .ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; transform: none; }
+@media (max-width: 640px) { .poster.locked .glyph { display: none; } .poster.locked .playbtn { width: 46px; height: 46px; } }
+.poster.locked .lock-btns { display: flex; gap: 8px; margin-top: 6px; }
+.poster.locked .lock-btns .btn { min-height: 40px; padding: 0 16px; font-size: 14px; }
 .lesson-h { padding-block: 20px 4px; display: grid; gap: 4px; }
 .lesson-h small { color: var(--muted); font-weight: 600; font-size: 14px; }
 .lesson-h h1 { font-size: 26px; font-weight: 800; line-height: 1.25; }
@@ -2044,7 +2051,7 @@ let ADMIN = null;     // the signed-in teacher (only when is_admin() says so)
 let USER = null;      // anyone signed in
 let PROFILE = null;   // the signed-in student's profile row
 const STUDENT_DOMAIN = 'student.physics-tube.com';
-let ACCOUNTS = store.get('accounts', false); // turns on by itself once supabase-students.sql has created the profiles table (remembered on the device)
+let ACCOUNTS = true; // student accounts are live (supabase-students.sql applied); the videos are never open without signing in (10 Dec 2026)
 const studentEmail = u => `${u.toLowerCase()}@${STUDENT_DOMAIN}`;
 const isStudentUser = u => !!u && String(u.email || '').endsWith('@' + STUDENT_DOMAIN);
 // The account Supabase keeps on the device from last time (read without waiting for the internet).
@@ -2117,8 +2124,15 @@ function visitOpen() {   // one "open" per 30 minutes per device
   store.set('vopen', Date.now()); visit('open');
 }
 // Videos and notes need an account; returns true when the visitor may continue.
+// (10 Dec 2026, the teacher's request) No way round it: a slow first visit or a failed check no longer lets a visitor in.
+// When the sign-in library didn't load (no internet), only someone signed in on this device before counts.
+const signedIn = () => !!USER || (!db && !!savedUser());
 function needLogin(then) {
-  if (!db || !ACCOUNTS || USER) return true;
+  if (signedIn()) return true;
+  if (!db) {
+    toast('سجّل دخولك لمشاهدة الدروس. تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى');
+    return false;
+  }
   authSheet('signup', then);
   return false;
 }
@@ -3609,10 +3623,13 @@ function vUnit(u) {
 
 function vLesson(u, i) {
   const unit = G().units[u], l = unit.lessons[i], key = lid(S.grade, u, i), done = !!S.watched[key];
-  const vs = vids(l), vi = Math.min(S.vi || 0, Math.max(vs.length - 1, 0)), cur = vs[vi], src = cur ? videoSource(cur.url) : null;
+  const vs = vids(l), vi = Math.min(S.vi || 0, Math.max(vs.length - 1, 0)), cur = vs[vi], locked = !signedIn(), src = cur && !locked ? videoSource(cur.url) : null;
   const nx = unit.lessons[i + 1] ? { u, i: i + 1 } : (G().units[u + 1] ? { u: u + 1, i: 0 } : null);
   let player;
-  if (src && src.kind === 'frame' && CAN_EMBED) player = `<iframe src="${esc(src.src)}" title="${esc(l.t)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  // Not signed in (the session ended, or the screen was reached another way): the video and its link stay hidden.
+  if (locked && cur) player = `<div class="poster locked" style="${tileStyle(unit.theme)}">${glyph(unit.glyph, unit.theme)}<span class="msg"><span class="playbtn">${icon('lock')}</span><b>سجّل دخولك لمشاهدة الفيديو</b><span>حساب مجاني في أقل من دقيقة</span>
+      <span class="lock-btns"><button class="btn primary" data-act="signup">إنشاء حساب</button><button class="btn" data-act="login">لدي حساب</button></span></span></div>`;
+  else if (src && src.kind === 'frame' && CAN_EMBED) player = `<iframe src="${esc(src.src)}" title="${esc(l.t)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   else if (src && src.kind === 'file') player = `<video src="${esc(src.src)}" controls playsinline preload="metadata"></video>`;
   else if (src) player = `<a class="poster" href="${esc(src.open)}" target="_blank" rel="noopener" style="${tileStyle(unit.theme)}">${glyph(unit.glyph, unit.theme)}<span class="msg"><span class="playbtn">${icon('play')}</span><span>شاهد الفيديو على ${esc(src.name)}</span></span></a>`;
   else player = `<div class="poster" style="${tileStyle(unit.theme)}">${glyph(unit.glyph, unit.theme)}<span class="msg"><b>الفيديو قيد التجهيز</b><span>سيظهر شرح هذا الدرس هنا قريباً</span></span></div>`;
@@ -5795,7 +5812,7 @@ if (db) {
   Promise.allSettled(REMOTE_SAVED && knownUser ? [] : [sessionReady, remoteReady]).then(hideSplash);
   // Wait for the session so a signed-in student is never asked to log in again.
   Promise.allSettled([sessionReady, accountsReady]).then(openLessonFromHash);
-  db.auth.onAuthStateChange((ev, session) => { if (ev === 'SIGNED_OUT') { USER = ADMIN = PROFILE = null; store.set('me', null); } });
+  db.auth.onAuthStateChange((ev, session) => { if (ev === 'SIGNED_OUT') { USER = ADMIN = PROFILE = null; store.set('me', null); render(false); } });   // an open lesson locks its video at once
 }
 if (start === 'admin') { S.tab = 'profile'; render(); authSheet('login'); }
 else if (!lessonHashKey() && !store.get('onboarded', false) && !store.get('gradePicked', false) && !totalWatched() && !S.last) onboarding();

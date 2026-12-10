@@ -1,5 +1,5 @@
 // يحفظ ملفات التطبيق على الجهاز ليفتح بسرعة ويعمل بدون إنترنت
-const CACHE = 'physics-tube-v158';
+const CACHE = 'physics-tube-v159';
 const SHELL = ['./', 'index.html', 'quiz-bank.js', 'games.js', 'classroom.js', 'bank-g10.js', 'bank-g11.js', 'bank-g12.js', 'qbank.js', 'teacher.js', 'visitors.js', 'leaders.js', 'achieve.js', 'prep.js', 'laws.js', 'mock-q11.js', 'mock-q12.js', 'mock.js', 'mock-grade.js', 'final-q11.js', 'final-fig.js', 'final-q12.js', 'final-fig12.js', 'final-q10.js', 'final-fig10.js', 'final.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'fonts/pt-digits-400.woff2', 'fonts/pt-digits-700.woff2'];
 
 self.addEventListener('install', e => {
