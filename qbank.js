@@ -269,5 +269,4 @@ function qbCard() {
     <span class="qb-go">${today ? 'واصل' : 'ابدأ'} ${icon('chev')}</span></button>`;
 }
 
-// The home screen was drawn before this file loaded; draw it again with the bank card.
-if (!S.stack.length) render(false);
+// The bank card appears with the one redraw after the last file loads (end of index.html), not a redraw per file.

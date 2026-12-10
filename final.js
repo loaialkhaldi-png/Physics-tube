@@ -1,6 +1,6 @@
 'use strict';
 /* «جهّزني للفاينال» — المراجعة النهائية التفاعلية للعاشر والحادي عشر والثاني عشر (7 ديسمبر 2026، طلب المعلم).
-   بطاقة في الرئيسية تحت القرص الدوّار مباشرة (طلاب الصفوف الثلاثة)، وصفحة أقسام (fn)، وجولة أسئلة (fnx).
+   بطاقة في الرئيسية تحت القرص الدوّار مباشرة (طلاب الصفوف الثلاثة، fnCard في index.html)، وصفحة أقسام (fn)، وجولة أسئلة (fnx).
    كل أسئلة ملف المعلم لكل صف (final-q10.js → FNQ10، final-q11.js → FNQ11، final-q12.js → FNQ12) اختيار من متعدد: الطالب لا يكتب شيئاً.
    ترتيب الأسئلة وترتيب الاختيارات عشوائي في كل جولة. «ماذا يحدث» خطوتان: الحدث ثم التفسير.
    الحالة لكل صف وحده (FN_CFG): pt.fn10 / pt.fn11 / pt.fn12 (آخر نتيجة لكل سؤال m[id] = 1 صح / 0 خطأ، وأفضل نتيجة)،
@@ -20,9 +20,7 @@ const FN_SEC = [
 const FN_L = ['أ', 'ب', 'ج', 'د'];
 const FN_SHAPES = ['up', 'flat', 'inv', 'down'];
 const FN_CFG = { g10: { d: 'FNQ10', st: 'fn10', run: 'fn10run' }, g11: { d: 'FNQ11', st: 'fn11', run: 'fn11run' }, g12: { d: 'FNQ12', st: 'fn12', run: 'fn12run' } };
-const FN_ART = `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="27" r="16" fill="#24104A" stroke="#FF5C8A" stroke-width="2.6"/><circle cx="21" cy="27" r="10" fill="none" stroke="#A78BFA" stroke-width="2.6"/><circle cx="21" cy="27" r="4.2" fill="#FFD27A"/>
-  <path d="M22.5 25.5 40 8" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><path d="M35 6.5h6.5V13" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M41 26l1.4 2.8 3 .5-2.2 2.1.5 3-2.7-1.4-2.7 1.4.5-3-2.2-2.1 3-.5z" fill="#FFD27A"/></svg>`;
+// FN_ART (رسم البطاقة) و fnCard (بطاقة الرئيسية) في index.html لتظهر مع أول شاشة دون انتظار هذا الملف.
 
 /* ---------- نقاط لوحة المتصدرين: كل إجابة تُرسل على دفعات إلى log_final (supabase-leaderboard.sql) ---------- */
 const FN_LOGQ = []; let FN_LOGT = 0;
@@ -50,6 +48,8 @@ function fnData() {
   const D = fnD(); if (!D) { FN_ALL = FN_MAP = FN_FOR = null; return []; }
   FN_ALL = []; FN_MAP = {}; FN_FOR = S.grade;
   FN_SEC.forEach(s => (D[s.k] || []).forEach((q, i) => { const x = Object.assign({ id: s.k + (i + 1), s: s.k }, q); FN_ALL.push(x); FN_MAP[x.id] = x; }));
+  const N = store.get('fnN', null) || {};   // عدد الأسئلة لبطاقة الرئيسية في index.html قبل أن يُحمَّل هذا الملف
+  if (N[S.grade] !== FN_ALL.length) { N[S.grade] = FN_ALL.length; store.set('fnN', N); }
   return FN_ALL;
 }
 const fnQ = id => (fnData(), FN_MAP && FN_MAP[id]);
@@ -127,17 +127,6 @@ function fnGraph(q, shape) {
   else { cv = `<path class="cv" d="M${ox} 24L112 96"/>`; if (q.v) lv = `<text x="${ox - 4}" y="28" text-anchor="end" class="v">${fnLbl(q.v)}</text>`; }
   return `<svg class="fn-g" viewBox="-8 0 160 112" dir="ltr" role="img" aria-label="رسم بياني">${axes}${cv}
     <text x="${ox + 6}" y="16">${fnLbl(q.y)}</text><text x="${x2 - 2}" y="${oy + 17}" text-anchor="end">${fnLbl(q.x)}</text>${lv}</svg>`;
-}
-
-/* ---------- بطاقة الرئيسية (تحت القرص الدوّار) ---------- */
-function fnCard() {
-  if (!fnOn()) return '';
-  const s = fnStats(), r = fnRun(), going = r && !r.done;
-  return `<button class="fn-entry" data-go="fn"><span class="gi">${FN_ART}</span>
-    <span class="t"><span class="fn-new">جديد · المراجعة النهائية</span><b>جهّزني للفاينال</b>
-      <small>${going ? `تابع جولتك: السؤال ${r.i + 1} من ${r.ids.length}` : s.ok || s.no ? `جاهزيتك ${s.pct}% · أتقنت ${s.ok} من ${s.n} سؤالاً` : `${s.n} سؤالاً اختيار من متعدد بترتيب عشوائي`}</small>
-      <span class="fn-mini"><i style="width:${s.pct}%"></i></span></span>
-    <span class="qb-go">${going ? 'تابع' : 'ابدأ'} ${icon('chev')}</span></button>`;
 }
 
 /* ---------- صفحة الأقسام ---------- */

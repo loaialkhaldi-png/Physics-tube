@@ -988,5 +988,4 @@ const CGFIND = {
 
 const GAMES = { car: CAR, egg: EGG, cannon: CANNON, boat: BOAT, tower: TOWER, cgfind: CGFIND, pirate: PIRATE, coaster: COASTER };
 
-// The home and lab screens were drawn before this file loaded; draw them again with the games card.
-if (!S.stack.length) render(false);
+// The games card appears with the one redraw after the last file loads (end of index.html), not a redraw per file.

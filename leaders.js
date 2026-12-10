@@ -90,5 +90,4 @@ function lbAct(act, el) {
 }
 function lbAfterRender(top) { if (top && top.type === 'leaders' && lbCan()) lbLoad(); }
 
-// The home screen was drawn before this file loaded; draw it again with the leaderboard card.
-if (!S.stack.length) render(false);
+// The leaderboard card appears with the one redraw after the last file loads (end of index.html), not a redraw per file.
