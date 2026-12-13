@@ -2241,7 +2241,7 @@ async function saveRows(rows) {
   full.forEach(r => { REMOTE[r.key] = r; }); store.set('remote', REMOTE); applyRemote(); render(false);
   return true;
 }
-const addedTitles = unit => unit.lessons.filter(l => l.extra).sort((a, b) => a.n - b.n).map(l => l.t);
+const addedTitles = unit => unit.lessons.filter(l => l.added).sort((a, b) => a.n - b.n).map(l => l.t);
 const titlesRow = (unit, list) => ({ key: `${unit.id}.extra`, video: list.length ? JSON.stringify(list) : '' });
 // Deletes the k-th lesson the teacher added (k counts from 0 among the added lessons only).
 // Later added lessons move up one place, so their videos and notes move with them.
@@ -2286,7 +2286,7 @@ function removeLesson(unit, l) {
   if (!ADMIN || !db || !l) return Promise.resolve(false);
   const id = unit.id, base = unit.baseLessons.length, keys = [];
   let run;
-  if (l.extra) {
+  if (l.added) {
     const k = l.n - base, tt = addedTitles(unit);
     keys.push(`${id}.extra`); if (REMOTE[`${id}.order`]) keys.push(`${id}.order`);
     for (let j = k; j < tt.length; j++) keys.push(`${id}.${base + j}`);
@@ -2415,6 +2415,11 @@ function lessonsEditor(unit) {
       <button class="circle sm danger" data-act="lesson-del" data-key="${key}" data-k="${k}" aria-label="حذف الدرس">${icon('trash')}</button>
     </div>`).join('')}</div>` : '<p class="hint">يمكنك إضافة أي عدد من الدروس لهذه الوحدة. بعد إضافة الدرس افتحه لتضع له الفيديو والمذكرة.</p>'}
     <div class="field"><label for="ls-title">عنوان الدرس الجديد</label><input id="ls-title" maxlength="80" placeholder="مثال: الدرس السادس"></div>
+    ${unit.lessons.length ? `<div class="field"><label for="ls-pos">مكان الدرس الجديد في الوحدة</label><select id="ls-pos">
+      <option value="end" selected>في آخر الوحدة</option>
+      <option value="start">في أول الوحدة (قبل «${esc(unit.lessons[0].t)}»)</option>
+      ${unit.lessons.slice(0, -1).map((l, j) => `<option value="${j}">بعد «${esc(l.t)}»</option>`).join('')}
+    </select></div>` : ''}
     <button class="btn primary" data-act="lesson-add" data-key="${key}">${icon('plus', 'style="width:16px;height:16px"')}إضافة الدرس</button>
   </section>`;
 }
@@ -5657,7 +5662,7 @@ document.addEventListener('click', e => {
     if (!v) { if (inp) inp.value = l.t; return toast('اكتب اسم الدرس أولاً'); }
     if (v === l.t) return toast('هذا هو اسم الدرس الحالي');
     let row;
-    if (l.extra) { const titles = addedTitles(unit); titles[l.n - unit.baseLessons.length] = v; row = titlesRow(unit, titles); }
+    if (l.added) { const titles = addedTitles(unit); titles[l.n - unit.baseLessons.length] = v; row = titlesRow(unit, titles); }
     else { const names = lessonNames(unit); if (v === l.baseT) delete names[l.n]; else names[l.n] = v; row = { key: `${unit.id}.names`, video: Object.keys(names).length ? JSON.stringify(names) : '' }; }
     el.classList.add('busy');
     saveRows([row]).then(ok => { el.classList.remove('busy'); if (ok) toast(`تم حفظ اسم الدرس: «${v}»`); });
@@ -5692,8 +5697,17 @@ document.addEventListener('click', e => {
     const unit = UNIT_BY_ID[el.dataset.key], title = (document.getElementById('ls-title').value || '').trim();
     if (!unit || !db) return;
     if (!title) return toast('اكتب عنوان الدرس أولاً');
+    // The new lesson goes where the teacher chose: its number goes into the unit's order row at that place.
+    const titles = addedTitles(unit), newN = unit.baseLessons.length + titles.length, posEl = document.getElementById('ls-pos');
+    const pos = posEl ? posEl.value : 'end', rows = [titlesRow(unit, titles.concat(title))];
+    if (pos !== 'end' || REMOTE[`${unit.id}.order`]) {
+      const ord = unit.lessons.map(l => l.n);
+      ord.splice(pos === 'start' ? 0 : pos === 'end' ? ord.length : +pos + 1, 0, newN);
+      rows.push({ key: `${unit.id}.order`, video: JSON.stringify(ord) });
+    }
+    const where = pos === 'end' ? 'في آخر الوحدة' : pos === 'start' ? 'في أول الوحدة' : `بعد «${(unit.lessons[+pos] || {}).t || ''}»`;
     el.classList.add('busy');
-    saveRows([titlesRow(unit, addedTitles(unit).concat(title))]).then(ok => { el.classList.remove('busy'); if (ok) toast(`تمت إضافة «${title}»`); });
+    saveRows(rows).then(ok => { el.classList.remove('busy'); if (ok) toast(`تمت إضافة «${title}» ${where}`); });
   }
   else if (act === 'lesson-del') {
     if (!el.dataset.confirm) { el.dataset.confirm = '1'; el.classList.add('confirm'); return toast('اضغط مرة أخرى لحذف الدرس مع فيديوهاته ومذكرته'); }
