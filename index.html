@@ -1788,11 +1788,17 @@ input[type="range"] { height: 40px; margin-block: -6px; }
 @keyframes g-star { from { transform: scale(0) rotate(-40deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .g-stars .g-st i.on { animation: none; } }
 /* Home: «جهّزني للفاينال» is the large card, the quiz notice is one compact row under it */
-.view:has(> .grade-row) > .fn-entry { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px 12px; padding: 22px 20px 20px; border-radius: var(--r-lg); }
-.view:has(> .grade-row) > .fn-entry .gi { grid-column: 2; grid-row: 1; width: 96px; height: 96px; border-radius: 26px; } .view:has(> .grade-row) > .fn-entry .gi svg { width: 74px; height: 74px; }
-.view:has(> .grade-row) > .fn-entry .t { grid-column: 1; grid-row: 1; gap: 6px; } .view:has(> .grade-row) > .fn-entry .t b { font-size: 25px; } .view:has(> .grade-row) > .fn-entry .t small { font-size: 14.5px; line-height: 1.6; } .view:has(> .grade-row) > .fn-entry .fn-mini { height: 7px; border-radius: 4px; }
-.view:has(> .grade-row) > .fn-entry .qb-go { grid-column: 1 / -1; justify-content: center; padding: 13px; font-size: 17px; }
-@media (min-width: 700px) { .view:has(> .grade-row) > .fn-entry .qb-go { justify-self: start; min-width: 240px; } }
+.fn-wrap > .fn-entry { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px 12px; padding: 22px 20px 20px; border-radius: var(--r-lg); }
+.fn-wrap > .fn-entry .gi { grid-column: 2; grid-row: 1; width: 96px; height: 96px; border-radius: 26px; } .fn-wrap > .fn-entry .gi svg { width: 74px; height: 74px; }
+.fn-wrap > .fn-entry .t { grid-column: 1; grid-row: 1; gap: 6px; } .fn-wrap > .fn-entry .t b { font-size: 25px; } .fn-wrap > .fn-entry .t small { font-size: 14.5px; line-height: 1.6; } .fn-wrap > .fn-entry .fn-mini { height: 7px; border-radius: 4px; }
+.fn-wrap > .fn-entry .qb-go { grid-column: 1 / -1; justify-content: center; padding: 13px; font-size: 17px; }
+@media (min-width: 700px) { .fn-wrap > .fn-entry .qb-go { justify-self: start; min-width: 240px; } }
+.fn-wrap { margin-top: 16px; } .fn-wrap > .fn-entry { margin-top: 0; }
+.fn-cd { grid-column: 1 / -1; display: grid; gap: 10px; padding: 12px; border-radius: 18px; background: rgba(8,4,24,.42); }
+.fn-cd .when { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; } .fn-cd .when b { font-size: 15px; } .fn-cd .when small { font-size: 13px; color: rgba(255,255,255,.84); }
+.fn-cd .xcd-tiles { grid-template-columns: repeat(4, 1fr); gap: 8px; } .fn-cd .xcd-tiles b { font-size: 25px; line-height: 1.25; } .fn-cd .xcd-tiles small { font-size: 12px; color: rgba(255,255,255,.84); }
+.fn-date { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; margin-top: 8px; padding: 8px 14px; border-radius: 14px; border: 1px dashed rgba(255,255,255,.2); color: var(--muted); font-size: 13.5px; text-align: right; } .fn-date b { flex: none; color: var(--accent); }
+@media (min-width: 700px) { .fn-cd { max-width: 460px; } }
 .notice.mini { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: none; }
 .notice.mini .cd { width: 46px; height: 46px; border-radius: 14px; color: #FFA53A; background: rgba(255,165,58,.14); } .notice.mini .cd svg { width: 24px; height: 24px; } .notice.mini .cd b { font-size: 22px; }
 .notice.mini .t b { font-size: 16px; } .notice.mini .t span { font-size: 13.5px; color: var(--muted); } .notice.mini .t small { display: flex; align-items: center; gap: 8px; }
@@ -2708,11 +2714,50 @@ function fnCard() {
     r = store.get(k + 'run', null); if (!(r && Array.isArray(r.ids) && r.ids.length)) r = null;
   }
   const going = r && !r.done;
-  return `<button class="fn-entry" data-go="fn"><span class="gi">${FN_ART}</span>
+  return `<div class="fn-wrap"><button class="fn-entry" data-go="fn"><span class="gi">${FN_ART}</span>
     <span class="t"><span class="fn-new">جديد · المراجعة النهائية</span><b>جهّزني للفاينال</b>
       <small>${going ? `تابع جولتك: السؤال ${r.i + 1} من ${r.ids.length}` : s.ok || s.no ? `جاهزيتك ${s.pct}% · أتقنت ${s.ok} من ${s.n} سؤالاً` : `${s.n} سؤالاً اختيار من متعدد بترتيب عشوائي`}</small>
       <span class="fn-mini"><i style="width:${s.pct}%"></i></span></span>
-    <span class="qb-go">${going ? 'تابع' : 'ابدأ'} ${icon('chev')}</span></button>`;
+    ${finalCd()}<span class="qb-go">${going ? 'تابع' : 'ابدأ'} ${icon('chev')}</span></button>${finalEdit()}</div>`;
+}
+/* موعد الفاينال: صف "final.<grade>" في جدول المحتوى {date, time}، منفصل عن إعلان المعلم notice.<grade>. العد داخل بطاقة «جهّزني للفاينال» */
+const FINAL_DAY = { date: '2026-12-27', time: '08:00' };   // الموعد الذي حدده المعلم للصفوف الثلاثة، حتى يحفظ موعداً آخر أو يحذفه
+function getFinal() {
+  const r = REMOTE[`final.${S.grade}`]; if (!r) return FINAL_DAY; if (!r.video) return null;
+  try { const n = JSON.parse(r.video); return n && parseDay(n.date) ? n : null; } catch (e) { return null; }
+}
+const finalWhen = n => parseDay(n.date).toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }) + (n.time ? ` · الساعة ${timeAr(n.time)}` : '');
+function finalCd() {
+  const n = getFinal(), left = n ? daysLeft(n.date) : -1; if (left < 0) return '';
+  const c = cdState(n); setTimeout(finalTick, 0);
+  const tile = (k, v, t) => `<span><b data-k="${k}">${v}</b><small>${t}</small></span>`;
+  return `<span class="fn-cd" data-on="${c.ms > 0 ? 1 : 0}"><span class="when"><b>${c.ms > 0 ? 'باقي على الفاينال' : 'اليوم الفاينال، بالتوفيق!'}</b><small>${finalWhen(n)}</small></span>
+    ${c.ms > 0 ? `<span class="xcd-tiles" aria-hidden="true">${tile('D', c.D, 'يوم')}${tile('H', pad2(c.H), 'ساعة')}${tile('M', pad2(c.M), 'دقيقة')}${tile('S', pad2(c.S), 'ثانية')}</span>` : ''}</span>`;
+}
+let FINAL_TIMER = 0;
+function finalTick() {
+  const el = document.querySelector('.fn-cd'), n = el && getFinal();
+  if (!n) { clearInterval(FINAL_TIMER); FINAL_TIMER = 0; return; }
+  if (!FINAL_TIMER) FINAL_TIMER = setInterval(finalTick, 1000);
+  const c = cdState(n);
+  if (daysLeft(n.date) < 0 || (c.ms > 0 ? '1' : '0') !== el.dataset.on) { const w = el.closest('.fn-wrap'); if (w) w.outerHTML = fnCard(); return; }
+  [['D', c.D], ['H', pad2(c.H)], ['M', pad2(c.M)], ['S', pad2(c.S)]].forEach(([k, v]) => { const b = el.querySelector(`[data-k="${k}"]`); if (b && b.textContent !== String(v)) { b.textContent = v; b.classList.remove('roll'); void b.offsetWidth; b.classList.add('roll'); } });
+}
+function finalEdit() {
+  if (!ADMIN) return '';
+  const n = getFinal(), over = n && daysLeft(n.date) < 0;
+  return `<button class="fn-date" data-act="final-edit"><span>${n ? `${over ? 'انتهى موعد الفاينال' : 'موعد الفاينال'}: ${finalWhen(n)}` : 'حدّد موعد الفاينال ليظهر العد التنازلي للطلاب'}</span><b>${n ? 'تعديل' : 'إضافة'}</b></button>`;
+}
+function finalSheet() {
+  const n = getFinal();
+  sheet(`<h2>موعد الفاينال: ${esc(G().name)}</h2><p>يظهر عد تنازلي للطلاب داخل بطاقة «جهّزني للفاينال»، ويختفي بعد يوم الاختبار.</p>
+    <div style="display:grid;gap:12px;margin-top:16px">
+      <div class="field"><label for="fd-date">يوم الفاينال</label><input id="fd-date" type="date" value="${esc((n && n.date) || '')}"></div>
+      <div class="field"><label for="fd-time">الساعة (اختياري)</label><input id="fd-time" type="time" value="${esc((n && n.time) || '')}"></div>
+      <label class="chk"><input type="checkbox" id="fd-all"> نفس الموعد لجميع الصفوف</label>
+      <button class="btn primary wide" data-act="final-save">حفظ ونشر للطلاب</button>
+      ${n ? '<button class="btn wide" data-act="final-del">حذف الموعد</button>' : ''}
+    </div>`);
 }
 const G = () => GRADES[S.grade];
 const lid = (g, u, i) => { const un = GRADES[g].units[u], l = un.lessons[i]; return `${un.id}.${l ? l.n : i}`; };
@@ -5830,6 +5875,20 @@ document.addEventListener('click', e => {
     shareCard({ big: Q.m === -2 ? '⚡' : `${pct}%`, title: Q.m === -2 ? (ok ? 'حللت تحدّي اليوم!' : 'شاركت في تحدّي اليوم') : Q.md.t, sub: Q.m === -2 ? `${G().name} · 🔥 ${dayWord(Math.max(dailyStreak(), 1))}` : `${ok} من ${n} إجابات صحيحة · ${G().name}`, text: `حصلت على ${pct}% في «${Q.md.t}» على Physics Tube. هل تتغلب عليّ؟ https://physics-tube.com/?src=share` });
   }
   else if (act === 'card-share') { if (CARD) navigator.share({ files: [CARD.file], text: CARD.text }).catch(() => {}); }
+  else if (act === 'final-edit') finalSheet();
+  else if (act === 'final-save') {
+    const date = document.getElementById('fd-date').value, time = document.getElementById('fd-time').value;
+    if (!parseDay(date)) return toast('اختر يوم الفاينال');
+    const all = document.getElementById('fd-all').checked, cur = getFinal(), n = { date, time, at: cur && cur.date === date && cur.at ? cur.at : Date.now() };
+    (async () => {
+      for (const g of all ? Object.keys(GRADES) : [S.grade]) if (!await saveRow(`final.${g}`, { video: JSON.stringify(n) })) return;
+      closeSheet(); toast(all ? 'تم نشر موعد الفاينال لجميع الصفوف' : 'تم نشر موعد الفاينال للطلاب');
+    })();
+  }
+  else if (act === 'final-del') {
+    if (!el.dataset.confirm) { el.dataset.confirm = '1'; el.textContent = 'اضغط مرة أخرى للتأكيد'; return; }
+    saveRow(`final.${S.grade}`, { video: '' }).then(ok => { if (ok) { closeSheet(); toast('تم حذف موعد الفاينال'); } });
+  }
   else if (act === 'notice-edit') noticeSheet();
   else if (act === 'notice-ics') noticeIcs();
   else if (act === 'notice-save') {
