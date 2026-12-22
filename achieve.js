@@ -95,7 +95,7 @@ function vBadges() {
   const tile = b => { const on = got(b), p = Math.round(b.cur / b.goal * 100);
     return `<button class="ach ${on ? 'on' : ''}" style="--tc:${TIER[b.tier][0]}" data-act="ach-info" data-id="${b.id}">
       <span class="ach-medal"><span>${b.ic}</span>${on ? '' : '<i class="lk">🔒</i>'}</span><b>${esc(b.t)}</b>
-      ${on ? `<small>${ACH && ACH[b.id] ? new Date(ACH[b.id]).toLocaleDateString('ar-KW-u-nu-latn', { day: 'numeric', month: 'short' }) : 'حصلت عليها'}</small>` : `<span class="ach-p"><i style="width:${p}%"></i></span><small><bdi dir="ltr">${b.cur}${b.unit} / ${b.goal}${b.unit}</bdi></small>`}
+      ${on ? `<small>${ACH && ACH[b.id] ? new Date(ACH[b.id]).toLocaleDateString('ar-KW-u-nu-latn', { day: 'numeric', month: 'short' }) : 'حصلت عليها'}</small>` : `<span class="ach-p"><i style="width:${p}%"></i></span><small>${b.cur}${b.unit} من ${b.goal}${b.unit}</small>`}
     </button>`; };
   return `<div class="view push ach-v">${navBar()}
     <section class="ach-hero"><div><small>${esc(G().name)}</small><h1>شاراتي</h1><p>${n} من ${d.length} شارة · استمر لتجمعها كلها!</p></div>

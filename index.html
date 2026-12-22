@@ -92,6 +92,11 @@ p { margin: 0; }
 .pill .me { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; }
 .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
+/* الشريط العلوي على الجوالات: يتسع لكل الأزرار حتى عرض 320 (كان زر «حسابي» يُقص على عرض 360 وأقل) */
+@media (max-width: 430px) { .top { gap: 10px; } .top .mark { font-size: 15px; letter-spacing: .14em; } .pill { gap: 3px; flex: none; } }
+@media (max-width: 374px) { .top .mark { font-size: 13.5px; letter-spacing: .08em; } .pill { gap: 1px; padding: 4px; } .pill .stat { padding: 7px 8px; } }
+@media (max-width: 340px) { .top { gap: 6px; } .top .mark { font-size: 12px; letter-spacing: .02em; } .pill .stat { gap: 4px; padding: 7px 6px; } }
+
 .grade-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-block: 22px 18px; }
 .grade-row h1 { font-size: 30px; font-weight: 800; letter-spacing: -.01em; }
 .link { color: var(--accent); font-weight: 700; font-size: 17px; white-space: nowrap; }
@@ -1215,7 +1220,10 @@ button.td-row:active, .td-who:active { transform: scale(.99); }
 .join-perks { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 7px; }
 .join-perks li { display: flex; gap: 10px; align-items: center; font-size: 14px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.06); }
 .join-perks li span { font-size: 18px; }
-.auth-sheet .join-perks { margin: 14px 0 4px; }
+/* نافذة «حساب جديد» مختصرة: المزايا سطر واحد تحت العنوان، والخانات تظهر من أول الشاشة */
+.auth-hero.up { padding: 20px 20px 14px; } .auth-hero.up .auth-logo { width: 56px; height: 56px; border-radius: 16px; margin-bottom: 8px; } .auth-hero.up h2 { font-size: 22px; } .auth-hero.up p { margin-top: 2px; font-size: 14px; } .auth-hero.up .auth-orbits i { top: 30px; }
+.auth-hero.up ~ .auth-seg { margin-top: 10px; } .auth-hero.up ~ .auth-form { gap: 10px; margin-top: 12px; } .auth-hero.up ~ .auth-form .afield { gap: 4px; }
+@media (min-width: 1024px) { .auth-hero.up { padding-top: 38px; } }
 .join-ref { margin-top: 14px; padding: 12px 14px; border-radius: 14px; font-size: 14px; line-height: 1.6; background: rgba(56,214,140,.14); border: 1px solid rgba(56,214,140,.45); }
 .lb-entry .lb-mini { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .lb-entry .lb-mini span { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.14); white-space: nowrap; }
@@ -1300,10 +1308,10 @@ button.td-row:active, .td-who:active { transform: scale(.99); }
 .fn-lvl { font-weight: 700; margin-top: 2px; }
 .fn-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 .fn-stats span { display: grid; padding: 8px 4px; border-radius: 14px; background: rgba(0,0,0,.25); } .fn-stats b { font-size: 20px; } .fn-stats small { color: rgba(255,255,255,.75); font-size: 12px; }
-.fn-main { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 14px; padding: 16px; border-radius: var(--r-md); text-align: right; color: #fff; background: linear-gradient(100deg, #FF5C8A, #A78BFA); box-shadow: 0 12px 26px -14px rgba(255,92,138,.8); }
+.fn-main { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 14px; padding: 16px; border-radius: var(--r-md); text-align: right; color: #fff; background: linear-gradient(100deg, #C92A63, #7446D8); box-shadow: 0 12px 26px -14px rgba(255,92,138,.8); }
 .fn-main.alt { background: var(--surface); border: 1px solid var(--line); box-shadow: none; margin-top: 10px; }
 .fn-main:active, .fn-mini-b:active, .fn-sec:active { transform: scale(.98); }
-.fn-main .e { font-size: 28px; flex: none; } .fn-main .t { flex: 1; min-width: 0; display: grid; } .fn-main b { font-size: 18px; } .fn-main small { font-size: 13px; opacity: .9; } .fn-main .ico { width: 20px; height: 20px; flex: none; }
+.fn-main .e { font-size: 28px; flex: none; } .fn-main .t { flex: 1; min-width: 0; display: grid; } .fn-main b { font-size: 18px; } .fn-main small { font-size: 13px; } .fn-main .ico { width: 20px; height: 20px; flex: none; }
 .fn-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
 .fn-mini-b { display: grid; gap: 2px; padding: 13px 12px; border-radius: 18px; text-align: right; background: var(--surface); border: 1px solid var(--line); } .fn-mini-b b { font-size: 16px; } .fn-mini-b small { color: var(--muted); font-size: 12.5px; }
 .fn-mini-b[aria-disabled="true"] { opacity: .55; }
@@ -1361,7 +1369,7 @@ button.td-row:active, .td-who:active { transform: scale(.99); }
 .mk-seg button { padding: 7px 16px; border-radius: 999px; font-weight: 700; font-size: 14px; color: rgba(255,255,255,.75); }
 .mk-seg button.on { background: #fff; color: #0B1430; }
 .mk-ic { display: grid; place-items: center; width: 64px; height: 64px; margin: 16px auto 0; border-radius: 18px; background: rgba(255,255,255,.08); border: 1px solid rgba(56,189,248,.45); } .mk-ic svg { width: 44px; height: 44px; }
-.mk-base { display: inline-block; margin-top: 12px; padding: 5px 12px; border-radius: 999px; background: linear-gradient(90deg, rgba(14,165,233,.9), rgba(16,185,129,.85)); font-size: 12.5px; font-weight: 700; }
+.mk-base { display: inline-block; margin-top: 12px; padding: 5px 12px; border-radius: 999px; background: linear-gradient(90deg, #0B6FA4, #0A7552); font-size: 12.5px; font-weight: 700; }
 .mk-hero h1 { margin: 10px 0 6px; font-size: 26px; font-weight: 800; line-height: 1.3; }
 .mk-hero p { margin: 0; color: rgba(220,232,255,.85); font-size: 14px; line-height: 1.7; }
 .mk-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
@@ -1550,7 +1558,7 @@ body.mk-lock { overflow: hidden; }
 .prep-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 .prep-a { display: grid; gap: 3px; justify-items: start; text-align: right; padding: 14px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); }
 .prep-a span { font-size: 24px; } .prep-a b { font-size: 15px; } .prep-a small { color: var(--muted); font-size: 12px; line-height: 1.4; }
-.prep-a.main { grid-column: 1 / -1; background: linear-gradient(135deg, #2F8CFF, #A866FF); border: 0; } .prep-a.main small { color: rgba(255,255,255,.85); }
+.prep-a.main { grid-column: 1 / -1; background: linear-gradient(135deg, #1A63D0, #8440D8); border: 0; } .prep-a.main small { color: rgba(255,255,255,.95); }
 .prep-a:active { transform: scale(.98); }
 .prep-ls { display: grid; gap: 8px; }
 .prep-l { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); text-align: right; }
@@ -2472,14 +2480,13 @@ function authSheet(mode = 'login', then) {
   if (!db) return sheet(`<h2>الحساب</h2><p>الحسابات غير مفعّلة بعد.</p><button class="btn" data-act="close">حسناً</button>`);
   const signup = mode === 'signup';
   const fld = (id, label, ic, input, hint = '') => `<div class="afield"><label for="${id}">${label}</label><div class="ainput">${icon(ic)}${input}</div>${hint ? `<small class="hint">${hint}</small>` : ''}</div>`;
-  sheet(`<div class="auth-hero">
+  sheet(`<div class="auth-hero${signup ? ' up' : ''}">
       <div class="auth-orbits" aria-hidden="true"><i></i><i></i><i></i></div>
       <img class="auth-logo" src="icons/icon-192.png?v=4" alt="">
       <h2>${signup ? 'أهلاً بك في Physics Tube' : 'أهلاً بعودتك'}</h2>
-      <p>${signup ? 'حساب مجاني يفتح لك كل شيء في التطبيق.' : 'سجّل دخولك لتكمل من حيث توقفت.'}</p>
+      <p>${signup ? 'مجاناً: الشروحات والمذكرات والمراجعة النهائية والمتصدرون' : 'سجّل دخولك لتكمل من حيث توقفت.'}</p>
     </div>
     ${signup && store.get('ref', '') ? `<div class="join-ref">🎁 دعاك صديقك <b class="nomath">\u2066@${esc(store.get('ref', ''))}\u2069</b>: سجّل الآن وتحصل أنت وهو على <b>20 نقطة</b> في لوحة المتصدرين</div>` : ''}
-    ${signup ? joinPerks() : ''}
     <div class="seg auth-seg" role="group" aria-label="نوع العملية">
       <button data-auth="signup" aria-pressed="${signup}">حساب جديد</button>
       <button data-auth="login" aria-pressed="${!signup}">لدي حساب</button>
