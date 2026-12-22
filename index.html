@@ -29,7 +29,7 @@
   --surface-2: #1F222A;
   --line: rgba(255, 255, 255, .08);
   --fg: #F5F5F7;
-  --muted: #8C8F9A;
+  --muted: #9A9DA8;
   --accent: #2F8CFF;
   --good: #32D17A;
   --on-light: #0A0B0F;
@@ -1074,7 +1074,7 @@ html[data-nav="tab"]::view-transition-new(root) { animation: vt-fade-in .3s cubi
 .qb-ch { margin-top: 18px; padding: 16px; border-radius: var(--r-lg); background: radial-gradient(120% 90% at 100% 0%, var(--g1), transparent 60%), linear-gradient(170deg, var(--g2), #0A0B0F 75%); border: 1px solid rgba(255,255,255,.12); }
 .qb-ch-h { display: flex; align-items: center; gap: 12px; }
 .qb-ch-h .ic { width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; background: rgba(255,255,255,.14); font-size: 26px; flex: none; }
-.qb-ch-h .t { flex: 1; display: grid; } .qb-ch-h .t small { color: rgba(255,255,255,.7); font-size: 12px; } .qb-ch-h .t b { font-size: 19px; }
+.qb-ch-h .t { flex: 1; display: grid; } .qb-ch-h .t small { color: rgba(255,255,255,.88); font-size: 12px; } .qb-ch-h .t b { font-size: 19px; }
 .qb-ch-h .pc { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .qb-bar { height: 8px; margin: 12px 0 4px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
 .qb-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #FFD23F, #2BD4B0); transition: width .6s; }
@@ -1704,6 +1704,20 @@ code sub, .rr sub, .fr sub, bdi sub { font-size: .68em; line-height: 0; vertical
 .curr-hero > :not(.art) { position: relative; }
 .curr-v .term-seg { margin-top: 16px; }
 /* صفحة المنهج: لا حركات إضافية فوق انتقال الصفحة، لأنها كانت تسبب اهتزازاً وضبابية */
+/* ---------- راحة الاستخدام على الجوال (22 ديسمبر 2026): أزرار أكبر للإصبع ونصوص أوضح، والشكل كما هو ---------- */
+.pill .me, .pill .stat { position: relative; } .pill .me::after, .pill .stat::after { content: ""; position: absolute; inset: -5px 0; }
+.grade-row .link { padding: 10px 0 10px 8px; margin-block: -10px; }
+.w-dot { min-height: 44px; }
+.lw-card .star { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -10px -10px 0; margin-inline-end: -10px; padding: 0; font-size: 24px; }
+.mk-pdf { min-height: 44px; font-size: 13px; } .mk-pdfs { gap: 8px; }
+.seg button { min-height: 40px; } .auth-sheet .auth-seg button { min-height: 44px; }
+.peek { width: 44px; height: 44px; margin-inline-end: -6px; }
+input[type="range"] { height: 40px; margin-block: -6px; }
+.ainput:has([aria-invalid="true"]) { border-color: #FF7A7A; box-shadow: 0 0 0 4px rgba(255, 122, 122, .16); }
+.afield .err { margin: 0; font-size: 13.5px; font-weight: 600; }
+.fn-new, .mk-new, .qb-r small, .qb-quick small, .mk-stats small, .mkx-brk small, .prep-stats small, .ach small, .lb-prev small, .qr-stats small, .aw-entry .new { font-size: 12px; }
+@media (max-width: 1023px) { .tab { font-size: 12px; } }
+.fn-mini-b[aria-disabled="true"] { opacity: .8; }
 </style>
 </head>
 <body>
@@ -2508,20 +2522,28 @@ function authSheet(mode = 'login', then) {
     const btn = e.target.querySelector('button[type=submit]'), err = document.getElementById('au-err'), label = btn.textContent;
     const val = id => (document.getElementById(id) || {}).value || '';
     const user = val('au-user').trim(), pass = val('au-pass');
-    const fail = msg => { err.textContent = msg; btn.classList.remove('busy'); btn.textContent = label; };
+    const form = e.target, clear = () => form.querySelectorAll('[aria-invalid]').forEach(i => { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); });
+    clear(); form.oninput = () => { clear(); err.textContent = ''; };
+    // the message sits under the field it is about, and the student is taken there
+    const fail = (msg, id) => {
+      const inp = id && document.getElementById(id);
+      if (inp) { inp.closest('.afield').append(err); inp.setAttribute('aria-invalid', 'true'); inp.setAttribute('aria-describedby', 'au-err'); } else btn.before(err);
+      err.textContent = msg; btn.classList.remove('busy'); btn.textContent = label;
+      if (inp) { inp.focus({ preventScroll: true }); inp.closest('.afield').scrollIntoView({ block: 'center' }); }
+    };
     let res;
     if (signup) {
       const name = val('au-name').trim(), phone = val('au-phone').replace(/[^\d+]/g, ''), grade = val('au-grade');
-      if (name.length < 3) return fail('اكتب اسمك الكامل.');
-      if (!/^[a-zA-Z0-9_.]{3,20}$/.test(user)) return fail('اسم المستخدم من 3 إلى 20 حرفاً إنجليزياً أو رقماً، بدون مسافات.');
-      if (phone.replace(/\D/g, '').length < 8) return fail('اكتب رقم جوال صحيحاً.');
-      if (pass.length < 6) return fail('كلمة المرور 6 أحرف على الأقل.');
+      if (name.length < 3) return fail('اكتب اسمك الكامل.', 'au-name');
+      if (!/^[a-zA-Z0-9_.]{3,20}$/.test(user)) return fail('اسم المستخدم من 3 إلى 20 حرفاً إنجليزياً أو رقماً، بدون مسافات.', 'au-user');
+      if (phone.replace(/\D/g, '').length < 8) return fail('اكتب رقم جوال صحيحاً.', 'au-phone');
+      if (pass.length < 6) return fail('كلمة المرور 6 أحرف على الأقل.', 'au-pass');
       btn.classList.add('busy'); btn.textContent = 'جارٍ إنشاء الحساب…';
       res = await db.auth.signUp({ email: studentEmail(user), password: pass, options: { data: { username: user.toLowerCase(), full_name: name, phone, grade } } });
       if (!res.error && !res.data.session) return fail('أُنشئ الحساب لكنه يحتاج تفعيلاً. أخبر معلمك بإيقاف خيار «Confirm email» في Supabase.');
       if (!res.error) { S.grade = grade; store.set('grade', grade); }
     } else {
-      if (!user || !pass) return fail('اكتب اسم المستخدم وكلمة المرور.');
+      if (!user || !pass) return fail('اكتب اسم المستخدم وكلمة المرور.', user ? 'au-pass' : 'au-user');
       btn.classList.add('busy'); btn.textContent = 'جارٍ الدخول…';
       res = await db.auth.signInWithPassword({ email: user.includes('@') ? user : studentEmail(user), password: pass });
     }
@@ -4060,6 +4082,15 @@ const LAWS = {
   torque: 'عزم القوة <code>τ = r·F·sinθ</code>. يكون العزم أكبر ما يمكن عندما تكون القوة عمودية على الذراع (θ = 90°)، وينعدم عندما تكون القوة على امتداد الذراع (θ = 0° أو 180°).',
   collision: 'حفظ الزخم <code>m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′</code>. الزخم محفوظ في كل التصادمات، أما الطاقة الحركية فتُحفظ في التصادم المرن فقط. القيم السالبة تعني الحركة نحو اليسار.',
 };
+/* GSAP (vendor/gsap) is loaded only when an experiment needs it. It moves the view smoothly (glide, slow motion);
+   the swing itself is always computed from the physics, never from an animation curve. */
+let gsapLoad = null;
+const loadGsap = () => gsapLoad || (gsapLoad = new Promise(ok => {
+  if (window.gsap) return ok(window.gsap);
+  const s = document.createElement('script'); s.src = 'vendor/gsap/gsap-3.15.1.min.js';
+  s.onload = () => ok(window.gsap || null); s.onerror = () => { gsapLoad = null; s.remove(); ok(null); };
+  document.head.appendChild(s);
+}));
 const REPLAY = { type: 'btn', label: 'ابدأ من جديد' };
 const SIMCTL = {
   acrobat: [
@@ -4129,6 +4160,7 @@ const SIMCTL = {
     { id: 'L', label: 'طول الخيط', min: 0.5, max: 2, step: 0.1, v: 1, unit: 'm' },
     { id: 'a', label: 'زاوية الإفلات', min: 10, max: 60, step: 5, v: 40, unit: '°' },
     { id: 'f', type: 'seg', label: 'الاحتكاك', opts: [{ t: 'بدون احتكاك', v: 0 }, { t: 'مع احتكاك', v: 1 }] },
+    { id: 'spd', type: 'seg', keep: true, label: 'سرعة العرض', opts: [{ t: 'عادية', v: 1 }, { t: 'بطيئة', v: .25 }, { t: 'إيقاف', v: 0 }] },
     REPLAY,
   ],
   vecprod: [
@@ -4252,6 +4284,19 @@ function startSim(k) {
   const box = (x, y, w, h, c, r = 8) => { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); ctx.fill(); };
   const BLUE = '#4C86FF', ORANGE = '#FFA53A', TEAL = '#2BD4B0', PINK = '#FF4D7A', PURPLE = '#A866FF', WHITE = '#F5F5F7', DIM = 'rgba(255,255,255,.45)';
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // The pendulum's view: angle, length, playback speed and ball size, moved by GSAP. `side` is where the student pulled the ball.
+  const PEND = { x: 250, y: 46, len: L => 60 + L * 100 };
+  const pd = { th: 0, L: 1, rate: reduce ? 0 : 1, r: 20, top: 0, side: 1, held: false };
+  let G = null; const flying = new Set();
+  const glide = (to, dur, done) => {
+    if (!G || reduce) { Object.assign(pd, to); if (done) done(); return; }
+    const tw = G.to(pd, { ...to, duration: dur, ease: 'power3.out', overwrite: 'auto', onComplete: () => { flying.delete(tw); if (done) done(); } }); flying.add(tw);
+  };
+  if (k === 'pendulum') {
+    if (reduce) { P.spd = 0; document.querySelectorAll('[data-seg="spd"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === '0')); }
+    loadGsap().then(x => { G = x; });
+  }
 
   // Feather and coin in two glass tubes: one with air, one emptied of air (shown in slow motion).
   const tubes = t => {
@@ -4722,25 +4767,41 @@ function startSim(k) {
       if (Math.abs(Math.cos(th)) < .01 && F > 0) label('القوة عمودية على الإزاحة: لا يُبذل شغل', W / 2, 50, WHITE, 'center', 19);
     },
     pendulum(t) {
-      const L = P.L, g = 9.8, b = P.f ? .45 : 0, th0 = P.a * D;
-      if (!st.init) { st.init = 1; st.th = th0; st.w = 0; st.last = t; }
-      const dt = Math.min(Math.max(t - st.last, 0), .05); st.last = t;
-      if (!reduce) for (let i = 0; i < 10; i++) { const h = dt / 10; st.w += (-(g / L) * Math.sin(st.th) - b * st.w) * h; st.th += st.w * h; }
-      const E0 = g * L * (1 - Math.cos(th0)), PE = g * L * (1 - Math.cos(st.th)), KE = .5 * (L * st.w) ** 2, Q = Math.max(0, E0 - PE - KE);
+      const g = 9.8, b = P.f ? .45 : 0, th0 = P.a * D;
+      if (pd.spd !== P.spd) { pd.spd = P.spd; glide({ rate: P.spd }, .6); }
+      if (!st.init) {   // new angle or length, a pull with the finger, or replay: glide to the start, then let go from rest
+        st.init = 1; st.w = 0; st.tr = []; st.last = t; const mine = st;
+        glide({ th: pd.side * th0, L: P.L }, pd.held ? .18 : .45, () => { mine.ready = true; });
+      }
+      const dt = Math.min(Math.max(t - st.last, 0), .05) * pd.rate; st.last = t;
+      const go = st.ready && !pd.held;
+      if (go && dt > 0) for (let i = 0; i < 10; i++) {
+        const h = dt / 10, w0 = st.w; st.w += (-(g / P.L) * Math.sin(pd.th) - b * st.w) * h; pd.th += st.w * h;
+        if (w0 * st.w < 0) { pd.top = 1; st.end = pd.th; glide({ top: 0 }, .6); }   // the turning point: v = 0
+      }
+      const L = pd.L, th = pd.th, PE = g * L * (1 - Math.cos(th)), KE = .5 * (L * st.w) ** 2, E0 = go ? g * L * (1 - Math.cos(th0)) : PE, Q = Math.max(0, E0 - PE - KE);
       setRO([['طاقة الوضع', `${fmt(PE, 2)} J`], ['الطاقة الحركية', `${fmt(KE, 2)} J`], ['الطاقة الميكانيكية', `${fmt(PE + KE, 2)} J`]]);
       grid();
-      const px = 270, py = 46, len = 70 + L * 150, bx = px + len * Math.sin(st.th), by = py + len * Math.cos(st.th);
+      const { x: px, y: py } = PEND, len = PEND.len(L), bx = px + len * Math.sin(th), by = py + len * Math.cos(th);
+      const bars = [['الوضع', PE, BLUE], ['الحركية', KE, ORANGE]].concat(P.f ? [['الحرارية', Q, PINK]] : []).concat([['الكلية', P.f ? E0 : PE + KE, WHITE]]);
+      const bw = 46, gap = 28, base = 420, maxH = 300, x0 = W - 12 - bars.length * (bw + gap);
+      line(x0 - 14, base, W - 14, base, DIM, 2);
+      bars.forEach(([n, val, c], i) => { const x = x0 + i * (bw + gap), hgt = E0 ? Math.min(1, val / E0) * maxH : 0; box(x, base - hgt, bw, Math.max(hgt, 2), c, 6); label(n, x + bw / 2, base + 30, c, 'center', 21); });
       box(px - 110, py - 12, 220, 10, 'rgba(255,255,255,.25)', 3);
       ctx.strokeStyle = 'rgba(255,255,255,.15)'; ctx.lineWidth = 2; ctx.setLineDash([4, 8]); ctx.beginPath(); ctx.arc(px, py, len, Math.PI / 2 - th0, Math.PI / 2 + th0); ctx.stroke(); ctx.setLineDash([]);
-      line(px - 150, py + len, px + 150, py + len, 'rgba(255,255,255,.2)', 2, [4, 6]); label('h = 0', px - 156, py + len + 6, 'rgba(255,255,255,.35)', 'right', 15);
-      if (by < py + len - 4) { line(bx + 26, by, bx + 26, py + len, 'rgba(76,134,255,.6)', 2); label('h', bx + 34, (by + py + len) / 2 + 6, BLUE, 'left', 16); }
+      line(px - 150, py + len, px + 150, py + len, 'rgba(255,255,255,.2)', 2, [4, 6]); label('h = 0', px, py + len + 46, 'rgba(255,255,255,.6)', 'center', 21);
+      if (go && dt > 0) { st.tr.push([bx, by]); if (st.tr.length > 26) st.tr.shift(); }
+      st.tr.forEach(([x, y], i) => { ctx.fillStyle = `rgba(43,212,176,${.22 * i / st.tr.length})`; ctx.beginPath(); ctx.arc(x, y, 5 + 11 * i / st.tr.length, 0, 7); ctx.fill(); });
+      const out = bx >= px || bx < 90 ? 1 : -1;
+      if (by < py + len - 4) { line(bx + out * 30, by, bx + out * 30, py + len, 'rgba(76,134,255,.7)', 2.5); if (py + len - by > 24) label('h', bx + out * 40, (by + py + len) / 2 + 7, BLUE, out > 0 ? 'left' : 'right', 23); }
       line(px, py, bx, by, '#D6F5FF', 2.5);
-      ball(bx, by, 20, TEAL, TEAL); st.hb = [bx, by];
-      label('اسحب الكرة لتغيير زاوية الإفلات وطول الخيط', W - 20, H - 16, DIM, 'right', 14);
-      const bars = [['الوضع', PE, BLUE], ['الحركية', KE, ORANGE]].concat(P.f ? [['الحرارية', Q, PINK]] : []).concat([['الكلية', P.f ? E0 : PE + KE, WHITE]]);
-      const bw = 44, gap = 18, base = 420, maxH = 300, x0 = W - 30 - bars.length * (bw + gap);
-      line(x0 - 10, base, W - 20, base, DIM, 2);
-      bars.forEach(([n, val, c], i) => { const x = x0 + i * (bw + gap), hgt = E0 ? val / E0 * maxH : 0; box(x, base - hgt, bw, Math.max(hgt, 2), c, 6); label(n, x + bw / 2, base + 26, c, 'center', 15); });
+      const vx = L * st.w * 22; if (Math.abs(vx) > 6) { const sg = Math.sign(vx) * pd.r, cx = Math.cos(th), sy = Math.sin(th), ex = bx + (vx + sg) * cx, ey = by - (vx + sg) * sy; arrow(bx + sg * cx, by - sg * sy, ex, ey, ORANGE, 5); label('v', ex + Math.sign(vx) * 14, ey - 10, ORANGE, 'center', 23); }
+      ball(bx, by, pd.r, TEAL, TEAL); st.hb = [bx, by];
+      if (pd.top > .02 && st.end) {   // marks the turning point itself, it does not travel with the ball
+        const s = Math.sign(st.end), ex = px + len * Math.sin(st.end), ey = py + len * Math.cos(st.end);
+        ctx.globalAlpha = Math.min(1, pd.top * 1.6); label('v = 0', Math.max(44, ex + s * 8), ey - 40, ORANGE, 'center', 23); ctx.globalAlpha = 1;
+      }
+      label(pd.held ? `الزاوية ${P.a}°، طول الخيط ${fmt(P.L, 1)} m. اترك الكرة لتتأرجح` : 'اسحب الكرة ثم اتركها', W / 2, H - 14, pd.held ? WHITE : 'rgba(255,255,255,.65)', 'center', 22);
     },
     torque(t) {
       const F = P.F, r = P.r, th = P.th * D, tau = r * F * Math.sin(th), Fp = F * Math.sin(th);
@@ -5198,22 +5259,26 @@ function startSim(k) {
   const DRAG = {
     com: { hit: (x, y) => st.h2 && Math.hypot(x - st.h2[0], y - st.h2[1]) < st.h2[2] + 16 && 'x2', move: (h, x) => setCtl('x2', (x - 90) / 62) },
     pendulum: { hit: (x, y) => st.hb && Math.hypot(x - st.hb[0], y - st.hb[1]) < 40 && 'bob',
-      move: (h, x, y) => { const dx = x - 270, dy = Math.max(1, y - 46); setCtl('a', Math.abs(Math.atan2(dx, dy)) / D); setCtl('L', (Math.hypot(dx, dy) - 70) / 150); } },
+      grab: () => { pd.held = true; st.init = 0; glide({ r: 25 }, .2); },
+      drop: () => { pd.held = false; st.init = 0; st.ready = false; glide({ r: 20 }, .3); },
+      move: (h, x, y) => { const dx = x - PEND.x, dy = Math.max(1, y - PEND.y), side = dx < 0 ? -1 : 1; if (side !== pd.side) { pd.side = side; st.init = 0; } setCtl('a', Math.abs(Math.atan2(dx, dy)) / D); setCtl('L', (Math.hypot(dx, dy) - PEND.len(0)) / (PEND.len(1) - PEND.len(0))); } },
     acrobat: { hit: (x, y) => { const w = (st.hw || []).find(o => Math.hypot(x - o.x, y - o.y) < o.r + 22); return w && w.id; },
       move: (h, x, y) => { const w = (st.hw || []).find(o => o.id === h); if (w) setCtl(h, (y - w.r - w.top) / 110); } },
   };
   if (DRAG[k]) {
-    cv.style.touchAction = 'none';
+    // A finger on the mass drags it; anywhere else on the drawing scrolls the page.
+    cv.style.touchAction = 'pan-y';
+    cv.addEventListener('touchstart', e => { const [x, y] = pt(e.touches[0]); if (DRAG[k].hit(x, y)) e.preventDefault(); }, { passive: false });
     const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
     let held = null;
-    cv.addEventListener('pointerdown', e => { const [x, y] = pt(e), h = DRAG[k].hit(x, y); if (!h) return; held = h; cv.style.cursor = 'grabbing'; try { cv.setPointerCapture(e.pointerId); } catch (err) {} });
+    cv.addEventListener('pointerdown', e => { const [x, y] = pt(e), h = DRAG[k].hit(x, y); if (!h) return; held = h; if (DRAG[k].grab) { DRAG[k].grab(); DRAG[k].move(h, x, y); } cv.style.cursor = 'grabbing'; try { cv.setPointerCapture(e.pointerId); } catch (err) {} });
     cv.addEventListener('pointermove', e => { const [x, y] = pt(e); if (held) DRAG[k].move(held, x, y); else cv.style.cursor = DRAG[k].hit(x, y) ? 'grab' : ''; });
-    const up = () => { held = null; cv.style.cursor = ''; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    const up = () => { if (held && DRAG[k].drop) DRAG[k].drop(); held = null; cv.style.cursor = ''; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   }
   const loop = now => { lastT = (now - t0) / 1000; draws[k](lastT); raf = requestAnimationFrame(loop); };
   raf = requestAnimationFrame(loop);
   const mw = missionWatch(k, P);
-  simStop = () => { cancelAnimationFrame(raf); clearInterval(mw); };
+  simStop = () => { cancelAnimationFrame(raf); clearInterval(mw); flying.forEach(tw => tw.kill()); };
 }
 
 /* ---------------- Router ---------------- */
