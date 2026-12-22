@@ -355,7 +355,7 @@ const lwF = f => `<code dir="ltr">${esc(f)}</code>`;
 
 function lawsCard() {
   const n = lwAll().length; if (!n) return '';
-  return `<button class="lw-entry" data-go="laws"><span class="gi">📐</span><span class="t"><b>ورقة القوانين</b><small>${n} قانوناً من ${esc(G().short)} · للمراجعة السريعة</small></span><span class="qb-go">افتح ${icon('chev')}</span></button>`;
+  return `<button class="lw-entry" data-go="laws"><span class="gi">${icon('ruler')}</span><span class="t"><b>ورقة القوانين</b><small>${n} قانوناً من ${esc(G().short)} · للمراجعة السريعة</small></span><span class="qb-go">افتح ${icon('chev')}</span></button>`;
 }
 function vLaws() {
   const D = lwData(); if (!D) return `<div class="view push">${navBar()}<div class="live-msg"><div class="em">📐</div><h1>ورقة القوانين غير متاحة لهذا الصف بعد</h1></div></div>`;

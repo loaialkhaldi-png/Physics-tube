@@ -30,13 +30,13 @@ const lbPts = n => `${n} ${n === 1 ? 'نقطة' : n === 2 ? 'نقطتان' : n <
 /* ---------- Home card ---------- */
 function lbCard() {
   if (!db || !ACCOUNTS) return '';
-  if (!USER) return `<button class="lb-entry" data-act="lb-open"><span class="gi">🏆</span><span class="t"><b>المتصدرون هذا الأسبوع</b><small>سجّل حسابك وتنافس مع زملائك في صفك</small></span><span class="qb-go">ابدأ ${icon('chev')}</span></button>`;
+  if (!USER) return `<button class="lb-entry" data-act="lb-open"><span class="gi">${icon('trophy')}</span><span class="t"><b>المتصدرون هذا الأسبوع</b><small>سجّل حسابك وتنافس مع زملائك في صفك</small></span><span class="qb-go">ابدأ ${icon('chev')}</span></button>`;
   if (!LB.loading && (!LB.at || Date.now() - LB.at > 60000)) setTimeout(() => lbLoad(), 0);
   const me = LB.data && LB.data.me, n = LB.data ? LB.data.players : 0;
   const sub = LB.error ? 'قريباً: تنافس مع زملائك في صفك' : !LB.data ? 'جارٍ تحميل الترتيب…'
     : me ? `ترتيبك #${me.r} من ${n} · ${lbPts(me.pts)}` : n ? `${n} ${n <= 10 ? 'طلاب' : 'طالباً'} يتنافسون · حل نموذج فاينال أو «جهّزني للفاينال» لتدخل الترتيب` : 'كن أول من يتصدر هذا الأسبوع!';
   const top3 = LB.data && (LB.data.top || []).length ? `<span class="lb-mini">${LB.data.top.slice(0, 3).map((x, i) => `<span class="${x.me ? 'me' : ''}">${['🥇', '🥈', '🥉'][i]} ${esc(x.name)}</span>`).join('')}</span>` : '';
-  return `<button class="lb-entry" data-go="leaders"><span class="gi">${me && me.r <= 3 ? ['🥇', '🥈', '🥉'][me.r - 1] : '🏆'}</span>
+  return `<button class="lb-entry" data-go="leaders"><span class="gi">${me && me.r <= 3 ? ['🥇', '🥈', '🥉'][me.r - 1] : icon('trophy')}</span>
     <span class="t"><b>المتصدرون هذا الأسبوع</b><small>${sub}</small>${top3}</span><span class="qb-go">${me ? 'الترتيب' : 'شاهد'} ${icon('chev')}</span></button>`;
 }
 

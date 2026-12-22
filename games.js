@@ -46,7 +46,7 @@ let GPLAY = null;
 
 function gamesCard() {
   const list = gamesFor(S.grade); if (!list.length) return '';
-  return `<button class="games-card" data-go="games"><span class="gi">🎮</span>
+  return `<button class="games-card" data-go="games"><span class="gi">${icon('game')}</span>
     <span class="t"><b>ألعاب الفيزياء</b><small>${list.map(([, g]) => g.ic + ' ' + g.t).join(' · ')}</small></span>
     <span class="qb-go">العب ${icon('chev')}</span></button>`;
 }

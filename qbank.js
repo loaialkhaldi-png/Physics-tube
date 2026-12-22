@@ -264,7 +264,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target &&
 function qbCard() {
   if (!qbBank()) return '';
   const all = qbAll(), st = qbStats(all), today = qbToday();
-  return `<button class="qb-entry" data-go="bank"><span class="gi">🏦</span>
+  return `<button class="qb-entry" data-go="bank"><span class="gi">${icon('bank')}</span>
     <span class="t"><b>بنك الأسئلة</b><small>${all.length} سؤالاً · أتقنت ${st.done} · اليوم ${Math.min(today, QB_GOAL)}/${QB_GOAL}</small></span>
     <span class="qb-go">${today ? 'واصل' : 'ابدأ'} ${icon('chev')}</span></button>`;
 }

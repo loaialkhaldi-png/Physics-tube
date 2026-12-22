@@ -1029,11 +1029,11 @@ html[data-nav="tab"]::view-transition-new(root) { animation: vt-fade-in .3s cubi
   .view:has(> .unitgroup) > :is(.page-h, .chips, .nadd-hint) { grid-column: 1 / -1; }
 
   /* Experiment and game level: stage on one side, controls on the other */
-  .view:has(> .stage), .view:has(> .g-stage) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(330px, 2fr); column-gap: 24px; align-items: start; grid-auto-flow: row dense; }
-  .view:has(> .stage) > *, .view:has(> .g-stage) > * { grid-column: 2; }
-  .view:has(> .stage) > :is(.nav, .page-h), .view:has(> .g-stage) > :is(.nav, .g-head) { grid-column: 1 / -1; }
-  .view:has(> .stage) > .stage, .view:has(> .g-stage) > .g-stage { grid-column: 1; grid-row: span 4; margin-top: 12px; }
-  .view:has(> .stage) > .readout { grid-column: 1; }
+  .view:has(> .lab-main), .view:has(> .g-stage) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(330px, 2fr); column-gap: 24px; align-items: start; grid-auto-flow: row dense; }
+  .view:has(> .lab-main) > *, .view:has(> .g-stage) > * { grid-column: 2; }
+  .view:has(> .lab-main) > :is(.nav, .page-h), .view:has(> .g-stage) > :is(.nav, .g-head) { grid-column: 1 / -1; }
+  .view:has(> .g-stage) > .g-stage { grid-column: 1; grid-row: span 4; margin-top: 12px; }
+  .view:has(> .lab-main) > .lab-main { grid-column: 1; grid-row: 3 / span 12; position: sticky; top: 20px; }
 
   /* Self-test: wide header, models in a grid, questions at a comfortable width */
   .qmodels { grid-template-columns: repeat(4, 1fr); gap: 16px; }
@@ -1718,6 +1718,56 @@ input[type="range"] { height: 40px; margin-block: -6px; }
 .fn-new, .mk-new, .qb-r small, .qb-quick small, .mk-stats small, .mkx-brk small, .prep-stats small, .ach small, .lb-prev small, .qr-stats small, .aw-entry .new { font-size: 12px; }
 @media (max-width: 1023px) { .tab { font-size: 12px; } }
 .fn-mini-b[aria-disabled="true"] { opacity: .8; }
+/* ---------- المختبر: شريط الحركة وخطوات الحل (22 ديسمبر 2026) ---------- */
+.stage { border-radius: 20px; }
+.tbar { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.tbar button { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 16px; border-radius: 14px; background: var(--surface-2); color: var(--fg); font-size: 15px; font-weight: 700; transition: background .2s, transform .15s; }
+.tbar button:active { transform: scale(.96); } .tbar .ico { width: 18px; height: 18px; }
+.tb-play { min-width: 104px; } .tbar .tb-play { background: var(--fg); color: var(--on-light); } .tb-play .ico { fill: currentColor; }
+.tbar .tb-slow[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.tbar input { flex: 1; min-width: 0; margin: 0; } .tbar input[hidden] { display: block; visibility: hidden; }
+.sol { margin-top: 10px; padding: 4px 16px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); }
+.sol[hidden] { display: none; }
+.sol div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; padding-block: 11px; } .sol div + div { border-top: 1px solid var(--line); }
+.sol small { color: var(--muted); font-size: 14px; font-weight: 600; }
+.sol bdi { font-size: 15.5px; font-weight: 600; line-height: 1.75; font-variant-numeric: tabular-nums; text-align: left; margin-right: auto; } .sol small bdi { font: inherit; margin: 0; }
+@media (max-width: 480px) { .readout { gap: 6px; } .readout div { padding: 10px; } .readout b { font-size: 16.5px; } }
+.lab-burst { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; } .lab-burst i { grid-area: 1 / 1; font-style: normal; font-size: 26px; }
+/* ---------- الرئيسية والمختبر: صور التجارب وترتيب البطاقات (22 ديسمبر 2026) ---------- */
+.lab-pic { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: #080A10; }
+.sims { grid-template-columns: 1fr 1fr; }
+.sim-card { flex-direction: column; align-items: stretch; justify-content: flex-start; min-height: 0; padding: 0; border: 1px solid rgba(255, 255, 255, .1); }
+.sim-card .t { max-width: none; padding: 12px 13px 14px; gap: 4px; flex: 1; align-content: start; } .sim-card b { font-size: 16.5px; line-height: 1.35; } .sim-card .t > span { font-size: 13px; line-height: 1.5; }
+.sims .sim-card:first-child:nth-last-child(odd) { grid-column: 1 / -1; } .sims .sim-card:first-child:nth-last-child(odd) b { font-size: 20px; }
+.lab-strip .sec { padding-top: 30px; align-items: center; } .sec .link { font-size: 15px; padding: 10px 0 10px 4px; margin-block: -10px; }
+.ls-row { display: flex; gap: 12px; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; } .ls-row::-webkit-scrollbar { display: none; }
+.ls-card { flex: none; width: 224px; scroll-snap-align: start; display: flex; flex-direction: column; text-align: right; border-radius: 20px; overflow: hidden; background: var(--tile); border: 1px solid rgba(255, 255, 255, .1); transition: transform .2s; } .ls-card:active { transform: scale(.98); }
+.ls-card b { padding: 11px 14px 13px; font-size: 16px; line-height: 1.35; }
+.hgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hgrid > * { margin: 0 !important; flex-direction: column; align-items: flex-start; gap: 11px; padding: 14px; height: 100%; }
+.hgrid > * .t { flex: 1 1 auto; width: 100%; align-content: start; } .hgrid > * .t b { font-size: 16.5px; line-height: 1.35; } .hgrid .qb-go { padding: 7px 13px; }
+.hgrid > :last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; align-items: center; }
+.sec + .daily { margin-top: 0; }
+/* One vivid card (the final review); everything else is calm, and only its icon carries the colour. */
+.view:has(> .grade-row) :is(.mk-entry, .qb-entry, .prep-entry, .lw-entry, .qbanner, .games-card, .lb-entry, .daily, .inv-entry) { background: var(--surface); border: 1px solid var(--line); box-shadow: none; }
+.view:has(> .grade-row) :is(.mk-entry, .qb-entry, .lw-entry, .games-card, .lb-entry, .inv-entry) .gi, .view:has(> .grade-row) :is(.qb-ic, .dic), .jc-h .gi { width: 46px; height: 46px; border-radius: 14px; border: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--tint, #2F8CFF) 20%, transparent); color: color-mix(in srgb, var(--tint, #2F8CFF) 72%, #fff); }
+.view:has(> .grade-row) :is(.gi, .qb-ic, .dic) > .ico { width: 25px; height: 25px; }
+.qb-entry { --tint: #32D17A; } .lw-entry { --tint: #FFA53A; } .qbanner { --tint: #8B7BFF; } .games-card { --tint: #FF5C8A; } .mk-entry { --tint: #38BDF8; } .lb-entry, .daily { --tint: #FFC83D; } .inv-entry { --tint: #38D68C; }
+.view:has(> .grade-row) :is(.mk-entry, .qb-entry, .prep-entry, .lw-entry, .qbanner, .games-card, .lb-entry, .daily, .inv-entry) small { color: var(--muted); }
+.view:has(> .grade-row) :is(.lb-entry, .daily, .inv-entry) .qb-go { background: var(--surface-2); color: var(--fg); }
+.hgrid .qb-go { padding: 0; background: none; color: #7FB2FF !important; font-size: 14.5px; }
+.hgrid .mk-new { background: color-mix(in srgb, var(--tint) 20%, transparent); color: #9ADBFB; font-weight: 700; }
+.fn-entry { box-shadow: none; } .fn-entry .gi svg { animation: none; }
+.join-card { background: var(--surface); border-color: var(--line); } .jc-h .gi { flex: none; } .jc-h .gi .ico { width: 26px; height: 26px; }
+.join-perks li { background: none; padding: 6px 0; } .join-perks li span { color: #7FB2FF; } .join-perks li .ico { width: 20px; height: 20px; }
+.lb-top { color: #FFC83D; }
+
+.join-perks { grid-template-columns: 1fr 1fr; } .join-perks li:last-child:nth-child(odd) { grid-column: 1 / -1; } .join-perks li { align-items: flex-start; padding: 10px; font-size: 13px; line-height: 1.45; gap: 8px; }
+@media (min-width: 1024px) { .sims { grid-template-columns: repeat(3, 1fr); } .sims .sim-card:first-child:nth-last-child(odd) { grid-column: auto; } .hgrid { grid-template-columns: repeat(3, 1fr); } .hgrid > :last-child:nth-child(odd) { grid-column: auto; flex-direction: column; align-items: flex-start; } .ls-card { width: 260px; } .view:has(> .grade-row) > :is(.hgrid, .lab-strip) { grid-column: 1 / -1; } }
+@media (max-width: 1023px) {
+  .units .unit:last-child:nth-child(odd) { grid-column: 1 / -1; aspect-ratio: 2.3; } .units .unit:last-child:nth-child(odd) .glyph { inset: 0 auto 0 22px; margin: auto 0; width: 31%; } .units .unit:last-child:nth-child(odd) .chip { left: auto; right: 14px; }
+  .pred { padding: 14px; gap: 8px; } .pred h3 { font-size: 16px; line-height: 1.5; } .pred .po { grid-template-columns: 1fr 1fr; } .pred .po button { padding: 10px 12px; min-height: 44px; font-size: 14.5px; line-height: 1.45; }
+}
 </style>
 </head>
 <body>
@@ -2016,12 +2066,20 @@ function glyph(name, theme, cls = '') {
 }
 
 const ICONS = {
+  bank: '<path d="M8.5 4.5h10A1.5 1.5 0 0 1 20 6v10M6.5 8h8A1.5 1.5 0 0 1 16 9.5V18a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 18V9.5A1.5 1.5 0 0 1 5.5 8M8.2 12a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1M10 17v.1"/>',
+  ruler: '<path d="M4 20V5.2a.8.8 0 0 1 1.4-.6L20 19.2a.5.5 0 0 1-.4.8zM8 16v-3.6l3.6 3.6zM4 9h1.8M4 13h1.8"/>',
+  game: '<path d="M7.5 7.5h9a5 5 0 0 1 4.9 4.1l.7 4a2.6 2.6 0 0 1-4.5 2.2L15.8 16H8.2l-1.8 1.8a2.6 2.6 0 0 1-4.5-2.2l.7-4a5 5 0 0 1 4.9-4.1zM8 10.2v3M6.5 11.7h3M15 12.8v.1M17.3 10.7v.1"/>',
+  trophy: '<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 5.5H4.5V7A3.5 3.5 0 0 0 8 10.5M16 5.5h3.5V7a3.5 3.5 0 0 1-3.5 3.5M12 14v3.5M8.5 20h7M9.5 20c0-1.6 1-2.5 2.500-2.500s2.500.9 2.500 2.500"/>',
+  gift: '<path d="M4 9.500h16V13H4zM5.500 13h13v7h-13zM12 9.500V20M12 9.500C9 9.500 7 8.300 7 6.500S10.500 4 12 9.500c1.500-5.500 5-4.800 5-3s-2 3-5 3z"/>',
+  video: '<rect x="3" y="5.500" width="13" height="13" rx="2.500"/><path d="M16 10.500l5-3v9l-5-3z"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
   home: '<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-3.5V15h-6v5.5H5.5A1.5 1.5 0 0 1 4 19z"/>',
   lab: '<path d="M9 3h6M10 3v6l-5.5 9.5A1.6 1.6 0 0 0 5.9 21h12.2a1.6 1.6 0 0 0 1.4-2.5L14 9V3M7.5 15h9"/>',
   notes: '<path d="M7 3h7l5 5v11.5A1.5 1.5 0 0 1 17.5 21h-10A1.5 1.5 0 0 1 6 19.5v-15A1.5 1.5 0 0 1 7.5 3zM14 3v5h5M9.5 13h5M9.5 16.5h5"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/>',
   back: '<path d="M9 5l7 7-7 7"/>',
   chev: '<path d="M15 6l-6 6 6 6"/>',
+  pause: '<path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z"/>',
   play: '<path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.4-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   checkc: '<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.2 9.6"/>',
@@ -2564,10 +2622,10 @@ function authSheet(mode = 'login', then) {
 }
 // what a free account gives: shown in the sign-up sheet and on the visitor's home card
 function joinPerks(g = S.grade) {
-  const L = [['🎥', 'كل الشروحات والمذكرات'], ['🎯', 'جهّزني للفاينال: مراجعة نهائية تفاعلية']];
-  if (g === 'g11' || g === 'g12') L.push(['📝', 'نماذج اختبارات فاينال تجريبية مع التصحيح']);
-  L.push(['🏆', 'لوحة المتصدرين وشهادات تقدير من معلمك']);
-  return `<ul class="join-perks">${L.map(([i, t]) => `<li><span>${i}</span>${t}</li>`).join('')}</ul>`;
+  const L = [['video', 'كل الشروحات والمذكرات'], ['target', 'جهّزني للفاينال: مراجعة نهائية تفاعلية']];
+  if (g === 'g11' || g === 'g12') L.push(['exam', 'نماذج اختبارات فاينال تجريبية مع التصحيح']);
+  L.push(['trophy', 'لوحة المتصدرين وشهادات تقدير من معلمك']);
+  return `<ul class="join-perks">${L.map(([i, t]) => `<li><span>${icon(i)}</span>${t}</li>`).join('')}</ul>`;
 }
 // the visitor came from a friend's invite link: tell the server once the account exists
 async function claimRef() {
@@ -2580,7 +2638,7 @@ async function claimRef() {
 // home card for visitors without an account
 function joinCard() {
   if (!db || !ACCOUNTS || USER) return '';
-  return `<section class="join-card"><div class="jc-h"><span>🎓</span><div><b>سجّل مجاناً في أقل من دقيقة</b><small>${store.get('ref', '') ? '🎁 صديقك دعاك: تحصلان معاً على 20 نقطة' : 'وانضم إلى طلاب صفك في التطبيق'}</small></div></div>
+  return `<section class="join-card"><div class="jc-h"><span class="gi">${icon('cap')}</span><div><b>سجّل مجاناً في أقل من دقيقة</b><small>${store.get('ref', '') ? '🎁 صديقك دعاك: تحصلان معاً على 20 نقطة' : 'وانضم إلى طلاب صفك في التطبيق'}</small></div></div>
     ${joinPerks()}<button class="btn primary wide" data-act="join">إنشاء حساب مجاني</button></section>`;
 }
 // «ادعُ صديقك»: the student's own invite link
@@ -2594,7 +2652,7 @@ async function inviteSend() {
 function inviteCard() {
   if (!db || !USER || !PROFILE || ADMIN || !PROFILE.username) return '';
   const n = typeof LB !== 'undefined' && LB.data ? LB.data.inv || 0 : 0;
-  return `<button class="inv-entry" data-act="invite"><span class="gi">🎁</span><span class="t"><b>ادعُ صديقك واربح 20 نقطة</b>
+  return `<button class="inv-entry" data-act="invite"><span class="gi">${icon('gift')}</span><span class="t"><b>ادعُ صديقك واربح 20 نقطة</b>
     <small>${n ? `دعوت ${n} ${n === 1 ? 'صديقاً' : n === 2 ? 'صديقين' : n <= 10 ? 'أصدقاء' : 'صديقاً'} حتى الآن 👏 · ` : ''}لك ولصديقك عندما يسجّل من رابطك ويبدأ</small></span><span class="qb-go">ادعُ ${icon('chev')}</span></button>`;
 }
 /* «جهّزني للفاينال»: بطاقة الرئيسية تُرسم هنا مع أول شاشة، من الجهاز فوراً (10 ديسمبر 2026، شكوى المعلم من تأخر ظهورها).
@@ -2970,7 +3028,7 @@ function dailyCard() {
   const done = dailyDone(), st = dailyStreak();
   if (done != null) return `<div class="daily done"><span class="dic">${done ? '✅' : '💡'}</span><span class="t"><b>${done ? 'أحسنت! حللت تحدّي اليوم' : 'حاولت في تحدّي اليوم، راجع الحل في «أخطائي»'}</b><small>تحدٍّ جديد غداً${st > 1 ? ` · 🔥 ${dayWord(st)} متتالية` : ''}</small></span></div>`;
   const left = Math.max(1, Math.ceil((new Date().setHours(24, 0, 0, 0) - Date.now()) / 36e5));
-  return `<button class="daily" data-go="qrun:daily"><span class="dic">⚡</span>
+  return `<button class="daily" data-go="qrun:daily"><span class="dic">${icon('bolt2')}</span>
     <span class="t"><small>تحدّي اليوم · ينتهي بعد ${left === 1 ? 'ساعة' : left === 2 ? 'ساعتين' : left <= 10 ? left + ' ساعات' : left + ' ساعة'}</small><b>سؤال واحد = 30 نقطة</b>${st > 1 ? `<small>🔥 حافظ على سلسلتك: ${dayWord(st)}</small>` : ''}</span>
     <span class="qb-go">ابدأ ${icon('chev')}</span></button>`;
 }
@@ -3336,6 +3394,14 @@ function missionsHTML(k) {
     ${M.map((m, i) => `<div class="mi ${d[i] ? 'done' : ''}" id="mi${i}"><span class="ck">${d[i] ? '✓' : ''}</span><span class="tx">${qtext(m.t)}</span></div>`).join('')}</div>`;
 }
 // Watches the controls and ticks off goals as the student reaches them.
+// A mission done in the lab: stars fly out of the drawing once
+function labBurst() {
+  const at = document.querySelector('.stage'), G = window.gsap; if (!at || !G || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.createElement('div'); box.className = 'lab-burst'; box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="color:${['#FFD84D', '#2BD4B0', '#7FA8FF', '#FF7A9E'][i % 4]}">★</i>`).join(''); at.append(box);
+  const w = at.clientWidth * .42;
+  G.fromTo(box.children, { x: 0, y: 0, scale: 0, opacity: 1 }, { x: i => Math.cos(i * .393) * w * (i % 2 ? 1 : .65), y: i => Math.sin(i * .393) * w * (i % 2 ? .6 : .4), scale: i => i % 2 ? 1.2 : .8, rotation: i => i * 40, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: .012, onComplete: () => box.remove() });
+}
 function missionWatch(k, P) {
   const M = MISSIONS[k]; if (!M) return 0;
   const mem = M.map(() => ({}));
@@ -3349,6 +3415,7 @@ function missionWatch(k, P) {
       const row = document.getElementById('mi' + i);
       if (row) { row.classList.add('done', 'flash'); row.querySelector('.ck').textContent = '✓'; }
       const n = d.filter(Boolean).length, stEl = document.getElementById('mstars'); if (stEl) stEl.textContent = starStr(n);
+      labBurst();
       if (n === M.length) { addXP(20); toast('⭐⭐⭐ أنجزت كل مهمات التجربة! +35 نقطة'); } else toast('🎯 أنجزت المهمة! +15 نقطة');
     });
   }, 350);
@@ -3541,35 +3608,33 @@ function vHome() {
       <span class="mark" aria-label="Physics Tube">PHYSICS <b>TUBE</b></span>
       <span class="pill">
         <button class="stat" data-tab="profile" aria-label="الدروس المكتملة">${icon('checkc')}<span>${ar(totalWatched())}</span></button>
-        ${db && ACCOUNTS ? `<button class="me lb-top" data-go="leaders" aria-label="المتصدرون هذا الأسبوع">🏆</button>` : ''}
+        ${db && ACCOUNTS ? `<button class="me lb-top" data-go="leaders" aria-label="المتصدرون هذا الأسبوع">${icon('trophy')}</button>` : ''}
         <button class="me" data-act="share" aria-label="شارك التطبيق">${icon('share')}</button>
         <button class="me" data-tab="profile" aria-label="حسابي">${icon('user')}</button>
       </span>
     </header>
     <div class="grade-row"><h1>${esc(g.name)}</h1><button class="link" data-act="grade">غيّر مرحلتك</button></div>
     ${wheelHtml(g, lessons)}
-    ${joinCard()}
-    ${fnCard()}
-    ${typeof awCard === 'function' ? awCard() : ''}
-    ${typeof lbCard === 'function' ? lbCard() : ''}
-    ${inviteCard()}
-    ${typeof mkCard === 'function' ? mkCard() : ''}
+    ${cont}
     ${ADMIN ? `<button class="admin-bar" data-go="admin">${icon('chart')}<span>وضع المعلم: لوحة الإحصائيات والطلاب</span>${icon('chev')}</button>` : ''}
     ${noticeCard()}
     ${typeof clsRow === 'function' ? clsRow() : ''}
-    ${dailyCard()}
-    ${ringsCard()}
-    ${rankCard()}
-    ${typeof qbCard === 'function' ? qbCard() : ''}
-    ${typeof prepCard === 'function' && typeof prepExam === 'function' && prepExam() ? prepCard() : ''}
-    ${typeof lawsCard === 'function' ? lawsCard() : ''}
-    ${typeof gamesCard === 'function' ? gamesCard() : ''}
-    ${cont}
-    ${quizBanner()}
-    ${mxRow()}
-    ${liveRow()}
+    ${typeof awCard === 'function' ? awCard() : ''}
+    ${fnCard()}
+    ${labStrip()}
+    ${joinCard()}
     <h2 class="sec" id="curriculum" style="scroll-margin-top:12px">المنهج <small>${ar(tu.reduce((n, x) => n + x.u.lessons.length, 0))} درساً</small></h2>
     ${unitsBlock()}
+    <h2 class="sec">تدرّب واستعد</h2>
+    <div class="hgrid">${[typeof mkCard === 'function' ? mkCard() : '', typeof qbCard === 'function' ? qbCard() : '', typeof prepCard === 'function' && typeof prepExam === 'function' && prepExam() ? prepCard() : '', typeof lawsCard === 'function' ? lawsCard() : '', quizBanner(), typeof gamesCard === 'function' ? gamesCard() : ''].join('')}</div>
+    <h2 class="sec">تحدَّ نفسك</h2>
+    ${dailyCard()}
+    ${typeof lbCard === 'function' ? lbCard() : ''}
+    ${ringsCard()}
+    ${rankCard()}
+    ${inviteCard()}
+    ${mxRow()}
+    ${liveRow()}
   </div>`;
 }
 function glyphInner(name, theme) {
@@ -3719,6 +3784,14 @@ function vLesson(u, i) {
   </div>`;
 }
 
+// Pictures of the experiments themselves (assets/labs, made from the real drawings)
+const labPic = k => `<img class="lab-pic" src="assets/labs/${k}.webp" width="480" height="300" alt="" loading="lazy" decoding="async">`;
+// Home: a row of this grade's experiments to swipe through
+function labStrip() {
+  const ks = [...new Set(G().units.flatMap(u => u.sims || []))].filter(k => SIMS[k]); if (!ks.length) return '';
+  return `<section class="lab-strip"><h2 class="sec">جرّب بنفسك <button class="link" data-tab="lab">كل التجارب</button></h2>
+    <div class="ls-row">${ks.map(k => `<button class="ls-card" data-go="sim:${k}" style="${tileStyle(SIMS[k].theme)}">${labPic(k)}<b>${esc(SIMS[k].title)}</b></button>`).join('')}</div></section>`;
+}
 function vLab() {
   const g = G(), seen = new Set(), groups = [];
   g.units.forEach(u => { const ks = (u.sims || []).filter(k => SIMS[k] && !seen.has(k)); ks.forEach(k => seen.add(k)); if (ks.length) groups.push([u, ks]); });
@@ -3727,8 +3800,8 @@ function vLab() {
     ${typeof gamesCard === 'function' ? gamesCard() : ''}
     ${groups.length ? groups.map(([u, ks]) => `<div class="label unit-name" style="padding-top:20px">${esc(u.title)}</div>
     <div class="sims" style="margin-top:0">${ks.map(k => { const s = SIMS[k]; return `<button class="sim-card" data-go="sim:${k}" style="${tileStyle(s.theme)}">
-      ${glyph(s.glyph, s.theme)}
-      <span class="t"><small>${esc(TERMS[u.term])}</small><b>${esc(s.title)}</b><span>${esc(s.sub)}</span>${missStars(k)}</span></button>`; }).join('')}</div>`).join('')
+      ${labPic(k)}
+      <span class="t"><b>${esc(s.title)}</b><span>${esc(s.sub)}</span>${missStars(k)}</span></button>`; }).join('')}</div>`).join('')
     : `<p class="law">لا توجد تجارب لهذا الصف بعد.</p>`}
   </div>`;
 }
@@ -4039,6 +4112,8 @@ function quizFinish() {
   render();
 }
 
+// experiments that move with time: they get pause, slow motion and (when the run has an end) a time bar
+const TIMED = new Set(['accel', 'freefall', 'components', 'projectile', 'circular', 'acrobat', 'plumb', 'work', 'pendulum', 'torque', 'speedvel', 'eqmotion', 'trajectory', 'resultant', 'spring', 'skate', 'balance', 'collision']);
 function vSim(k) {
   const s = SIMS[k];
   const C = SIMCTL[k];
@@ -4046,8 +4121,13 @@ function vSim(k) {
     ${navBar()}
     <div class="page-h" style="padding-top:4px"><h1 style="font-size:28px">${esc(s.title)}</h1><p>${esc(s.sub)}</p></div>
     ${predictHTML(k)}
-    <div class="stage" style="margin-top:14px"><canvas id="cv" width="800" height="500" aria-label="${esc(s.title)}"></canvas></div>
+    <div class="lab-main"><div class="stage" style="margin-top:14px"><canvas id="cv" width="800" height="500" role="img" aria-label="${esc(s.title)}"></canvas></div>
+    ${TIMED.has(k) ? `<div class="tbar" role="group" aria-label="التحكم بالحركة">
+      <button class="tb-play" id="tb-play">${icon('pause')}<span>إيقاف</span></button>
+      <input type="range" id="tb-seek" min="0" max="1" step="0.001" value="0" aria-label="الزمن: اسحب لتشاهد أي لحظة" hidden>
+      <button class="tb-slow" id="tb-slow" aria-pressed="false">بطيئة</button></div>` : ''}
     <div class="readout" id="ro"></div>
+    <div class="sol" id="sol" hidden></div></div>
     <div class="controls">${C.map(c => c.type === 'seg'
       ? `<div class="ctl"><label><span>${c.label}</span></label><div class="seg" role="group" aria-label="${c.label}">${c.opts.map((o, j) => `<button data-seg="${c.id}" data-v="${o.v}" aria-pressed="${j === 0}">${o.t}</button>`).join('')}</div></div>`
       : c.type === 'btn'
@@ -4160,7 +4240,6 @@ const SIMCTL = {
     { id: 'L', label: 'طول الخيط', min: 0.5, max: 2, step: 0.1, v: 1, unit: 'm' },
     { id: 'a', label: 'زاوية الإفلات', min: 10, max: 60, step: 5, v: 40, unit: '°' },
     { id: 'f', type: 'seg', label: 'الاحتكاك', opts: [{ t: 'بدون احتكاك', v: 0 }, { t: 'مع احتكاك', v: 1 }] },
-    { id: 'spd', type: 'seg', keep: true, label: 'سرعة العرض', opts: [{ t: 'عادية', v: 1 }, { t: 'بطيئة', v: .25 }, { t: 'إيقاف', v: 0 }] },
     REPLAY,
   ],
   vecprod: [
@@ -4241,37 +4320,73 @@ function startSim(k) {
   const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); ctx.direction = 'ltr';
   const P = {}, ro = document.getElementById('ro'), D = Math.PI / 180;
   const fmt = (x, d = 2) => Number(x).toFixed(d);
-  let t0 = performance.now(), raf, st = {}, lastT = 0;
-  const reset = () => { t0 = performance.now(); st = {}; };
+  let raf, st = {}, lastT = 0;
+  let reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // One clock for every experiment, so all of them can be paused, slowed down or moved to any moment.
+  // A drawing whose run has an end sets clk.dur (and clk.cyc when it repeats); that shows the time bar.
+  const clk = { t: 0, rate: 1, goal: 1, slow: false, paused: reduce, dur: 0, cyc: 0 };
+  const phone = cv.clientWidth < 520, fz = n => Math.max(n, phone ? 20 : 15);
+  let held = null; const lock = {};   // what the finger holds; scales and origins stay fixed while it is held
+  const reset = keep => { if (!(keep === true && clk.paused && clk.dur)) clk.t = 0; st = {}; };
   SIMCTL[k].forEach(c => {
     if (c.type === 'btn') return;
     if (c.type === 'seg') {
       P[c.id] = c.opts[0].v;
       document.querySelectorAll(`[data-seg="${c.id}"]`).forEach(b => b.onclick = () => {
         document.querySelectorAll(`[data-seg="${c.id}"]`).forEach(x => x.setAttribute('aria-pressed', x === b));
-        P[c.id] = +b.dataset.v; if (!c.keep) reset();
+        P[c.id] = +b.dataset.v; if (!c.keep) reset(true);
       });
       return;
     }
     const el = document.getElementById(c.id), out = document.getElementById(c.id + '-o');
     const dec = c.step < 1 ? (c.step < .1 ? 2 : 1) : 0;
     const sync = () => { P[c.id] = +el.value; out.textContent = `${fmt(el.value, dec)} ${c.unit}`.trim(); el.style.setProperty('--p', ((el.value - c.min) / (c.max - c.min) * 100) + '%'); };
-    el.oninput = () => { sync(); if (!c.keep) reset(); }; sync();
+    el.oninput = () => { sync(); if (!c.keep) reset(true); }; sync();
   });
   document.querySelectorAll('[data-simbtn]').forEach(b => b.onclick = () => {
     if (b.dataset.simbtn === 'cut') st.cutReq = true;
     else if (b.dataset.simbtn === 'push') st.push = true;
     else { reset(); if (b.dataset.simbtn === 'drop') st.drop = true; }
+    if (clk.paused) play(true);
   });
+  const tb = { play: document.getElementById('tb-play'), slow: document.getElementById('tb-slow'), seek: document.getElementById('tb-seek') };
+  const play = on => {
+    if (on && reduce) { reduce = false; reset(); }   // the student asked for motion
+    if (on && clk.dur && !clk.cyc && clk.t >= clk.dur) reset();
+    clk.paused = !on; if (tb.play) tb.play.innerHTML = `${icon(on ? 'pause' : 'play')}<span>${on ? 'إيقاف' : 'تشغيل'}</span>`;
+  };
+  if (tb.play) {
+    tb.play.onclick = () => play(clk.paused); if (clk.paused) play(false);
+    tb.slow.onclick = () => { clk.slow = !clk.slow; tb.slow.setAttribute('aria-pressed', clk.slow); };
+    tb.seek.oninput = () => { reduce = false; play(false); clk.t = tb.seek.value * clk.dur; };
+  }
+  const solEl = document.getElementById('sol');
+  // Worked steps as real text under the drawing: [formula, colour, Arabic tag]
+  const sol = rows => {
+    const h = rows.map(([m, c, tag]) => `<div>${tag ? `<small>${tag}</small>` : ''}${m ? `<bdi dir="ltr"${c ? ` style="color:${c}"` : ''}>${m}</bdi>` : ''}</div>`).join('');
+    if (solEl._h !== h) { solEl._h = h; solEl.innerHTML = h; solEl.hidden = !h; }
+  };
 
   const setRO = items => { const h = items.map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join(''); if (ro.innerHTML !== h) ro.innerHTML = h; };
-  const grid = () => {
-    ctx.fillStyle = '#07080B'; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 1;
-    for (let x = 0; x <= W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-    for (let y = 0; y <= H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  // Backdrop, painted once: a soft light in the experiment's own colour and a grid that fades at the edges.
+  const back = document.createElement('canvas'); back.width = W * dpr; back.height = H * dpr;
+  {
+    const b = back.getContext('2d'), th = THEMES[SIMS[k].theme] || THEMES[0]; b.scale(dpr, dpr);
+    b.strokeStyle = 'rgba(255,255,255,.075)'; b.lineWidth = 1; b.beginPath();
+    for (let x = 40; x < W; x += 40) { b.moveTo(x, 0); b.lineTo(x, H); } for (let y = 20; y < H; y += 40) { b.moveTo(0, y); b.lineTo(W, y); } b.stroke();
+    b.globalCompositeOperation = 'destination-in'; let g = b.createRadialGradient(W / 2, H * .45, 60, W / 2, H * .45, 470); g.addColorStop(0, '#000'); g.addColorStop(1, 'transparent'); b.fillStyle = g; b.fillRect(0, 0, W, H);
+    b.globalCompositeOperation = 'destination-over'; b.globalAlpha = .34; g = b.createRadialGradient(W * .5, -60, 20, W * .5, -60, 560); g.addColorStop(0, th.a); g.addColorStop(1, 'transparent'); b.fillStyle = g; b.fillRect(0, 0, W, H);
+    b.globalAlpha = 1; b.fillStyle = '#080A10'; b.fillRect(0, 0, W, H);
+  }
+  const grid = () => ctx.drawImage(back, 0, 0, W, H);
+  // Text on the drawing: never smaller than a phone can show, kept inside the frame, with a dark edge so lines don't cut it.
+  const label = (t, x, y, c = 'rgba(255,255,255,.7)', al = 'left', size = 20) => {
+    ctx.direction = /[\u0600-\u06FF]/.test(t) ? 'rtl' : 'ltr'; ctx.font = `600 ${fz(size)}px -apple-system, "SF Arabic", "SF Pro Text", "Noto Sans Arabic", Arial, sans-serif`; ctx.textAlign = al;
+    const tr = ctx.getTransform();
+    if (!tr.e && !tr.f) { const w = ctx.measureText(t).width, l = al === 'left' ? x : al === 'right' ? x - w : x - w / 2; x += Math.max(0, 10 - l) - Math.max(0, l + w - (W - 10)); y = Math.max(fz(size), Math.min(H - 8, y)); }
+    if (c !== '#07080B') { ctx.strokeStyle = 'rgba(8,10,16,.82)'; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeText(t, x, y); }
+    ctx.fillStyle = c; ctx.fillText(t, x, y);
   };
-  const label = (t, x, y, c = 'rgba(255,255,255,.55)', al = 'left', size = 20) => { ctx.direction = /[\u0600-\u06FF]/.test(t) ? 'rtl' : 'ltr'; ctx.fillStyle = c; ctx.font = `600 ${size}px -apple-system, "SF Arabic", "SF Pro Text", "Noto Sans Arabic", Arial, sans-serif`; ctx.textAlign = al; ctx.fillText(t, x, y); };
   const line = (x1, y1, x2, y2, c = 'rgba(255,255,255,.3)', w = 2, dash) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]); };
   const arrow = (x1, y1, x2, y2, c, w = 4) => {
     const a = Math.atan2(y2 - y1, x2 - x1), L = Math.hypot(x2 - x1, y2 - y1); if (L < 3) return;
@@ -4280,23 +4395,38 @@ function startSim(k) {
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * .6 * Math.cos(a), y2 - h * .6 * Math.sin(a)); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - h * Math.cos(a - .42), y2 - h * Math.sin(a - .42)); ctx.lineTo(x2 - h * Math.cos(a + .42), y2 - h * Math.sin(a + .42)); ctx.closePath(); ctx.fill();
   };
-  const ball = (x, y, r, c, glow = c) => { ctx.shadowColor = glow; ctx.shadowBlur = 22; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.shadowBlur = 0; };
+  const ball = (x, y, r, c, glow = c) => { ctx.shadowColor = glow; ctx.shadowBlur = 16; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+    if (r > 7) { const g = ctx.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(.45, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.32)'); ctx.fillStyle = g; ctx.fill(); } };
   const box = (x, y, w, h, c, r = 8) => { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); ctx.fill(); };
-  const BLUE = '#4C86FF', ORANGE = '#FFA53A', TEAL = '#2BD4B0', PINK = '#FF4D7A', PURPLE = '#A866FF', WHITE = '#F5F5F7', DIM = 'rgba(255,255,255,.45)';
-  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const BLUE = '#4C86FF', ORANGE = '#FFA53A', TEAL = '#2BD4B0', PINK = '#FF4D7A', PURPLE = '#A866FF', WHITE = '#F5F5F7', DIM = 'rgba(255,255,255,.66)';
+  // A side-view car whose wheels turn with the distance it has covered (roll, in px). (x, y) is the road under its middle.
+  const car = (x, y, s, c, dir = 1, roll = 0) => {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s * dir, s);
+    ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(0, 1, 42, 4, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-40, -10); ctx.quadraticCurveTo(-42, -25, -30, -26); ctx.lineTo(-22, -27); ctx.quadraticCurveTo(-14, -43, -4, -43); ctx.lineTo(6, -43); ctx.quadraticCurveTo(16, -42, 22, -27); ctx.quadraticCurveTo(41, -25, 41, -10); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(8,10,16,.72)'; ctx.beginPath(); ctx.moveTo(-15, -27); ctx.quadraticCurveTo(-10, -38, -4, -38); ctx.lineTo(-1, -38); ctx.lineTo(-1, -27); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(3, -38); ctx.lineTo(6, -38); ctx.quadraticCurveTo(12, -37, 16, -27); ctx.lineTo(3, -27); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#FFE9A8'; ctx.beginPath(); ctx.arc(38, -18, 2.6, 0, 7); ctx.fill();
+    [-23, 23].forEach(w => { ctx.save(); ctx.translate(w, -9); ctx.rotate(roll / (9 * s) * dir); ctx.fillStyle = '#14161C'; ctx.beginPath(); ctx.arc(0, 0, 9, 0, 7); ctx.fill(); ctx.strokeStyle = '#D5D9E2'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 5, 0, 7); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.moveTo(0, -5); ctx.lineTo(0, 5); ctx.stroke(); ctx.restore(); });
+    ctx.restore();
+  };
+  // A handle the student can pull. mv(x, y) turns the finger's place into control values.
+  const deg = (ox, oy, x, y) => Math.atan2(oy - y, x - ox) / D;
+  const grip = (id, x, y, c, mv) => {
+    (st.hp = st.hp || {})[id] = { x, y, mv };
+    const on = held === id, p = cv._used || reduce ? 0 : .5 + .5 * Math.sin(performance.now() / 320);
+    ctx.fillStyle = c; ctx.globalAlpha = on ? .4 : .2; ctx.beginPath(); ctx.arc(x, y, (on ? 24 : 17) + p * 6, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = WHITE; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.stroke(); ctx.fillStyle = c; ctx.fill();
+  };
 
   // The pendulum's view: angle, length, playback speed and ball size, moved by GSAP. `side` is where the student pulled the ball.
   const PEND = { x: 250, y: 46, len: L => 60 + L * 100 };
-  const pd = { th: 0, L: 1, rate: reduce ? 0 : 1, r: 20, top: 0, side: 1, held: false };
+  const pd = { th: 0, L: 1, r: 20, top: 0, side: 1, held: false };
   let G = null; const flying = new Set();
   const glide = (to, dur, done) => {
     if (!G || reduce) { Object.assign(pd, to); if (done) done(); return; }
     const tw = G.to(pd, { ...to, duration: dur, ease: 'power3.out', overwrite: 'auto', onComplete: () => { flying.delete(tw); if (done) done(); } }); flying.add(tw);
   };
-  if (k === 'pendulum') {
-    if (reduce) { P.spd = 0; document.querySelectorAll('[data-seg="spd"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === '0')); }
-    loadGsap().then(x => { G = x; });
-  }
+  loadGsap().then(x => { G = x; });
 
   // Feather and coin in two glass tubes: one with air, one emptied of air (shown in slow motion).
   const tubes = t => {
@@ -4307,6 +4437,7 @@ function startSim(k) {
     const air = { coin: fall(.25, q), feather: fall(g / .45, q) }, vac = fall(0, q);
     const coinT = (() => { let a = 0, b = 10; for (let i = 0; i < 50; i++) { const m = (a + b) / 2; fall(.25, m) >= L ? b = m : a = m; } return b; })();
     const featherDone = air.feather >= L - 1e-6, coinDone = air.coin >= L - 1e-6, vacDone = vac >= L - 1e-6;
+    if (st.drop) { let a = 0, b = 60; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; fall(g / .45, m) >= L ? b = m : a = m; } clk.dur = b / slow; }
     setRO([['أنبوبة بها هواء', coinDone ? 'العملة أولاً' : '…'], ['أنبوبة مفرغة', vacDone ? 'تصلان معاً' : '…'], ['زمن السقوط في الفراغ', `${fmt(tVac, 2)} s`]]);
     grid();
     const top = 112, bot = 420, Yp = d => top + 28 + d / L * (bot - top - 46);
@@ -4333,28 +4464,27 @@ function startSim(k) {
     label('حركة بطيئة', W - 20, 62, DIM, 'right', 14);
     label('ما الذي يصل إلى الطرف الثاني أولاً؟', W / 2, 30, WHITE, 'center', 18);
     if (!st.drop) { box(W / 2 - 170, H - 34, 340, 30, 'rgba(47,140,255,.18)', 15); label('اضغط «أسقط الأجسام» أسفل الشاشة لتبدأ', W / 2, H - 13, '#7FB2FF', 'center', 15); }
-    if (coinDone) label(featherDone ? 'العملة وصلت أولاً' : 'العملة وصلت، والريشة ما زالت تسقط', ax + 44, bot - 12, ORANGE, 'left', 14);
+    if (coinDone) featherDone ? label('العملة وصلت أولاً', ax + 44, bot - 12, ORANGE, 'left', 14) : label('العملة وصلت، والريشة ما زالت تسقط', W / 2, H - 8, ORANGE, 'center', 16);
     if (vacDone) label('وصلتا معاً', vx + 44, bot - 12, '#32D17A', 'left', 15);
     if (featherDone && vacDone) label('الاستنتاج: في الفراغ تسقط الأجسام بنفس التسارع g', W / 2, H - 6, '#32D17A', 'center', 16);
   };
 
   const draws = {
     accel(t) {
-      const v0 = P.v0, a = P.a, T = 8, tc = reduce ? T : Math.min(t, T);
+      const v0 = P.v0, a = P.a, T = 8, tc = reduce ? T : Math.min(t, T); clk.dur = T;
       const pos = q => v0 * q + .5 * a * q * q, x = pos(tc), v = v0 + a * tc;
       setRO([['الزمن', `${fmt(tc, 1)} s`], ['السرعة', `${fmt(v, 1)} m/s`], ['الإزاحة', `${fmt(x, 1)} m`]]);
       grid();
       let lo = 0, hi = 0; for (let s = 0; s <= 40; s++) { const xx = pos(T * s / 40); lo = Math.min(lo, xx); hi = Math.max(hi, xx); }
-      const span = Math.max(hi - lo, 10), X = xx => 70 + (xx - lo) / span * (W - 140), road = 140;
-      line(0, road, W, road, 'rgba(255,255,255,.35)', 2);
-      line(X(0), road - 70, X(0), road + 12, DIM, 2, [4, 6]); label('0', X(0), road + 34, DIM, 'center', 18);
-      for (let s = 1; s <= Math.floor(tc); s++) { ctx.fillStyle = 'rgba(76,134,255,.45)'; ctx.beginPath(); ctx.arc(X(pos(s)), road, 5, 0, 7); ctx.fill(); label(`${s}s`, X(pos(s)), road + 34, 'rgba(255,255,255,.35)', 'center', 15); }
+      const span = Math.max(hi - lo, 10), X = xx => 80 + (xx - lo) / span * (W - 170), road = 168;
+      ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(0, road, W, 14); line(0, road, W, road, 'rgba(255,255,255,.45)', 2);
+      line(X(0), road - 90, X(0), road + 14, DIM, 2, [4, 6]); label('0', X(0), road + 40, DIM, 'center', 18); let lastX = X(0);
+      for (let s = 1; s <= Math.floor(tc); s++) { ctx.fillStyle = 'rgba(76,134,255,.45)'; ctx.beginPath(); ctx.arc(X(pos(s)), road, 5, 0, 7); ctx.fill(); if (Math.abs(X(pos(s)) - lastX) > 42) { lastX = X(pos(s)); label(`${s}s`, lastX, road + 40, DIM, 'center', 15); } }
       const cx = X(x);
-      box(cx - 30, road - 38, 60, 26, BLUE); box(cx - 16, road - 52, 32, 16, BLUE, 6);
-      ctx.fillStyle = WHITE; [cx - 17, cx + 17].forEach(wx => { ctx.beginPath(); ctx.arc(wx, road - 9, 8, 0, 7); ctx.fill(); });
-      if (Math.abs(v) > .05) { arrow(cx, road - 66, cx + v * 5, road - 66, TEAL); label('v', cx + v * 5 + (v > 0 ? 10 : -22), road - 60, TEAL); }
-      if (a) { arrow(cx, road - 88, cx + a * 12, road - 88, ORANGE, 3); label('a', cx + a * 12 + (a > 0 ? 10 : -22), road - 82, ORANGE); }
-      const gx = 90, gy = 220, gw = 670, gh = 230, vlo = Math.min(0, v0, v0 + a * T), vhi = Math.max(1, v0, v0 + a * T);
+      car(cx, road, 1.55, BLUE, v < -.01 ? -1 : 1, Math.abs(cx - X(0)));
+      if (Math.abs(v) > .05) { arrow(cx, road - 86, cx + v * 5, road - 86, TEAL, 5); label('v', cx + v * 5 + (v > 0 ? 10 : -22), road - 79, TEAL, 'left', 23); }
+      if (a) { arrow(cx, road - 116, cx + a * 16, road - 116, ORANGE, 5); label('a', cx + a * 16 + (a > 0 ? 10 : -22), road - 109, ORANGE, 'left', 23); }
+      const gx = 90, gy = 256, gw = 670, gh = 196, vlo = Math.min(0, v0, v0 + a * T), vhi = Math.max(1, v0, v0 + a * T);
       const GX = q => gx + q / T * gw, GY = vv => gy + gh - (vv - vlo) / (vhi - vlo) * gh;
       line(gx, gy, gx, gy + gh, DIM, 2); line(gx, GY(0), gx + gw, GY(0), DIM, 2);
       for (let s = 0; s <= T; s += 2) label(`${s}`, GX(s), GY(0) + 24, 'rgba(255,255,255,.35)', 'center', 15);
@@ -4366,19 +4496,20 @@ function startSim(k) {
     },
     freefall(t) {
       if (P.mode === 1) return tubes(t);
-      const h = P.h, g = P.g, T = Math.sqrt(2 * h / g), tt = reduce ? T : Math.min(t, T), fell = .5 * g * tt * tt, v = g * tt;
+      const h = P.h, g = P.g, T = Math.sqrt(2 * h / g), tt = reduce ? T : Math.min(t, T), fell = .5 * g * tt * tt, v = g * tt; clk.dur = T;
       setRO([['زمن السقوط', `${fmt(T, 2)} s`], ['السرعة الآن', `${fmt(v, 1)} m/s`], ['سرعة الاصطدام', `${fmt(g * T, 1)} m/s`]]);
       grid();
       const bot = H - 40, top = 30, Y = m => bot - m / 100 * (bot - top), bx = 430;
       ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(0, bot, W, H - bot); line(0, bot, W, bot, 'rgba(255,255,255,.4)', 2);
       line(90, Y(0), 90, Y(100), DIM, 2);
       for (let m = 0; m <= 100; m += 10) { line(90, Y(m), 102, Y(m), DIM, 2); label(`${m}`, 80, Y(m) + 6, 'rgba(255,255,255,.35)', 'right', 15); }
-      label('m', 80, Y(100) - 14, DIM, 'right', 15);
+      label('m', 112, Y(100) + 7, DIM, 'left', 15);
       box(bx - 150, Y(h) - 6, 132, 8, 'rgba(255,255,255,.35)', 3);
       label(`h = ${h} m`, bx + 76, Y(h) + 2, WHITE, 'left', 18);
-      for (let q = .5; q < tt; q += .5) { ctx.fillStyle = 'rgba(51,194,255,.28)'; ctx.beginPath(); ctx.arc(bx, Y(h) - 18 + (.5 * g * q * q) / 100 * (bot - top), 12, 0, 7); ctx.fill(); label(`${fmt(q, 1)}s`, bx - 24, Y(h) - 12 + (.5 * g * q * q) / 100 * (bot - top), 'rgba(255,255,255,.3)', 'right', 14); }
+      let lastY = -99;
+      for (let q = .5; q < tt; q += .5) { ctx.fillStyle = 'rgba(51,194,255,.28)'; ctx.beginPath(); ctx.arc(bx, Y(h) - 18 + (.5 * g * q * q) / 100 * (bot - top), 12, 0, 7); ctx.fill(); { const ly = (.5 * g * q * q) / 100 * (bot - top); if (ly > 34 && ly - lastY > 30) { lastY = ly; label(`${fmt(q, 1)}s`, bx - 26, Y(h) - 12 + ly, DIM, 'right', 14); } } }
       const by = Y(h) - 18 + fell / 100 * (bot - top);
-      ball(bx, Math.min(by, bot - 12), 12, WHITE, '#33C2FF');
+      ball(bx, Math.min(by, bot - 18), 18, WHITE, '#33C2FF'); grip('h', bx - 84, Y(h) - 2, '#33C2FF', (x, y) => setCtl('h', (bot - y) / (bot - top) * 100));
       if (v > .2) { const L = Math.min(v * 3, 140); arrow(bx + 30, by, bx + 30, by + L, TEAL); label('v', bx + 42, by + L / 2, TEAL); }
       label(`g = ${g} m/s²`, W - 20, 40, DIM, 'right', 18);
       if (tt >= T) { ctx.fillStyle = 'rgba(51,194,255,.22)'; ctx.beginPath(); ctx.ellipse(bx, bot, 40, 8, 0, 0, 7); ctx.fill(); }
@@ -4387,10 +4518,13 @@ function startSim(k) {
       const A = P.A, thd = P.th, th = thd * D, Ax = A * Math.cos(th), Ay = A * Math.sin(th), z = v => Math.abs(v) < .005 ? 0 : v;
       setRO([['المركبة الأفقية Ax', `${fmt(z(Ax), 2)} N`], ['المركبة الرأسية Ay', `${fmt(z(Ay), 2)} N`], ['θ', `${thd}°`]]);
       grid();
-      const L = 300 * (A / 10000) + 40;
+      const L = P.mode === 1 ? 300 * (A / 10000) + 40 : 320 * (A / 10000) + 50;
+      const tip = (ox, oy, len, off) => (x, y) => { setCtl('th', deg(ox, oy, x, y)); setCtl('A', (Math.hypot(x - ox, y - oy) - off) / len * 10000); };
+      sol([[`Ax = A cosθ = ${A} × cos${thd}° = ${fmt(z(Ax), 2)} N`.replace(/A/g, P.mode === 1 ? 'F' : 'A'), '#7FA8FF', 'المركبة الأفقية'], [`Ay = A sinθ = ${A} × sin${thd}° = ${fmt(z(Ay), 2)} N`.replace(/A/g, P.mode === 1 ? 'F' : 'A'), '#32D17A', 'المركبة الرأسية'],
+        ...(P.mode === 1 ? [] : [[`A = √(Ax² + Ay²) = ${fmt(Math.hypot(Ax, Ay), 2)} N`, '', 'المقدار']])]);
       if (P.mode === 1) {
         // tug pulling a fishing boat: rope at θ, only the horizontal part moves the boat forward
-        const sea = 300, bx = 120 + (reduce ? 0 : (t * Ax / 2500) % 80), Lr = 300, hx = bx + 46, hy = sea - 18;
+        const sea = 300, bx = 176 + (reduce ? 0 : (t * Ax / 2500) % 80), Lr = 300, hx = bx + 46, hy = sea - 18;
         const rx = hx + Lr * Math.cos(th), ry = Math.max(hy - Lr * Math.sin(th), 70), tx = rx + 40;
         ctx.fillStyle = 'rgba(11,108,156,.28)'; ctx.fillRect(0, sea, W, H - sea);
         for (let i = 0; i < 9; i++) { const wx = ((i * 97 - t * 30) % (W + 60) + W + 60) % (W + 60) - 30; line(wx, sea + 20 + (i % 3) * 22, wx + 28, sea + 20 + (i % 3) * 22, 'rgba(255,255,255,.18)', 2); }
@@ -4407,28 +4541,24 @@ function startSim(k) {
         // force vectors from the hook point
         const ex = hx + L * Math.cos(th), ey = hy - L * Math.sin(th);
         line(ex, ey, ex, hy, 'rgba(255,255,255,.3)', 1.5, [5, 5]); line(ex, ey, hx, ey, 'rgba(255,255,255,.3)', 1.5, [5, 5]);
-        arrow(hx, hy, ex, ey, '#FF6B6B', 5); label(`F = ${A} N`, (hx + ex) / 2 - 8, (hy + ey) / 2 - 12, '#FF6B6B', 'right', 16);
+        arrow(hx, hy, ex, ey, '#FF6B6B', 5); label(`F = ${A} N`, ex - 14, ey - 22, '#FF6B6B', 'right', 18);
         arrow(hx, hy, hx + L * Math.cos(th), hy, BLUE, 6); label(`Fx = ${fmt(z(Ax), 2)} N`, hx + L * Math.cos(th) / 2, hy + 24, BLUE, 'center', 15);
-        if (Ay > 1) { arrow(hx, hy, hx, hy - L * Math.sin(th), '#32D17A', 5); label(`Fy = ${fmt(z(Ay), 2)} N`, hx - 8, hy - L * Math.sin(th) / 2, '#32D17A', 'right', 15); }
+        if (Ay > 1) { arrow(hx, hy, hx, hy - L * Math.sin(th), '#32D17A', 5); label(`Fy = ${fmt(z(Ay), 2)} N`, hx - 8, hy - L * Math.sin(th) / 2, '#32D17A', 'right', 16); }
         if (thd > 0) { ctx.strokeStyle = '#FFD84D'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(hx, hy, 40, -th, 0); ctx.stroke(); label(`${thd}°`, hx + 48, hy - 10, '#FFD84D', 'left', 15); }
         label('لماذا القوة التي تحرك المركب أقل من قوة الشد؟', W / 2, 32, WHITE, 'center', 18);
         label('لأن المركبة الأفقية فقط هي التي تحركه للأمام', W / 2, 58, '#7FB2FF', 'center', 16);
-        label(`Fx = F cosθ = ${A} × cos${thd}° = ${fmt(z(Ax), 2)} N`, W / 2, H - 46, WHITE, 'center', 18);
-        label(`Fy = F sinθ = ${A} × sin${thd}° = ${fmt(z(Ay), 2)} N`, W / 2, H - 18, DIM, 'center', 16);
+        grip('tip', ex, ey, '#FF6B6B', tip(hx, hy, 300, 40));
         return;
       }
       // plain vector on x–y axes, like figure (7)
-      const ox = 160, oy = 380, ex = ox + L * Math.cos(th), ey = oy - L * Math.sin(th);
+      const ox = 200, oy = 420, ex = ox + L * Math.cos(th), ey = oy - L * Math.sin(th);
       line(ox - 40, oy, W - 60, oy, DIM, 2); line(ox, oy + 40, ox, 50, DIM, 2); label('+x', W - 56, oy + 6, DIM, 'left', 15); label('+y', ox + 8, 56, DIM, 'left', 15);
       line(ex, ey, ex, oy, 'rgba(255,255,255,.35)', 2, [6, 6]); line(ex, ey, ox, ey, 'rgba(255,255,255,.35)', 2, [6, 6]);
       if (Ax > 1) { arrow(ox, oy, ex, oy, BLUE, 6); label('Ax', (ox + ex) / 2, oy + 28, BLUE, 'center', 18); }
       if (Ay > 1) { arrow(ox, oy, ox, ey, '#32D17A', 6); label('Ay', ox - 12, (oy + ey) / 2, '#32D17A', 'right', 18); }
       if (A > 0) { arrow(ox, oy, ex, ey, '#FF6B6B', 6); label('A', (ox + ex) / 2 - 10, (oy + ey) / 2 - 12, '#FF6B6B', 'right', 20); }
       if (thd > 0 && thd < 90) { ctx.strokeStyle = '#FFD84D'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ox, oy, 42, -th, 0); ctx.stroke(); label('θ', ox + 52 * Math.cos(th / 2), oy - 52 * Math.sin(th / 2) + 6, '#FFD84D', 'center', 17); }
-      const px = 470;
-      label(`Ax = A cosθ`, px, 140, BLUE, 'left', 22); label(`= ${A} × cos${thd}° = ${fmt(z(Ax), 2)} N`, px, 172, WHITE, 'left', 17);
-      label(`Ay = A sinθ`, px, 230, '#32D17A', 'left', 22); label(`= ${A} × sin${thd}° = ${fmt(z(Ay), 2)} N`, px, 262, WHITE, 'left', 17);
-      label(`A = √(Ax² + Ay²) = ${fmt(Math.hypot(Ax, Ay), 2)} N`, px, 320, DIM, 'left', 15);
+      grip('tip', ex, ey, '#FF6B6B', tip(ox, oy, 320, 50));
       const note = thd === 0 ? 'الزاوية صفر: المتجه أفقي، والمركبة الرأسية صفر' : thd === 90 ? 'الزاوية قائمة: المتجه رأسي، والمركبة الأفقية صفر' : thd === 45 ? 'الزاوية 45°: المركبتان متساويتان' : thd < 45 ? 'الزاوية أقل من 45°: المركبة الأفقية أكبر' : 'الزاوية أكبر من 45°: المركبة الرأسية أكبر';
       label(note, W / 2, H - 20, '#32D17A', 'center', 16);
     },
@@ -4445,46 +4575,30 @@ function startSim(k) {
       setRO([['ΣFx', `${fmt(Sx, 2)} N`], ['ΣFy', `${fmt(Sy, 2)} N`], ['المحصلة F_R', `${fmt(R, 2)} N`]]);
       grid();
       // diagram
-      const cx = 195, cy = 250, mx = Math.max(R, ...F.map(f => f.m), 1), sc = 150 / mx;
-      line(cx - 180, cy, cx + 180, cy, DIM, 2); line(cx, cy + 180, cx, cy - 190, DIM, 2);
-      label('+x', cx + 178, cy + 20, DIM, 'right', 14); label('−x', cx - 178, cy + 20, DIM, 'left', 14); label('+y', cx + 8, cy - 176, DIM, 'left', 14);
+      const cx = 400, cy = 248, mx = Math.max(R, ...F.map(f => f.m), 1), sc = held ? lock.sc : (lock.sc = 200 / mx);
+      line(cx - 330, cy, cx + 330, cy, 'rgba(255,255,255,.35)', 2); line(cx, cy + 225, cx, cy - 225, 'rgba(255,255,255,.35)', 2);
+      label('+x', cx + 336, cy + 7, DIM, 'left', 14); label('−x', cx - 336, cy + 7, DIM, 'right', 14); label('+y', cx + 10, cy - 208, DIM, 'left', 14);
       F.forEach(f => {
         const ex = cx + f.x * sc, ey = cy - f.y * sc;
         if (f.x && f.y) { line(ex, ey, ex, cy, 'rgba(255,255,255,.18)', 1.5, [4, 5]); line(ex, ey, cx, ey, 'rgba(255,255,255,.18)', 1.5, [4, 5]); }
-        arrow(cx, cy, ex, ey, COL[f.i], 4);
+        arrow(cx, cy, ex, ey, COL[f.i], 6);
         const txt = `F${'₁₂₃'[f.i]} = ${f.m} N`, al = f.x >= 0 ? 'left' : 'right';
-        ctx.font = '600 15px -apple-system, Arial, sans-serif'; const tw0 = ctx.measureText(txt).width;
-        let lx = cx + f.x * sc * 1.05 + (f.x >= 0 ? 6 : -6), ly = cy - f.y * sc * 1.05 + (Math.abs(f.y) < 1 ? -12 : f.y > 0 ? -6 : 18);
-        lx = al === 'left' ? Math.min(lx, 380 - tw0) : Math.max(lx, 8 + tw0);   // keep the label inside the diagram
-        label(txt, lx, ly, COL[f.i], al, 15);
+        const lx = cx + f.x * sc * 1.05 + (f.x >= 0 ? 20 : -20), ly = cy - f.y * sc * 1.05 + (Math.abs(f.y) < 1 ? -18 : f.y > 0 ? -10 : 24);
+        label(txt, lx, ly, COL[f.i], al, 18); grip('v' + f.i, ex, ey, COL[f.i], (x, y) => { const n = f.i + 1; setCtl('t' + n, (deg(cx, cy, x, y) + 360) % 360); setCtl('F' + n, Math.max(50, Math.hypot(x - cx, y - cy) / sc)); });
       });
       if (R > .5) {
         const rx = cx + Sx * sc, ry = cy - Sy * sc;
         line(cx, ry, rx, ry, 'rgba(225,92,245,.6)', 2, [6, 5]); line(rx, cy, rx, ry, 'rgba(225,92,245,.6)', 2, [6, 5]);
-        arrow(cx, cy, rx, ry, '#E15CF5', 6); label('F_R', rx + (Sx >= 0 ? 10 : -10), ry + (Sy >= 0 ? -10 : 20), '#E15CF5', Sx >= 0 ? 'left' : 'right', 18);
+        arrow(cx, cy, rx, ry, '#E15CF5', 8); label('F_R', rx + (Sx >= 0 ? 10 : -10), ry + (Sy >= 0 ? -10 : 20), '#E15CF5', Sx >= 0 ? 'left' : 'right', 18);
         const ref = Sx >= 0 ? 0 : Math.PI, end = Math.atan2(Sy, Sx);
         ctx.strokeStyle = '#FFD84D'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 30, -ref, -end, Sx >= 0 ? Sy > 0 : Sy < 0); ctx.stroke();
       }
       ball(cx, cy, 6, WHITE, WHITE);
-      // components table, like the book
-      const tx = 395, tw = 385, c1 = 64, c2 = 160, rh = 34, ty = 34, rows = F.length + 2;
-      ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 1.5;
-      for (let r = 0; r <= rows; r++) line(tx, ty + r * rh, tx + tw, ty + r * rh, 'rgba(255,255,255,.25)', 1.5);
-      [0, c1, c1 + c2, tw].forEach(x => line(tx + x, ty, tx + x, ty + rows * rh, 'rgba(255,255,255,.25)', 1.5));
-      const cell = (txt, col, r, c = WHITE, size = 14) => label(txt, tx + [c1 / 2, c1 + c2 / 2, c1 + c2 + (tw - c1 - c2) / 2][col], ty + r * rh + 23, c, 'center', size);
-      cell('F', 0, 0, DIM, 15); cell('Fx = F cosθ', 1, 0, DIM); cell('Fy = F sinθ', 2, 0, DIM);
-      F.forEach((f, k) => { cell(`F${'₁₂₃'[f.i]}`, 0, k + 1, COL[f.i], 15); cell(`${f.m} cos${f.a}° = ${fmt(f.x, 2)}`, 1, k + 1, WHITE, 13); cell(`${f.m} sin${f.a}° = ${fmt(f.y, 2)}`, 2, k + 1, WHITE, 13); });
-      cell('F_R', 0, rows - 1, '#E15CF5', 15); cell(`ΣFx = ${fmt(Sx, 2)} N`, 1, rows - 1, '#E15CF5', 14); cell(`ΣFy = ${fmt(Sy, 2)} N`, 2, rows - 1, '#E15CF5', 14);
-      // magnitude and direction
-      const by = ty + rows * rh + 40;
-      label('F_R = √(ΣFx² + ΣFy²)', tx, by - 4, WHITE, 'left', 15);
-      label(`= √(${fmt(Sx, 2)}² + ${fmt(Sy, 2)}²) = ${fmt(R, 2)} N`, tx + 14, by + 20, WHITE, 'left', 15);
-      if (R > .5) {
-        label(`tanθ = |ΣFy / ΣFx| = ${Sx ? fmt(Math.abs(Sy / Sx), 2) : '∞'}  →  θ = ${fmt(acute, 1)}°`, tx, by + 50, WHITE, 'left', 15);
-        const side = Sx === 0 ? (Sy > 0 ? 'باتجاه محور y الموجب' : 'باتجاه محور y السالب') : `مع محور x ${Sx > 0 ? 'الموجب' : 'السالب'}${Sy > 0 ? '، أعلى المحور' : Sy < 0 ? '، أسفل المحور' : ''}`;
-        label(side, tx + tw, by + 80, '#FFD84D', 'right', 15);
-        label(`أي ${fmt(full, 1)}° مع محور x الموجب`, tx + tw, by + 104, DIM, 'right', 14);
-      } else label('المحصلة صفر: القوى متزنة', tx + tw, by + 54, '#32D17A', 'right', 16);
+      const side = Sx === 0 ? (Sy > 0 ? 'باتجاه محور y الموجب' : 'باتجاه محور y السالب') : `مع محور x ${Sx > 0 ? 'الموجب' : 'السالب'}${Sy > 0 ? '، أعلى المحور' : Sy < 0 ? '، أسفل المحور' : ''}`;
+      sol([...F.map(f => [`Fx = ${f.m} cos${f.a}° = ${fmt(f.x, 2)} N<br>Fy = ${f.m} sin${f.a}° = ${fmt(f.y, 2)} N`, COL[f.i], `<bdi dir="ltr">F${'₁₂₃'[f.i]}</bdi>`]),
+        [`ΣFx = ${fmt(Sx, 2)} N<br>ΣFy = ${fmt(Sy, 2)} N`, '#E98CF8', 'المجموع'],
+        [`F_R = √(ΣFx² + ΣFy²)<br>= √(${Sx < 0 ? `(${fmt(Sx, 2)})` : fmt(Sx, 2)}² + ${Sy < 0 ? `(${fmt(Sy, 2)})` : fmt(Sy, 2)}²) = ${fmt(R, 2)} N`, '', 'المقدار'],
+        ...(R > .5 ? [[`tanθ = |ΣFy| / |ΣFx| = ${Sx ? fmt(Math.abs(Sy / Sx), 2) : '∞'}  →  θ = ${fmt(acute, 1)}°`, '#FFD84D', `الاتجاه: ${side}`], [`${fmt(full, 1)}°`, '', 'مع محور x الموجب']] : [['', '', 'المحصلة صفر: القوى متزنة']])]);
     },
     projectile(t) {
       if (cv._ex !== P.ex) {
@@ -4502,7 +4616,7 @@ function startSim(k) {
       // drawing area: top part of the canvas
       // Angled launch uses a fixed scale (set by the 45° range), so a bigger range really looks longer.
       const Rmax = v0 * v0 / g, Hcap = v0 * v0 * Math.sin(80 * D) ** 2 / (2 * g);
-      const top = 40, base = 290, left = horiz ? 120 : 60, sc = horiz ? Math.min((W - left - 70) / Math.max(R, 5), (base - top - 20) / Math.max(Hm, 3)) : Math.min((W - left - 60) / Rmax, (base - top - 20) / Hcap);
+      const top = 60, base = 440, left = horiz ? 130 : 60, sc = horiz ? Math.min((W - left - 70) / Math.max(R, 5), (base - top - 20) / Math.max(Hm, 3)) : Math.min((W - left - 60) / Rmax, (base - top - 20) / Hcap);
       const X = x => left + x * sc, Y = y => base - y * sc, pos = q => [vx * q, h0 + vy0 * q - g * q * q / 2];
       ctx.fillStyle = 'rgba(52,209,122,.07)'; ctx.fillRect(0, base, W, 8); line(0, base, W, base, 'rgba(255,255,255,.35)', 2);
       if (h0) { box(left - 70, Y(h0), 70, base - Y(h0), '#2A2D35', 4); label('Δy', left - 35, (Y(h0) + base) / 2 - 4, WHITE, 'center', 14); label(`${h0} m`, left - 35, (Y(h0) + base) / 2 + 14, WHITE, 'center', 14); }
@@ -4516,13 +4630,14 @@ function startSim(k) {
       for (let i = 0; i <= 80; i++) { const [x, y] = pos(T * i / 80); i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); } ctx.stroke(); ctx.setLineDash([]);
       if (!horiz) { line(X(vx * tUp), Y(Hm), X(vx * tUp), base, 'rgba(255,216,77,.5)', 1.5, [4, 5]); label(`h_max = ${fmt(Hm, 2)} m`, X(vx * tUp) + 8, (Y(Hm) + base) / 2, '#FFD84D', 'left', 13); }
       line(X(0), base + 18, X(R), base + 18, 'rgba(255,255,255,.5)', 1.5); label(`${horiz ? 'Δx' : 'R'} = ${fmt(R, 2)} m`, X(R / 2), base + 36, WHITE, 'center', 14);
-      const cyc = T + 2.2, tt = reduce ? T : Math.min((t % cyc) * (T > 4 ? T / 4 : 1), T);
+      const cyc = T + 2.2, spd = T > 4 ? T / 4 : 1, tt = reduce ? T : Math.min((t % cyc) * spd, T); clk.dur = T / spd; clk.cyc = cyc;
       ctx.strokeStyle = '#E15CF5'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath();
       for (let i = 0; i <= 80; i++) { const [x, y] = pos(tt * i / 80); i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); } ctx.stroke();
       const [bx, by] = pos(tt), vyNow = vy0 - g * tt, k = 2.4;
-      ball(X(bx), Y(by), 9, WHITE, '#E15CF5');
-      arrow(X(bx), Y(by), X(bx) + vx * k, Y(by), BLUE, 3); label('vx', X(bx) + vx * k + 5, Y(by) + 5, BLUE, 'left', 13);
-      if (Math.abs(vyNow) > .3) { arrow(X(bx), Y(by), X(bx), Y(by) - vyNow * k, ORANGE, 3); label('vy', X(bx) + 6, Y(by) - vyNow * k / 2, ORANGE, 'left', 13); }
+      if (!horiz) { const l0 = 50 + v0 * 4, ex = X(0) + l0 * Math.cos(th), ey = base - l0 * Math.sin(th); arrow(X(0), base, ex, ey, WHITE, 4); label('v₀', ex - 16, ey - 16, WHITE, 'right', 18); grip('v0', ex, ey, '#E15CF5', (x, y) => { setCtl('a', deg(X(0), base, x, y)); setCtl('v', (Math.hypot(x - X(0), y - base) - 50) / 4); }); }
+      ball(X(bx), Y(by), 13, WHITE, '#E15CF5');
+      arrow(X(bx), Y(by), X(bx) + vx * k, Y(by), BLUE, 3); label('vx', X(bx) + vx * k + 8, Y(by) + 6, '#7FA8FF', 'left', 13);
+      if (Math.abs(vyNow) > .3) { arrow(X(bx), Y(by), X(bx), Y(by) - vyNow * k, ORANGE, 3); if (Math.abs(vyNow) > 6) label('vy', X(bx) + 6, Y(by) - vyNow * k / 2, ORANGE, 'left', 13); }
       if (tt >= T) {
         arrow(X(bx), Y(by), X(bx) + vx * k, Y(by) - vyT * k, WHITE, 3); label(`v = ${fmt(vT, 2)} m/s`, X(bx) + vx * k + 6, Y(by) - vyT * k, WHITE, 'left', 13);
         // impact angle below the horizontal
@@ -4532,9 +4647,7 @@ function startSim(k) {
       }
       if (!horiz) { ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(0), base, 30, -th, 0); ctx.stroke(); label(`${P.a}°`, X(0) + 36, base - 8, WHITE, 'left', 13); }
       // worked solution, like the textbook
-      box(16, 332, W - 32, 164, 'rgba(255,255,255,.04)', 12);
-      // Arabic tag on the right, formula left-to-right, so the two directions never mix.
-      const L = (txt, i, c = WHITE, tag = '') => { label(txt, 32, 354 + i * 23, c, 'left', 15); if (tag) label(tag, W - 32, 354 + i * 23, c, 'right', 15); };
+      const rows = [], L = (txt, i, c = '', tag = '') => rows.push([txt, c === DIM || c === WHITE ? '' : c, tag]);
       if (horiz) {
         L(`vx = v = ${fmt(v0, 2)} m/s ,  vy₀ = 0 ,  a = g = ${g} m/s²`, 0, DIM, 'المعلوم');
         L(`Δy = ½·g·t²  ⇒  ${h0} = ${fmt(g / 2, 1)}·t²  ⇒  t = ${fmt(T, 2)} s`, 1);
@@ -4553,14 +4666,15 @@ function startSim(k) {
         if (P.a === 45) {
           label('ملاحظة: عند الزاوية 45° يكون المدى الأفقي أكبر ما يمكن', W / 2, 22, '#32D17A', 'center', 16);
           label(`R_max = v₀² / g = ${v0}² / ${g} = ${fmt(Rmax, 2)} m`, W / 2, 44, '#32D17A', 'center', 15);
-        } else label(`الزاويتان ${P.a}° و ${90 - P.a}° تعطيان نفس المدى، وأكبر مدى عند الزاوية 45°`, W / 2, 22, DIM, 'center', 14);
+        } else label(`الزاويتان ${P.a}° و ${90 - P.a}° تعطيان نفس المدى، وأكبر مدى عند الزاوية 45°`, W / 2, 28, DIM, 'center', 18);
       }
+      sol(rows);
     },
     circular(t) {
       const m = P.m, r = P.r, v = P.v, w = v / r, Fc = m * v * v / r, ac = v * v / r, Tp = 2 * Math.PI * r / v;
       setRO([['القوة المركزية Fc', `${fmt(Fc, 1)} N`], ['التسارع المركزي', `${fmt(ac, 1)} m/s²`], ['الزمن الدوري', `${fmt(Tp, 2)} s`]]);
       grid();
-      const cx = 400, cy = 250, sc = 68, R = r * sc, rad = 9 + m * 2;
+      const cx = 400, cy = 250, sc = 72, R = r * sc, rad = 14 + m * 2.4;
       ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 2; ctx.setLineDash([5, 8]); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke(); ctx.setLineDash([]);
       ball(cx, cy, 6, WHITE, WHITE);
       const ang = reduce ? .6 : w * t;
@@ -4576,12 +4690,13 @@ function startSim(k) {
       }
       const bx = cx + R * Math.cos(ang), by = cy - R * Math.sin(ang);
       line(cx, cy, bx, by, 'rgba(255,255,255,.6)', 2);
+      for (let i = 1; i < 26 && !reduce; i++) { const q = ang - i * .035; if (q < 0) break; ctx.fillStyle = `rgba(168,102,255,${.28 * (1 - i / 26)})`; ctx.beginPath(); ctx.arc(cx + R * Math.cos(q), cy - R * Math.sin(q), rad * (1 - i / 40), 0, 7); ctx.fill(); }
       ball(bx, by, rad, WHITE, PURPLE);
       const tx = -Math.sin(ang), ty = -Math.cos(ang); arrow(bx, by, bx + tx * v * 12, by + ty * v * 12, BLUE); label('v', bx + tx * (v * 12 + 16), by + ty * (v * 12 + 16) + 6, BLUE, 'center');
       const fl = Math.min(R - rad - 6, 24 + Math.sqrt(Fc) * 6), ux = (cx - bx) / R, uy = (cy - by) / R;
       if (fl > 8) arrow(bx + ux * (rad + 2), by + uy * (rad + 2), bx + ux * (rad + 2 + fl), by + uy * (rad + 2 + fl), PINK);
       label('Fc', bx + ux * (rad + fl / 2) + 14, by + uy * (rad + fl / 2) - 8, PINK, 'left', 17);
-      label(`r = ${fmt(r, 1)} m`, cx + 12, cy + 26, DIM, 'left', 16);
+      label(`r = ${fmt(r, 1)} m`, 24, H - 20, DIM, 'left', 18);
     },
     acrobat(t) {
       // Body frame: feet on the rope at the origin, y up (m). Rigid system pivoting about the rope.
@@ -4713,7 +4828,7 @@ function startSim(k) {
       setRO([['الخطوط المرسومة', `${st.lines.length}`], ['مركز الثقل', st.found ? 'تحدّد ✓' : '؟'], ['الجسم', st.pin < 0 ? 'على الطاولة' : st.still > .35 ? 'مستقر' : 'يتأرجح']]);
       st.world = world;
       if (!cv._plumb) {
-        cv._plumb = true; cv.style.touchAction = 'none';
+        cv._plumb = true; cv.style.touchAction = 'pan-y';
         const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
         cv.addEventListener('pointerdown', e => {
           const [x, y] = pt(e), S2 = PLUMB_SHAPES[P.shape], wp = st.world; if (!wp) return;
@@ -4752,29 +4867,29 @@ function startSim(k) {
       const F = P.F, th = P.th * D, d = P.d, Fx = F * Math.cos(th), Fy = F * Math.sin(th), Wk = F * d * Math.cos(th);
       setRO([['الشغل W', `${fmt(Wk, 1)} J`], ['المركبة الأفقية', `${fmt(Fx, 1)} N`], ['المركبة الرأسية', `${fmt(Fy, 1)} N`]]);
       grid();
-      const gy = 360, sx = 58, x0 = 70, p = reduce ? 1 : Math.min(1, (t % 5) / 3), bx = x0 + d * sx * p, bw = 76, bh = 56;
+      const gy = 360, sx = 58, x0 = 70, p = reduce ? 1 : Math.min(1, (t % 5) / 3), bx = x0 + d * sx * p, bw = 112, bh = 88; clk.dur = 3; clk.cyc = 5;
       ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(0, gy, W, H - gy); line(0, gy, W, gy, 'rgba(255,255,255,.4)', 2);
       box(x0, gy - bh, bw, bh, 'rgba(255,255,255,.12)'); 
-      box(bx, gy - bh, bw, bh, '#2A2D35'); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; ctx.strokeRect(bx, gy - bh, bw, bh);
-      const ax = bx + bw / 2, ay = gy - bh / 2, L = 30 + F * 2.6;
+      box(bx, gy - bh, bw, bh, '#9A6A3C', 6); box(bx + 9, gy - bh + 9, bw - 18, bh - 18, '#7B522C', 3);
+      [0, 1].forEach(i => line(bx + 9, gy - bh + 32 + i * 24, bx + bw - 9, gy - bh + 32 + i * 24, 'rgba(0,0,0,.28)', 2)); ctx.strokeStyle = 'rgba(255,220,170,.55)'; ctx.lineWidth = 2; ctx.strokeRect(bx + 1, gy - bh + 1, bw - 2, bh - 2);
+      const ax = bx + bw / 2, ay = gy - bh / 2, L = 70 + F * 3.4;
       if (F > 0) {
         line(ax, ay, ax + L * Math.cos(th), ay, 'rgba(43,212,176,.8)', 3, [6, 5]); line(ax + L * Math.cos(th), ay, ax + L * Math.cos(th), ay - L * Math.sin(th), 'rgba(255,77,122,.8)', 3, [6, 5]);
         arrow(ax, ay, ax + L * Math.cos(th), ay - L * Math.sin(th), ORANGE, 5); label('F', ax + L * Math.cos(th) + 10, ay - L * Math.sin(th) - 6, ORANGE);
-        label('F cosθ', ax + L * Math.cos(th) / 2, ay + 26, TEAL, 'center', 16);
+        label('F cosθ', ax + L * Math.cos(th) + 10, ay + 8, TEAL, 'left', 18);
         if (P.th) { ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ax, ay, 34, -th, 0); ctx.stroke(); label('θ', ax + 44, ay - 10, WHITE, 'left', 17); }
       }
-      arrow(x0 + bw / 2, gy + 40, x0 + bw / 2 + d * sx, gy + 40, BLUE, 3); label(`d = ${fmt(d, 1)} m`, x0 + bw / 2 + d * sx / 2, gy + 74, BLUE, 'center', 18);
+      arrow(x0 + bw / 2, gy + 40, x0 + bw / 2 + d * sx, gy + 40, BLUE, 3); label(`d = ${fmt(d, 1)} m`, x0 + bw / 2 + d * sx / 2, gy + 80, '#7FA8FF', 'center', 22); grip('d', x0 + bw / 2 + d * sx, gy + 40, BLUE, x => setCtl('d', (x - x0 - bw / 2) / sx));
       if (Math.abs(Math.cos(th)) < .01 && F > 0) label('القوة عمودية على الإزاحة: لا يُبذل شغل', W / 2, 50, WHITE, 'center', 19);
     },
     pendulum(t) {
       const g = 9.8, b = P.f ? .45 : 0, th0 = P.a * D;
-      if (pd.spd !== P.spd) { pd.spd = P.spd; glide({ rate: P.spd }, .6); }
       if (!st.init) {   // new angle or length, a pull with the finger, or replay: glide to the start, then let go from rest
         st.init = 1; st.w = 0; st.tr = []; st.last = t; const mine = st;
         glide({ th: pd.side * th0, L: P.L }, pd.held ? .18 : .45, () => { mine.ready = true; });
       }
-      const dt = Math.min(Math.max(t - st.last, 0), .05) * pd.rate; st.last = t;
-      const go = st.ready && !pd.held;
+      const dt = Math.min(Math.max(t - st.last, 0), .05); st.last = t;
+      const go = st.ready && !pd.held && !reduce;
       if (go && dt > 0) for (let i = 0; i < 10; i++) {
         const h = dt / 10, w0 = st.w; st.w += (-(g / P.L) * Math.sin(pd.th) - b * st.w) * h; pd.th += st.w * h;
         if (w0 * st.w < 0) { pd.top = 1; st.end = pd.th; glide({ top: 0 }, .6); }   // the turning point: v = 0
@@ -4820,11 +4935,12 @@ function startSim(k) {
       label(`r = ${fmt(r, 2)} m`, (ox + ex) / 2, oy + 70, BLUE, 'center', 17);
       if (F > 0) {
         const L = 30 + F * 1.7;
-        if (Fp > .5) { line(ex, oy, ex, oy - Fp * 1.7 - 30 * Math.sin(th), 'rgba(255,77,122,.85)', 3, [6, 5]); label('F⊥', ex + 12, oy - (Fp * 1.7) / 2, PINK, 'left', 17); }
+        if (Fp > .5) { line(ex, oy, ex, oy - Fp * 1.7 - 30 * Math.sin(th), 'rgba(255,77,122,.85)', 3, [6, 5]); label('F⊥', ex - 12, oy - (Fp * 1.7) / 2 - 8, PINK, 'right', 17); }
         arrow(ex, oy, ex + L * Math.cos(th), oy - L * Math.sin(th), ORANGE, 5); label('F', ex + L * Math.cos(th) + (Math.cos(th) >= 0 ? 12 : -12), oy - L * Math.sin(th) - 8, ORANGE, Math.cos(th) >= 0 ? 'left' : 'right');
         if (P.th > 0 && P.th < 180) { ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ex, oy, 30, -th, 0); ctx.stroke(); label('θ', ex + 36, oy - 30, WHITE, 'left', 16); }
       }
-      ball(ex, oy, 7, ORANGE, ORANGE);
+      ball(ex, oy, 7, ORANGE, ORANGE); grip('r', ex, oy + 40, BLUE, x => setCtl('r', (x - ox) / sx));
+      { const l = 30 + F * 1.7, tx = ex + l * Math.cos(th), ty = oy - l * Math.sin(th); grip('F', tx, ty, ORANGE, (x, y) => { setCtl('th', Math.max(0, deg(ex, oy, x, y))); setCtl('F', (Math.hypot(x - ex, y - oy) - 30) / 1.7); }); }
     },
     vecprod() {
       const A = P.A, B = P.B, thd = P.th, th = thd * D, cross = P.kind === 1, val = cross ? A * B * Math.sin(th) : A * B * Math.cos(th);
@@ -4833,7 +4949,7 @@ function startSim(k) {
         ? [['مقدار الناتج', fmt(Math.abs(val), 2)], ['الاتجاه', !out ? 'لا يوجد (صفر)' : out === 'out' ? 'خارج الصفحة ⊙' : 'داخل الصفحة ⊗'], ['sinθ', fmt(Math.sin(th), 3)]]
         : [['الناتج C', fmt(Math.abs(val) < 1e-9 ? 0 : val, 2)], ['نوعه', 'كمية عددية'], ['cosθ', fmt(Math.abs(Math.cos(th)) < 1e-9 ? 0 : Math.cos(th), 3)]]);
       grid();
-      const sc = 24, ox = thd > 100 ? 270 : 110, oy = 320, X = x => ox + x * sc, Y = y => oy - y * sc;
+      const sc = 26, ox = held ? lock.ox : (lock.ox = thd > 100 ? 280 : 70), oy = 340, X = x => ox + x * sc, Y = y => oy - y * sc;
       const ax = A * Math.cos(th), ay = A * Math.sin(th);
       if (cross && ay > .01) { ctx.fillStyle = 'rgba(255,77,122,.16)'; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(B), Y(0)); ctx.lineTo(X(B + ax), Y(ay)); ctx.lineTo(X(ax), Y(ay)); ctx.closePath(); ctx.fill();
         line(X(B), Y(0), X(B + ax), Y(ay), 'rgba(255,77,122,.5)', 2, [5, 6]); line(X(ax), Y(ay), X(B + ax), Y(ay), 'rgba(255,77,122,.5)', 2, [5, 6]);
@@ -4865,7 +4981,9 @@ function startSim(k) {
       // worked equation
       const eq = cross ? `|${P.ord === 0 ? 'A × B' : 'B × A'}| = A·B·sinθ = ${A} × ${B} × sin${thd}° = ${fmt(Math.abs(val), 2)}`
                        : `A · B = A·B·cosθ = ${A} × ${B} × cos${thd}° = ${fmt(Math.abs(val) < 1e-9 ? 0 : val, 2)}`;
-      label(eq, W / 2, H - 46, WHITE, 'center', 19);
+      sol([[eq, '', cross ? 'مقدار الناتج' : 'الناتج']]);
+      grip('A', X(ax), Y(ay), PURPLE, (x, y) => { setCtl('th', Math.max(0, deg(ox, oy, x, Math.min(y, oy)))); setCtl('A', Math.hypot(x - ox, y - oy) / sc); });
+      grip('B', X(B), Y(0), BLUE, x => setCtl('B', (x - ox) / sc));
       const note = cross ? (thd === 0 || thd === 180 ? 'المتجهان على استقامة واحدة: الناتج صفر' : thd === 90 ? 'المتجهان متعامدان: أكبر ناتج' : 'استخدم قاعدة اليد اليمنى لتحديد الاتجاه')
                          : (thd === 0 ? 'المتجهان في نفس الاتجاه: أكبر ناتج' : thd === 90 ? 'المتجهان متعامدان: الناتج صفر' : thd === 180 ? 'المتجهان متعاكسان: أقل ناتج (سالب)' : thd > 90 ? 'الزاوية منفرجة: الناتج سالب' : 'الزاوية حادة: الناتج موجب');
       label(note, W / 2, H - 16, '#32D17A', 'center', 16);
@@ -4881,7 +4999,7 @@ function startSim(k) {
       const L1 = P.L1, L2 = P.L2, L3 = P.L3, T = P.T, d = L1 + L2 + L3;
       // Route: west L1, then south L2, then east L3 (x east, y north, in km).
       const pts = [[0, 0], [-L1, 0], [-L1, -L2], [-L1 + L3, -L2]], segs = [L1, L2, L3];
-      const dur = 5, f = reduce ? 1 : Math.min(1, t / dur), done = f >= 1, go = d * f;
+      const dur = 5, f = reduce ? 1 : Math.min(1, t / dur), done = f >= 1, go = d * f; clk.dur = dur;
       let cur = pts[0], trail = [pts[0]], left = go;
       for (let i = 0; i < 3; i++) {
         const [ax, ay] = pts[i], [bx, by] = pts[i + 1], L = segs[i];
@@ -4894,21 +5012,21 @@ function startSim(k) {
       grid();
       // map
       const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), minX = Math.min(...xs, 0), maxX = Math.max(...xs, 0), minY = Math.min(...ys, 0), maxY = Math.max(...ys, 0);
-      const sc = Math.min(560 / Math.max(maxX - minX, 1), 210 / Math.max(maxY - minY, 1), 120), cxm = 400 - (minX + maxX) / 2 * sc, cym = 165 + (minY + maxY) / 2 * sc;
+      const sc = Math.min(560 / Math.max(maxX - minX, 1), 300 / Math.max(maxY - minY, 1), 150), cxm = 345 - (minX + maxX) / 2 * sc, cym = 250 + (minY + maxY) / 2 * sc;
       const MX = x => cxm + x * sc, MY = y => cym - y * sc;
-      ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
+      ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 30; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
       pts.forEach(([x, y], i) => i ? ctx.lineTo(MX(x), MY(y)) : ctx.moveTo(MX(x), MY(y))); ctx.stroke();
       ctx.strokeStyle = ORANGE; ctx.lineWidth = 5; ctx.beginPath(); trail.forEach(([x, y], i) => i ? ctx.lineTo(MX(x), MY(y)) : ctx.moveTo(MX(x), MY(y))); ctx.stroke();
       for (let i = 0; i < 3; i++) if (segs[i]) {
         const [ax, ay] = pts[i], [bx, by] = pts[i + 1], mx = (MX(ax) + MX(bx)) / 2, my = (MY(ay) + MY(by)) / 2, vert = ax === bx;
-        label(`${segs[i]} km`, mx + (vert ? -14 : 0), my + (vert ? 6 : (i === 0 ? -16 : 30)), DIM, vert ? 'right' : 'center', 16);
+        label(`${segs[i]} km`, mx + (vert ? -26 : 0), my + (vert ? 6 : (i === 0 ? -28 : 44)), DIM, vert ? 'right' : 'center', 16);
       }
       if (disp > .01) { line(MX(0), MY(0), MX(dx), MY(dy), 'rgba(255,255,255,.0)'); arrow(MX(0), MY(0), MX(dx), MY(dy), WHITE, 4); }
       ball(MX(0), MY(0), 9, '#32D17A', '#32D17A'); label('البداية', MX(0) + 14, MY(0) - 12, '#32D17A', 'left', 15);
       if (done) { ball(MX(end[0]), MY(end[1]), 9, PINK, PINK); label('النهاية', MX(end[0]) + 14, MY(end[1]) + 22, PINK, 'left', 15); }
       // car
       const [cx, cy] = [MX(cur[0]), MY(cur[1])];
-      box(cx - 16, cy - 10, 32, 20, BLUE, 7); box(cx - 9, cy - 16, 18, 9, BLUE, 5);
+      car(cx, cy + 16, .95, BLUE, trail.length === 2 || (trail.length === 3 && !L1) ? -1 : 1, go * sc);
       // compass
       const kx = 735, ky = 72; line(kx, ky - 22, kx, ky + 22, DIM, 2); line(kx - 22, ky, kx + 22, ky, DIM, 2);
       label('شمال', kx, ky - 30, DIM, 'center', 13); label('جنوب', kx, ky + 40, DIM, 'center', 13); label('شرق', kx + 26, ky + 5, DIM, 'left', 13); label('غرب', kx - 26, ky + 5, DIM, 'right', 13);
@@ -4917,37 +5035,28 @@ function startSim(k) {
       const dirTxt = disp < .01 ? '' : Math.abs(dx) < .01 ? (dy < 0 ? 'باتجاه الجنوب' : 'باتجاه الشمال') : Math.abs(dy) < .01 ? (dx > 0 ? 'باتجاه الشرق' : 'باتجاه الغرب')
         : `بزاوية ${fmt(Math.abs(ang), 0)}° ${dy < 0 ? 'جنوب' : 'شمال'} ${dx > 0 ? 'الشرق' : 'الغرب'}`;
       // formulas
-      box(30, 352, 740, 128, 'rgba(255,255,255,.04)', 14);
-      if (!done) { label('السيارة في الطريق… انتظر حتى تصل إلى النهاية لحساب السرعتين', W / 2, 422, DIM, 'center', 17); return; }
+      if (!done) { sol([['', '', 'السيارة في الطريق… انتظر حتى تصل إلى النهاية لحساب السرعتين']]); return; }
       const v = d / T, vv = disp / T;
-      label('السرعة العددية', W - 50, 392, ORANGE, 'right', 18);
-      label(`v = d / t = ${d} / ${T} = ${fmt(v, 2)} km/h`, 50, 392, WHITE, 'left', 19);
-      label('السرعة المتجهة', W - 50, 448, WHITE, 'right', 18);
-      label(`v = Δx / t = ${fmt(disp, 2)} / ${T} = ${fmt(vv, 2)} km/h`, 50, 448, WHITE, 'left', 19);
-      arrow(50, 426, 62, 426, WHITE, 1.6); // vector mark over the v
-      if (dirTxt) label(dirTxt, W - 50, 472, DIM, 'right', 14); else label('الإزاحة صفر، فالسرعة المتجهة صفر', W - 50, 472, '#32D17A', 'right', 14);
+      sol([[`v = d / t = ${d} / ${T} = ${fmt(v, 2)} km/h`, ORANGE, 'السرعة العددية'], [`v⃗ = Δx / t = ${fmt(disp, 2)} / ${T} = ${fmt(vv, 2)} km/h`, '', 'السرعة المتجهة'], ['', '', dirTxt || 'الإزاحة صفر، فالسرعة المتجهة صفر']]);
     },
     eqmotion(t) {
-      const v0 = P.v0, a = P.a, T = 6, tc = reduce ? T : Math.min(t / 1.4, T);
+      const v0 = P.v0, a = P.a, T = 6, tc = reduce ? T : Math.min(t / 1.4, T); clk.dur = T * 1.4;
       const xAt = q => v0 * q + .5 * a * q * q, x = xAt(tc), v = v0 + a * tc;
       const t1 = Math.round(tc * 10) / 10;
       setRO([['الزمن t', `${fmt(t1, 1)} s`], ['السرعة v', `${fmt(v0 + a * t1, 1)} m/s`], ['الإزاحة Δx', `${fmt(xAt(t1), 1)} m`]]);
       grid();
       let lo = 0, hi = 0; for (let i = 0; i <= 60; i++) { const q = xAt(T * i / 60); lo = Math.min(lo, q); hi = Math.max(hi, q); }
-      const span = Math.max(hi - lo, 10), RX = q => 60 + (q - lo) / span * (W - 150), road = 120;
+      const span = Math.max(hi - lo, 10), RX = q => 80 + (q - lo) / span * (W - 190), road = 150;
       ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(0, road + 4, W, 14); line(0, road + 4, W, road + 4, 'rgba(255,255,255,.35)', 2);
       line(RX(0), road - 66, RX(0), road + 20, DIM, 2, [4, 6]); label('0', RX(0), road + 40, DIM, 'center', 15); label('Δx', W - 22, road + 40, DIM, 'center', 15);
       for (let i = 1; i <= Math.floor(tc); i++) { ctx.fillStyle = 'rgba(255,165,58,.5)'; ctx.beginPath(); ctx.arc(RX(xAt(i)), road + 11, 4, 0, 7); ctx.fill(); }
       // car
       const cx = RX(x), dir = v < -.01 ? -1 : 1;
-      ctx.save(); ctx.translate(cx, road); ctx.scale(dir, 1);
-      box(-38, -26, 76, 20, '#C9A27A', 8); box(-20, -42, 40, 20, '#C9A27A', 9); box(-15, -38, 13, 13, '#9FC6E8', 3); box(2, -38, 13, 13, '#9FC6E8', 3);
-      ctx.fillStyle = '#1B1D22'; [-22, 22].forEach(wx => { ctx.beginPath(); ctx.arc(wx, -6, 9, 0, 7); ctx.fill(); }); ctx.fillStyle = '#C9CCD6'; [-22, 22].forEach(wx => { ctx.beginPath(); ctx.arc(wx, -6, 3.5, 0, 7); ctx.fill(); });
-      ctx.restore();
-      if (Math.abs(v) > .05) { arrow(cx, road - 58, cx + v * 5, road - 58, TEAL, 3); label('v', cx + v * 5 + (v > 0 ? 8 : -18), road - 52, TEAL, 'left', 15); }
-      if (a) { arrow(cx, road - 78, cx + a * 12, road - 78, ORANGE, 3); label('a', cx + a * 12 + (a > 0 ? 8 : -18), road - 72, ORANGE, 'left', 15); }
+      car(cx, road + 4, 1.45, '#E0A85C', dir, Math.abs(cx - RX(0)));
+      if (Math.abs(v) > .05) { arrow(cx, road - 76, cx + v * 5, road - 76, TEAL, 5); label('v', cx + v * 5 + (v > 0 ? 8 : -20), road - 69, TEAL, 'left', 23); }
+      if (a) { arrow(cx, road - 106, cx + a * 16, road - 106, ORANGE, 5); label('a', cx + a * 16 + (a > 0 ? 8 : -20), road - 99, ORANGE, 'left', 23); }
       // graph: Δx–t, v–t, Δx–t² or v²–Δx
-      const gx = 70, gy = 455, gw = 330, gh = 230, G4 = [
+      const gx = 80, gy = 460, gw = 640, gh = 190, G4 = [
         { h: q => q, f: xAt, xl: 't (s)', yl: 'Δx (m)', c: ORANGE, hmax: T, ticks: [2, 4, 6] },
         { h: q => q, f: q => v0 + a * q, xl: 't (s)', yl: 'v (m/s)', c: TEAL, hmax: T, ticks: [2, 4, 6] },
         { h: q => q * q, f: xAt, xl: 't² (s²)', yl: 'Δx (m)', c: ORANGE, hmax: T * T, ticks: [12, 24, 36] },
@@ -4972,20 +5081,18 @@ function startSim(k) {
         [a ? 'خط مستقيم ميله يساوي التسارع' : 'خط أفقي: السرعة ثابتة', a ? `a = ${fmt(a, 1)} m/s²` : ''],
         v0 === 0 ? ['خط مستقيم ميله يساوي نصف التسارع', `½a = ${fmt(a / 2, 2)} m/s²`] : ['ليس خطاً مستقيماً، اجعل السرعة الابتدائية صفراً', 'v₀ = 0'],
         [!a ? 'خط أفقي: السرعة ثابتة' : 'خط مستقيم ميله يساوي ضعف التسارع', !a ? '' : `2a = ${fmt(2 * a, 1)} m/s²`]][P.gr];
-      ctx.font = '600 14px -apple-system, "SF Arabic", "Noto Sans Arabic", Arial, sans-serif';
+      ctx.font = `600 ${fz(16)}px -apple-system, "SF Arabic", "Noto Sans Arabic", Arial, sans-serif`;
       const w1 = ctx.measureText(cap[0]).width, w2 = cap[1] ? ctx.measureText(cap[1]).width + 10 : 0, cx0 = gx + gw / 2 + (w1 + w2) / 2;
-      label(cap[0], cx0, gy - gh - 34, DIM, 'right', 14);
-      if (cap[1]) label(cap[1], cx0 - w1 - w2, gy - gh - 34, G4.c, 'left', 14);
+      label(cap[0], cx0, gy - gh - 22, DIM, 'right', 16);
+      if (cap[1]) label(cap[1], cx0 - w1 - w2, gy - gh - 22, G4.c, 'left', 16);
       // Equations use t rounded to what is shown, so the substituted numbers add up exactly.
       const tr = Math.round(tc * 10) / 10, vr = v0 + a * tr, xr = xAt(tr), ex = 440, n = q => (q < 0 ? `(${fmt(q, 1)})` : fmt(q, 1)), ts = fmt(tr, 1);
-      box(ex - 14, 186, 360, 290, 'rgba(255,255,255,.04)', 14);
       const eqs = [
         ['v = v₀ + a·t', `= ${v0} + ${n(a)}·${ts} = ${fmt(vr, 1)} m/s`, TEAL],
         ['Δx = v₀·t + ½·a·t²', `= ${v0}·${ts} + ½·${n(a)}·${ts}² = ${fmt(xr, 2)} m`, ORANGE],
         ['v² = v₀² + 2·a·Δx', `= ${v0}² + 2·${n(a)}·${n(xr)} = ${fmt(vr * vr, 1)} m²/s²`, PURPLE],
       ];
-      eqs.forEach(([e1, e2, c], i) => { const y = 222 + i * 92; label(e1, ex, y, c, 'left', 22); label(e2, ex, y + 32, WHITE, 'left', 16); });
-      if (tc >= T) label('توقفت السيارة بعد 6 ثوانٍ. اضغط «ابدأ من جديد» لتعيدها', W / 2, H - 10, DIM, 'center', 14);
+      sol([...eqs.map(([e1, e2, c]) => [`${e1}<br>${e2}`, c, '']), ...(tc >= T ? [['', '', 'توقفت السيارة بعد 6 ثوانٍ. اضغط «ابدأ من جديد» لتعيدها']] : [])]);
     },
     trajectory(t) {
       // Kept on the canvas, not in st: moving the slider resets st and would otherwise loop.
@@ -5002,11 +5109,12 @@ function startSim(k) {
       line(ox, oy, ox, 30, 'rgba(255,255,255,.25)', 2); label('y', ox + 8, 42, DIM, 'left', 15);
       ctx.strokeStyle = 'rgba(225,92,245,.35)'; ctx.lineWidth = 2; ctx.setLineDash([7, 8]); ctx.beginPath();
       for (let i = 0; i <= 80; i++) { const [x, y] = pos(T * i / 80); i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); } ctx.stroke(); ctx.setLineDash([]);
-      const cyc = T * 1.15 + 1.2, tt = reduce ? T : Math.min((t % cyc) * 1.15, T);
+      const cyc = T * 1.15 + 1.2, tt = reduce ? T : Math.min((t % cyc) * 1.15, T); clk.dur = T / 1.15; clk.cyc = cyc;
       ctx.strokeStyle = '#E15CF5'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath();
       for (let i = 0; i <= 80; i++) { const [x, y] = pos(tt * i / 80); i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); } ctx.stroke();
       const [bx, by] = pos(tt), vy = vy0 - g * tt, k = 3.2;
-      ball(X(bx), Y(by), 11, WHITE, '#E15CF5');
+      { const l0 = 50 + v * 4, ex = ox + l0 * Math.cos(th), ey = Y(h0) - l0 * Math.sin(th); arrow(ox, Y(h0), ex, ey, WHITE, 4); label('v₀', ex + 18, ey - 14, WHITE, 'left', 18); if (P.a) grip('v0', ex, ey, '#E15CF5', (x, y) => { setCtl('a', Math.max(5, Math.min(90, deg(ox, oy, x, y)))); setCtl('v', (Math.hypot(x - ox, y - oy) - 50) / 4); }); }
+      ball(X(bx), Y(by), 14, WHITE, '#E15CF5');
       if (vx0 > .1) { arrow(X(bx), Y(by), X(bx) + vx0 * k, Y(by), BLUE, 3); label('vx', X(bx) + vx0 * k + 6, Y(by) + 6, BLUE, 'left', 15); }
       if (Math.abs(vy) > .3) { arrow(X(bx), Y(by), X(bx), Y(by) - vy * k, ORANGE, 3); label('vy', X(bx) + 8, Y(by) - vy * k / 2, ORANGE, 'left', 15); }
       if (P.a > 0 && P.a < 90) { ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ox, oy, 40, -th, 0); ctx.stroke(); label(`${P.a}°`, ox + 46, oy - 10, WHITE, 'left', 16); }
@@ -5024,7 +5132,7 @@ function startSim(k) {
       const caseTxt = P.th === 0 ? 'متوازيان في نفس الاتجاه: أكبر محصلة ممكنة' : P.th === 180 ? 'متعاكسان في الاتجاه: أقل محصلة ممكنة' : P.th === 90 ? 'متعامدان: الزاوية بينهما قائمة' : P.th < 90 ? 'بينهما زاوية حادة' : 'بينهما زاوية منفرجة';
       setRO([['المحصلة R', `${fmt(R, 2)} N`], ['اتجاهها عن A', `${fmt(Math.abs(al) < 1e-9 ? 0 : al, 1)}°`], ['الزاوية θ', `${P.th}°`]]);
       grid();
-      const sc = 34, ox = P.th > 120 ? 470 : 140, oy = 360, X = x => ox + x * sc, Y = y => oy - y * sc;
+      const sc = 34, ox = held ? lock.ox : (lock.ox = P.th > 120 ? 440 : 90), oy = 400, X = x => ox + x * sc, Y = y => oy - y * sc;
       line(30, oy, W - 30, oy, 'rgba(255,255,255,.18)', 2);
       // cart being pulled, like a tug of war: it moves along R
       const pull = reduce ? 0 : Math.min(1, (t % 4) / 2.5) * Math.min(R, 8) * 6, ux = R ? Rx / R : 0, uy = R ? Ry / R : 0;
@@ -5043,10 +5151,10 @@ function startSim(k) {
       else label('R = 0 : الجسم في حالة اتزان', ox, oy - 60, '#32D17A', 'center', 18);
       if (P.th > 0 && P.th < 180) { ctx.strokeStyle = 'rgba(255,165,58,.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ox, oy, 46, -th, 0); ctx.stroke(); label('θ', ox + 54 * Math.cos(th / 2), oy - 54 * Math.sin(th / 2) + 6, ORANGE, 'center', 17); }
       if (Math.abs(al) > .5 && R > .01 && P.th < 180) { ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ox, oy, 72, -al * D, 0); ctx.stroke(); label('α', ox + 82 * Math.cos(al * D / 2), oy - 82 * Math.sin(al * D / 2) + 6, WHITE, 'center', 17); }
-      label(caseTxt, W / 2, 44, '#32D17A', 'center', 20);
+      label(caseTxt, W / 2, 36, '#32D17A', 'center', 22);
+      grip('A', X(A), Y(0) - off, BLUE, x => setCtl('A', (x - ox) / sc)); grip('B', X(B * Math.cos(th)), Y(Ry) + off, ORANGE, (x, y) => { setCtl('th', Math.max(0, deg(ox, oy, x, Math.min(y - off, oy)))); setCtl('B', Math.hypot(x - ox, y - off - oy) / sc); });
       const eq = P.th === 0 ? `R = ${A} + ${B} = ${fmt(R, 2)} N` : P.th === 180 ? `R = |${A} − ${B}| = ${fmt(R, 2)} N` : P.th === 90 ? `R = √(${A}² + ${B}²) = ${fmt(R, 2)} N` : `R = √(${A}² + ${B}² + 2·${A}·${B}·cos${P.th}°) = ${fmt(R, 2)} N`;
-      label(eq, W / 2, H - 50, WHITE, 'center', 19);
-      if (P.th > 0 && P.th < 180) label(P.th === 90 ? `tanα = B / A = ${fmt(B / A, 2)}  →  α = ${fmt(al, 1)}°` : `tanα = B·sinθ / (A + B·cosθ)  →  α = ${fmt(al, 1)}°`, W / 2, H - 20, DIM, 'center', 16);
+      sol([[eq, '', 'المقدار'], ...(P.th > 0 && P.th < 180 ? [[P.th === 90 ? `tanα = B / A = ${fmt(B / A, 2)}  →  α = ${fmt(al, 1)}°` : `tanα = B·sinθ / (A + B·cosθ)  →  α = ${fmt(al, 1)}°`, '', 'الاتجاه']] : [])]);
     },
     spring(t) {
       const k = P.k, m = P.m / 1000, g = P.g, b = P.b * 3, seq = m * g / k, sc = 500, top = 34, sx = 230, L0 = 130, SMIN = -.2, SMAX = .5;
@@ -5071,7 +5179,7 @@ function startSim(k) {
       const yNat = top + L0, yEq = top + L0 + seq * sc;
       line(sx - 120, yNat, sx + 120, yNat, 'rgba(76,134,255,.8)', 2, [8, 6]); label('الطول الطبيعي', sx - 126, yNat + 5, BLUE, 'right', 14);
       if (seq > .002) { line(sx - 120, yEq, sx + 120, yEq, 'rgba(50,209,122,.8)', 2, [8, 6]); label('موضع الاتزان', sx - 126, yEq + 5, '#32D17A', 'right', 14); }
-      const mw = 34 + P.m / 12, mh = 30 + P.m / 14;
+      const mw = 60 + P.m / 14, mh = 34 + P.m / 14;
       box(sx - mw / 2, yEnd, mw, mh, ORANGE, 6); label(`${P.m} g`, sx, yEnd + mh / 2 + 6, '#07080B', 'center', 15);
       if (Math.abs(x) > .005) { arrow(sx + mw / 2 + 24, yEnd + mh / 2, sx + mw / 2 + 24, yEnd + mh / 2 - Math.sign(x) * Math.min(20 + Math.abs(F) * 6, 120), PINK, 3); label('F', sx + mw / 2 + 34, yEnd + mh / 2 - Math.sign(x) * 30, PINK, 'left', 16); }
       if (Math.abs(x) > .005) { line(sx + 120, yNat, sx + 120, yEnd, 'rgba(255,255,255,.6)', 2); label('x', sx + 128, (yNat + yEnd) / 2 + 6, WHITE, 'left', 16); }
@@ -5085,12 +5193,12 @@ function startSim(k) {
       ball(GX(xc), GY(k * xc), 6, WHITE, PINK);
       label(`${fmt(fMax, 0)}`, gx - 8, GY(fMax) + 5, 'rgba(255,255,255,.35)', 'right', 13); label(`${xMax}`, GX(xMax), gy + 20, 'rgba(255,255,255,.35)', 'center', 13);
       const E = PEs + KE + PEg + Q || 1, bars = [['المرونية', PEs, PURPLE], ['الحركية', KE, ORANGE], ['الجاذبية', PEg, BLUE], ['الحرارية', Q, PINK], ['الكلية', PEs + KE + PEg + Q, WHITE]];
-      const bw = 40, gap = 16, bx0 = gx, base = 470, maxH = 150;
+      const bw = 40, gap = 34, bx0 = gx - 48, base = 462, maxH = 140;
       bars.forEach(([n, val, c], i) => { const bx = bx0 + i * (bw + gap), hh = val / E * maxH; box(bx, base - hh, bw, Math.max(hh, 2), c, 5); label(n, bx + bw / 2, base + 20, c, 'center', 12); });
       label('اسحب الكتلة لأعلى أو لأسفل', 20, H - 16, DIM, 'left', 15);
       st.geo = { sx, top, L0, sc, mw, mh, SMIN, SMAX };
       if (!cv._spring) {
-        cv._spring = true; cv.style.touchAction = 'none';
+        cv._spring = true; cv.style.touchAction = 'pan-y';
         const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
         cv.addEventListener('pointerdown', e => {
           const G = st.geo; if (!G) return; const [px, py] = pt(e), ym = G.top + G.L0 + st.s * G.sc;
@@ -5101,7 +5209,7 @@ function startSim(k) {
           if (!st.drag) return; const G = st.geo, [, py] = pt(e);
           st.s = Math.max(G.SMIN, Math.min(G.SMAX, (py - st.drag.dy - G.top - G.L0) / G.sc)); st.v = 0; st.heat = 0;
         });
-        const up = () => { if (!st.drag) return; st.drag = null; const se = (P.m / 1000) * P.g / P.k; st.ref = se + Math.abs(st.s - se); st.last = (performance.now() - t0) / 1000; };
+        const up = () => { if (!st.drag) return; st.drag = null; const se = (P.m / 1000) * P.g / P.k; st.ref = se + Math.abs(st.s - se); st.last = lastT; };
         cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
       }
     },
@@ -5135,12 +5243,12 @@ function startSim(k) {
       ctx.restore();
       if (Math.abs(st.v) > .2) { const tx = Math.cos(Math.atan(d)) * Math.sign(st.v), ty = -Math.sin(Math.atan(d)) * Math.sign(st.v), L = Math.min(Math.abs(st.v) * 8, 110); arrow(sx, sy - 70, sx + tx * L, sy - 70 + ty * L, TEAL, 3); }
       const E = PE + KE + Q || 1, bars = [['الوضع', PE, BLUE], ['الحركية', KE, ORANGE], ['الحرارية', Q, PINK], ['الكلية', PE + KE + Q, WHITE]];
-      const bw = 34, gap = 14, bx0 = W / 2 - (bars.length * (bw + gap) - gap) / 2, base = 190, maxH = 150;
-      box(bx0 - 16, base - maxH - 18, bars.length * (bw + gap) - gap + 32, maxH + 56, 'rgba(7,8,11,.82)', 12);
+      const bw = 40, gap = 34, bx0 = W / 2 - (bars.length * (bw + gap) - gap) / 2, base = 190, maxH = 150;
+      box(bx0 - 16, base - maxH - 18, bars.length * (bw + gap) - gap + 32, maxH + 60, 'rgba(8,10,16,.7)', 12);
       bars.forEach(([n, val, c], i) => { const x = bx0 + i * (bw + gap), hh = val / E * maxH; box(x, base - hh, bw, Math.max(hh, 2), c, 5); label(n, x + bw / 2, base + 22, c, 'center', 13); });
       label('اسحب المتزلج لتغيير ارتفاعه', W - 16, 30, DIM, 'right', 15);
       if (!cv._skate) {
-        cv._skate = true; cv.style.touchAction = 'none';
+        cv._skate = true; cv.style.touchAction = 'pan-y';
         const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
         cv.addEventListener('pointerdown', e => {
           const [x, y] = pt(e); if (!st.yf || Math.hypot(x - SX(st.x), y - (SY(st.yf(st.x)) - 30)) > 60) return;
@@ -5150,7 +5258,7 @@ function startSim(k) {
           if (!st.drag) return; const [x] = pt(e);
           st.x = Math.max(-XM, Math.min(XM, (x - X0) / sc)); st.v = 0; st.heat = 0;
         });
-        const up = () => { st.drag = false; st.last = (performance.now() - t0) / 1000; };
+        const up = () => { st.drag = false; st.last = lastT; };
         cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
       }
     },
@@ -5184,11 +5292,11 @@ function startSim(k) {
       ctx.restore();
       ball(px, py, 6, WHITE, WHITE);
       const COLORS = { 5: TEAL, 10: BLUE, 20: PURPLE, 30: ORANGE, 50: PINK };
-      const size = m => [30 + m * .7, 22 + m * .75];
+      const size = m => [58 + m * .5, 30 + m * .7];
       const drawObj = (o, x, y, ang) => {
         const [w, h] = size(o.m);
         ctx.save(); ctx.translate(x, y); ctx.rotate(ang); box(-w / 2, -h, w, h, COLORS[o.m], 6);
-        label(`${o.m} kg`, 0, -h / 2 + 6, '#07080B', 'center', 15); ctx.restore();
+        label(`${o.m} kg`, 0, -h / 2 + 7, '#07080B', 'center', 18); ctx.restore();
       };
       const trayY = 470, slotX = i => 130 + i * 135;
       label('اسحب الكتل إلى اللوح', W / 2, 410, DIM, 'center', 16);
@@ -5207,7 +5315,7 @@ function startSim(k) {
       if (Math.abs(th) > .01) label(`زاوية الميل ${fmt(Math.abs(th) / D, 0)} درجة`, W / 2, 68, DIM, 'center', 16);
       // Drag and drop on the canvas (set up once per experiment run).
       if (!cv._balance) {
-        cv._balance = true; cv.style.touchAction = 'none';
+        cv._balance = true; cv.style.touchAction = 'pan-y';
         const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
         cv.addEventListener('pointerdown', e => {
           const [x, y] = pt(e);
@@ -5234,20 +5342,21 @@ function startSim(k) {
       const p0 = m1 * v1 + m2 * v2, K0 = .5 * m1 * v1 * v1 + .5 * m2 * v2 * v2, K1 = .5 * m1 * u1 * u1 + .5 * m2 * u2 * u2;
       setRO([['الزخم قبل', `${fmt(p0, 1)} kg·m/s`], ['الزخم بعد', `${fmt(m1 * u1 + m2 * u2, 1)} kg·m/s`], ['الطاقة الحركية المفقودة', `${fmt(K0 - K1, 1)} J`]]);
       grid();
-      const sc = 30, ty = 330, w1 = 44 + m1 * 6, w2 = 44 + m2 * 6, c1 = 220, c2 = 580, gap = (w1 + w2) / 2, rel = v1 - v2;
+      const sc = 30, ty = 370, w1 = 76 + m1 * 7, w2 = 76 + m2 * 7, c1 = 220, c2 = 580, gap = (w1 + w2) / 2, rel = v1 - v2;
       const tc = rel > 0 ? (c2 - c1 - gap) / (rel * sc) : Infinity, cycle = (isFinite(tc) ? tc : 3) + 3.5, tt = reduce ? (isFinite(tc) ? tc + 1 : 2) : t % cycle;
-      const after = tt > tc, d = Math.max(0, tt - tc), tb = Math.min(tt, tc);
+      const after = tt > tc, d = Math.max(0, tt - tc), tb = Math.min(tt, tc); clk.dur = cycle; clk.cyc = cycle;
       const x1 = c1 + v1 * tb * sc + (after ? u1 * d * sc : 0), x2 = c2 + v2 * tb * sc + (after ? u2 * d * sc : 0);
+      const tcx = c1 + v1 * tc * sc + w1 / 2;   // where they touch
       const cv1 = after ? u1 : v1, cv2 = after ? u2 : v2;
       line(0, ty, W, ty, 'rgba(255,255,255,.4)', 2);
       [[x1, w1, BLUE, 'm₁', cv1], [x2, w2, ORANGE, 'm₂', cv2]].forEach(([x, w, c, n, vv]) => {
-        box(x - w / 2, ty - 54, w, 46, c, 8); ctx.fillStyle = WHITE; [x - w / 4, x + w / 4].forEach(wx => { ctx.beginPath(); ctx.arc(wx, ty - 6, 6, 0, 7); ctx.fill(); });
-        label(n, x, ty - 24, '#07080B', 'center', 18);
-        if (Math.abs(vv) > .05) arrow(x, ty - 80, x + vv * 9, ty - 80, c, 4);
-        label(`${fmt(vv, 1)} m/s`, x, ty - 100, c, 'center', 16);
+        box(x - w / 2, ty - 84, w, 70, c, 12); box(x - w / 2 + 5, ty - 79, w - 10, 12, 'rgba(255,255,255,.22)', 6); [x - w / 4, x + w / 4].forEach(wx => { ctx.fillStyle = '#14161C'; ctx.beginPath(); ctx.arc(wx, ty - 12, 12, 0, 7); ctx.fill(); const q = (x - (n === 'm₁' ? c1 : c2)) / 12; ctx.strokeStyle = '#D5D9E2'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(wx, ty - 12, 6, 0, 7); ctx.moveTo(wx - 6 * Math.cos(q), ty - 12 - 6 * Math.sin(q)); ctx.lineTo(wx + 6 * Math.cos(q), ty - 12 + 6 * Math.sin(q)); ctx.stroke(); });
+        label(n, x, ty - 38, '#07080B', 'center', 26);
+        if (Math.abs(vv) > .05) arrow(x, ty - 112, x + vv * 11, ty - 112, c, 6);
+        label(`${fmt(vv, 1)} m/s`, x, ty - 134 - (n === 'm₂' && Math.abs(x2 - x1) < 150 ? 34 : 0), c, 'center', 22);
       });
       label(rel > 0 ? (after ? 'بعد التصادم' : 'قبل التصادم') : 'لن يحدث تصادم: الجسم الأزرق لا يلحق بالبرتقالي', W / 2, 60, WHITE, 'center', 20);
-      if (after && d < .25) { ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.arc((x1 + x2) / 2, ty - 30, 30 * (1 - d * 3), 0, 7); ctx.fill(); }
+      if (after && d < .25) { const hx = tcx, q = d / .25; ctx.strokeStyle = `rgba(255,236,170,${1 - q})`; ctx.lineWidth = 4; ctx.lineCap = 'round'; for (let i = 0; i < 10; i++) { const a = i * .628 + .3; ctx.beginPath(); ctx.moveTo(hx + Math.cos(a) * (14 + q * 40), ty - 50 + Math.sin(a) * (14 + q * 40)); ctx.lineTo(hx + Math.cos(a) * (26 + q * 62), ty - 50 + Math.sin(a) * (26 + q * 62)); ctx.stroke(); } }
     },
   };
   // Move masses with a finger: dragging a mass on the canvas moves its slider too.
@@ -5265,17 +5374,31 @@ function startSim(k) {
     acrobat: { hit: (x, y) => { const w = (st.hw || []).find(o => Math.hypot(x - o.x, y - o.y) < o.r + 22); return w && w.id; },
       move: (h, x, y) => { const w = (st.hw || []).find(o => o.id === h); if (w) setCtl(h, (y - w.r - w.top) / 110); } },
   };
-  if (DRAG[k]) {
-    // A finger on the mass drags it; anywhere else on the drawing scrolls the page.
-    cv.style.touchAction = 'pan-y';
-    cv.addEventListener('touchstart', e => { const [x, y] = pt(e.touches[0]); if (DRAG[k].hit(x, y)) e.preventDefault(); }, { passive: false });
+  // A finger on something that moves drags it; anywhere else on the drawing scrolls the page.
+  cv.style.touchAction = 'pan-y';
+  cv.addEventListener('touchstart', e => { if (held || st.drag) e.preventDefault(); }, { passive: false });
+  if (!DRAG[k]) DRAG[k] = {
+    hit: (x, y) => { let b = null, bd = 36; Object.entries(st.hp || {}).forEach(([id, h]) => { const d = Math.hypot(x - h.x, y - h.y); if (d < bd) { b = id; bd = d; } }); return b; },
+    move: (h, x, y) => { const q = (st.hp || {})[h] || lock.h; if (q) { lock.h = q; q.mv(x, y); } },
+  };
+  {
     const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
-    let held = null;
-    cv.addEventListener('pointerdown', e => { const [x, y] = pt(e), h = DRAG[k].hit(x, y); if (!h) return; held = h; if (DRAG[k].grab) { DRAG[k].grab(); DRAG[k].move(h, x, y); } cv.style.cursor = 'grabbing'; try { cv.setPointerCapture(e.pointerId); } catch (err) {} });
+    cv.addEventListener('pointerdown', e => { const [x, y] = pt(e), h = DRAG[k].hit(x, y); if (!h) return; held = h; cv._used = true; if (DRAG[k].grab) { DRAG[k].grab(); DRAG[k].move(h, x, y); } cv.style.cursor = 'grabbing'; try { cv.setPointerCapture(e.pointerId); } catch (err) {} });
     cv.addEventListener('pointermove', e => { const [x, y] = pt(e); if (held) DRAG[k].move(held, x, y); else cv.style.cursor = DRAG[k].hit(x, y) ? 'grab' : ''; });
-    const up = () => { if (held && DRAG[k].drop) DRAG[k].drop(); held = null; cv.style.cursor = ''; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    const up = () => { if (held && DRAG[k].drop) DRAG[k].drop(); held = null; lock.h = null; cv.style.cursor = ''; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   }
-  const loop = now => { lastT = (now - t0) / 1000; draws[k](lastT); raf = requestAnimationFrame(loop); };
+  let prev = 0;
+  const loop = now => {
+    const dt = prev ? Math.min((now - prev) / 1000, .1) : 0; prev = now;
+    clk.goal = clk.paused ? 0 : clk.slow ? .25 : 1; clk.rate += (clk.goal - clk.rate) * Math.min(1, dt * 10); if (Math.abs(clk.goal - clk.rate) < .01) clk.rate = clk.goal;
+    clk.t += dt * clk.rate; lastT = clk.t; clk.dur = clk.cyc = 0;
+    draws[k](lastT);
+    if (tb.seek) {
+      tb.seek.hidden = !clk.dur;
+      if (clk.dur) { const f = reduce ? 1 : Math.min(1, (clk.cyc ? clk.t % clk.cyc : clk.t) / clk.dur); if (document.activeElement !== tb.seek || !clk.paused) tb.seek.value = f; tb.seek.style.setProperty('--p', f * 100 + '%'); }
+    }
+    raf = requestAnimationFrame(loop);
+  };
   raf = requestAnimationFrame(loop);
   const mw = missionWatch(k, P);
   simStop = () => { cancelAnimationFrame(raf); clearInterval(mw); flying.forEach(tw => tw.kill()); };
