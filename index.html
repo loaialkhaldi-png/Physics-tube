@@ -1768,6 +1768,25 @@ input[type="range"] { height: 40px; margin-block: -6px; }
   .units .unit:last-child:nth-child(odd) { grid-column: 1 / -1; aspect-ratio: 2.3; } .units .unit:last-child:nth-child(odd) .glyph { inset: 0 auto 0 22px; margin: auto 0; width: 31%; } .units .unit:last-child:nth-child(odd) .chip { left: auto; right: 14px; }
   .pred { padding: 14px; gap: 8px; } .pred h3 { font-size: 16px; line-height: 1.5; } .pred .po { grid-template-columns: 1fr 1fr; } .pred .po button { padding: 10px 12px; min-height: 44px; font-size: 14.5px; line-height: 1.45; }
 }
+/* Physics games: real scenes on the cards, one calm surface, results that arrive in order */
+.g-tile { display: block; padding: 0; background: var(--surface); border-color: var(--line); }
+.g-pic { display: block; width: 100%; height: auto; aspect-ratio: 2; object-fit: cover; }
+.g-tile .t { display: grid; padding: 14px 16px 16px; } .g-tile small, .g-hero small { color: color-mix(in srgb, var(--g1) 65%, #fff); } .g-tile .t > span { color: var(--muted); }
+.g-tile .g-prog { display: flex; align-items: center; gap: 12px; margin-top: 10px; } .g-prog em { font-style: normal; color: #FFC83D; }
+.g-track { flex: 1; height: 6px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; } .g-track i { display: block; height: 100%; border-radius: 6px; background: #FFC83D; transform-origin: right; }
+.g-hero { padding: 0; background: var(--surface); border: 1px solid var(--line); justify-items: stretch; } .g-hero .t { padding: 14px 18px 18px; display: grid; gap: 4px; }
+.g-st { display: inline-flex; gap: 3px; direction: ltr; } .g-st i { font-style: normal; color: rgba(255,255,255,.2); } .g-st i.on { color: #FFC83D; }
+.g-lv b svg { width: 24px; height: 24px; } .g-lv.lock { opacity: 1; } .g-lv.lock b, .g-lv.lock small { color: var(--muted); } .g-lv.lock b { opacity: .7; }
+.g-lv.now { border-color: var(--g1); background: color-mix(in srgb, var(--g1) 16%, var(--surface)); }
+.g-head p { line-height: 1.7; }
+.g-tip { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; color: var(--muted); font-size: 14px; line-height: 1.6; } .g-tip svg { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+.g-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--d); margin-inline-end: 8px; }
+.g-bar[hidden], .g-last[hidden] { display: none; } .g-bar .btn.ic { padding-inline: 0; width: 52px; flex: none; } .g-bar .btn.ic svg { width: 22px; height: 22px; } .g-bar .btn:disabled { opacity: .45; } .g-bar .btn.on { background: var(--accent); color: #fff; }
+.g-last { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255,165,58,.1); display: grid; gap: 2px; font-size: 14px; line-height: 1.6; } .g-last b { color: #FFA53A; font-size: 13px; }
+.g-stars .g-st { gap: 8px; } .g-stars { animation: none; line-height: 1.2; } .g-stars .g-st i.on { animation: g-star .5s cubic-bezier(.34, 1.4, .64, 1) both; } .g-stars .g-st i:nth-child(2) { animation-delay: .16s; } .g-stars .g-st i:nth-child(3) { animation-delay: .32s; }
+.g-res { scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom)); }
+@keyframes g-star { from { transform: scale(0) rotate(-40deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .g-stars .g-st i.on { animation: none; } }
 </style>
 </head>
 <body>
@@ -2089,6 +2108,10 @@ const ICONS = {
   replay: '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/>',
   at: '<circle cx="12" cy="12" r="4"/><path d="M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1"/>',
   phone: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
+  bulb: '<path d="M9 18h6M10 21h4M12 3a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.3 1 2.1V17h6v-.3c0-.8.3-1.5 1-2.1A6.5 6.5 0 0 0 12 3z"/>',
+  sound: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a7.8 7.8 0 0 1 0 11"/>',
+  mute: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/>',
+  hand: '<path d="M9 12V5.2a1.7 1.7 0 0 1 3.4 0V11l5 1.1a2.4 2.4 0 0 1 1.9 2.6l-.5 4A2.6 2.6 0 0 1 16.2 21h-4.4a3 3 0 0 1-2.4-1.2L5.6 15a1.6 1.6 0 0 1 2.4-2.1L9 14z"/>',
   lock: '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
   cap: '<path d="M2 9.5 12 5l10 4.5L12 14z"/><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5M22 9.5V15"/>',
   eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
