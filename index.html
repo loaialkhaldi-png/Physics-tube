@@ -2721,9 +2721,9 @@ function fnCard() {
     ${finalCd()}<span class="qb-go">${going ? 'تابع' : 'ابدأ'} ${icon('chev')}</span></button>${finalEdit()}</div>`;
 }
 /* موعد الفاينال: صف "final.<grade>" في جدول المحتوى {date, time}، منفصل عن إعلان المعلم notice.<grade>. العد داخل بطاقة «جهّزني للفاينال» */
-const FINAL_DAY = { date: '2026-12-27', time: '08:00' };   // الموعد الذي حدده المعلم للصفوف الثلاثة، حتى يحفظ موعداً آخر أو يحذفه
+const FINAL_DAY = { g11: { date: '2026-12-27', time: '08:00' } };   // موعد الحادي عشر علمي كما حدده المعلم، حتى يحفظ موعداً آخر أو يحذفه
 function getFinal() {
-  const r = REMOTE[`final.${S.grade}`]; if (!r) return FINAL_DAY; if (!r.video) return null;
+  const r = REMOTE[`final.${S.grade}`]; if (!r) return FINAL_DAY[S.grade] || null; if (!r.video) return null;
   try { const n = JSON.parse(r.video); return n && parseDay(n.date) ? n : null; } catch (e) { return null; }
 }
 const finalWhen = n => parseDay(n.date).toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }) + (n.time ? ` · الساعة ${timeAr(n.time)}` : '');
