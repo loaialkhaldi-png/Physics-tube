@@ -3399,7 +3399,7 @@ const MISSIONS = {
   ],
   work: [
     { t: 'اجعل الشغل 150 J', ok: P => Math.abs(P.F * P.d * Math.cos(P.th * D2R) - 150) <= .5 },
-    { t: 'اجعل الشغل صفراً مع وجود قوة وإزاحة', ok: P => P.F > 0 && Math.abs(P.F * P.d * Math.cos(P.th * D2R)) < .01 },
+    { t: 'اجعل الشغل صفراً مع أن القوة لا تساوي صفراً', ok: P => P.F > 0 && Math.abs(P.F * P.d * Math.cos(P.th * D2R)) < .01 },
     { t: 'ابذل شغلاً 120 J بزاوية 60°', ok: P => P.th === 60 && Math.abs(P.F * P.d * Math.cos(P.th * D2R) - 120) <= .5 },
   ],
   resultant: [
@@ -4226,14 +4226,14 @@ const LAWS = {
   vectors: 'طريقة تحليل المتجهات: نحلّل كل قوة إلى مركبتين <code>Fx = F cosθ</code> و<code>Fy = F sinθ</code>، ثم نجمع المركبات: <code>ΣFx</code> و<code>ΣFy</code>، فتكون المحصلة <code>F<sub>R</sub> = √(ΣFx² + ΣFy²)</code> واتجاهها <code>tanθ = ΣFy / ΣFx</code>. الزوايا مقيسة من محور x الموجب عكس عقارب الساعة، فالقوة التي تصنع 40° مع محور x السالب زاويتها 140°.',
   projectile: 'بإهمال مقاومة الهواء تكون السرعة الأفقية <code>vx</code> ثابتة (السهم الأزرق)، والحركة الرأسية منتظمة العجلة <code>g</code> (السهم البرتقالي <code>vy</code>). <b>إطلاق أفقي:</b> <code>Δy = ½gt²</code> و<code>Δx = v·t</code>. <b>إطلاق بزاوية:</b> معادلة المسار <code>y = (−g / 2v₀²cos²θ)x² + tanθ·x</code>، وزمن الوصول لأقصى ارتفاع <code>t = v₀sinθ / g</code>، و<code>h<sub>max</sub> = v₀²sin²θ / 2g</code>، و<code>R = v₀²sin2θ / g</code>. زمن الصعود يساوي زمن الهبوط، ومقدار السرعة عند الاصطدام يساوي السرعة الابتدائية.',
   circular: 'القوة الجاذبة المركزية <code>Fc = m·v² / r</code> والتسارع المركزي <code>ac = v² / r</code>. القوة (الوردي) تتجه دائماً نحو المركز والسرعة (الأزرق) مماسة للمسار. اقطع الخيط وشاهد ماذا يحدث.',
-  acrobat: 'مركز ثقل النظام (البهلوان والعصا والثقلين) هو <code>x = Σm·x / Σm</code> و<code>y = Σm·y / Σm</code>. عندما يقع مركز الثقل <b>تحت</b> نقطة الارتكاز على الحبل، يعود البهلوان إلى وضعه كلما مال، فيكون متزناً. وعندما يقع <b>فوقها</b> يسقط عند أقل ميل. وإذا اختلف الثقلان يميل البهلوان حتى يصبح مركز الثقل على الخط الرأسي المار بنقطة الارتكاز.',
+  acrobat: 'الثقلان مثبّتان في طرفي العصا بساقين صلبتين تميلان معها. مركز ثقل النظام (البهلوان والعصا والثقلين) هو <code>x = Σm·x / Σm</code> و<code>y = Σm·y / Σm</code>. عندما يقع مركز الثقل <b>تحت</b> نقطة الارتكاز على الحبل، يعود البهلوان إلى وضعه كلما مال، فيكون متزناً. وعندما يقع <b>فوقها</b> يسقط عند أقل ميل. وإذا اختلف الثقلان يميل البهلوان حتى يصبح مركز الثقل على الخط الرأسي المار بنقطة الارتكاز.',
   plumb: 'لتحديد مركز ثقل جسم غير منتظم الشكل: علّق الجسم من أي نقطة موجودة عليه، ودعه يستقر بعد أن كان يتأرجح، فيقع مركز الثقل على خط عمودي أسفل نقطة التعليق، ارسمه باستخدام <b>الخيط الفادن</b> (خيط ذي ثقل). ثم علّق الجسم من نقطة أخرى وارسم الخط العمودي من جديد. <b>نقطة التقاطع بين الخطين تمثّل مركز ثقل الجسم.</b> وكما في مضرب كرة القاعدة، يكون مركز الثقل أقرب إلى الطرف الأثقل، وقد يكون نقطة خارج الجسم كما في شكل حرف L.',
   com: 'مركز كتلة جسمين نقطيين: <code>x<sub>c.m.</sub> = (m₁x₁ + m₂x₂) / (m₁ + m₂)</code>، ولعدة كتل: <code>x<sub>c.m.</sub> = Σmᵢxᵢ / M</code>. المسطرة تتزن عند مركز كتلتها (نقطة توازنها)، ويكون مركز الكتلة أقرب إلى الكتلة الأكبر. في المثال (1) من الكتاب: <code>x<sub>c.m.</sub> = (2×0 + 8×6) / 10 = 4.8</code>.',
-  work: 'الشغل <code>W = F·d·cosθ</code>. المركبة الأفقية للقوة فقط هي التي تبذل شغلاً. عند الزاوية 90° يصبح الشغل صفراً.',
+  work: 'الشغل <code>W = F·d·cosθ</code>. المركبة الأفقية للقوة فقط هي التي تحرّك الصندوق وتبذل شغلاً. عند الزاوية 90° تصبح المركبة الأفقية صفراً، فلا يتحرك الصندوق ويكون الشغل صفراً.',
   pendulum: 'طاقة الوضع <code>PE = m·g·h</code> والطاقة الحركية <code>KE = ½·m·v²</code> (الكتلة 1 kg). بدون احتكاك تبقى الطاقة الميكانيكية ثابتة. مع الاحتكاك يتحول جزء منها إلى طاقة حرارية، وهذا هو عدم حفظ الطاقة.',
   vecprod: '<b>الضرب العددي</b> ناتجه كمية عددية: <code>A·B = AB cosθ</code>، ويساوي حاصل ضرب B في مسقط A عليه. يكون أكبر ما يمكن عند <code>θ = 0°</code>، وصفراً عند <code>θ = 90°</code>، وسالباً إذا زادت θ عن 90°. <b>الضرب الاتجاهي</b> ناتجه كمية متجهة مقدارها <code>|A×B| = AB sinθ</code> وهو مساحة متوازي الأضلاع، واتجاهها عمودي على المستوى بقاعدة اليد اليمنى. لاحظ أن <code>A×B = −B×A</code>، فالضرب الاتجاهي ليس له خاصية إبدالية.',
   speedvel: 'السرعة العددية <code>v = d / t</code> تعتمد على المسافة الكلية المقطوعة (المسار البرتقالي)، والسرعة المتجهة <code>v⃗ = Δx⃗ / t</code> تعتمد على الإزاحة: الخط المستقيم من البداية إلى النهاية (السهم الأبيض)، ولها اتجاه. جرّب «ذهاب وعودة»: المسافة كبيرة لكن الإزاحة صفر، فالسرعة المتجهة صفر.',
-  eqmotion: 'معادلات الحركة بتسارع منتظم: <code>v = v₀ + a·t</code> و<code>Δx = v₀·t + ½·a·t²</code> و<code>v² = v₀² + 2·a·Δx</code>. اجعل <code>v₀ = 0</code> لترى العلاقة بين <code>Δx</code> و<code>t²</code> خطاً مستقيماً ميله <code>½a</code>. تتوقف السيارة عند <code>t = 6 s</code> لتقرأ القيم وتتحقق منها بالمعادلات. اجعل التسارع سالباً لترى السيارة تتباطأ.',
+  eqmotion: 'معادلات الحركة بتسارع منتظم: <code>v = v₀ + a·t</code> و<code>Δx = v₀·t + ½·a·t²</code> و<code>v² = v₀² + 2·a·Δx</code>. اجعل <code>v₀ = 0</code> لترى العلاقة بين <code>Δx</code> و<code>t²</code> خطاً مستقيماً ميله <code>½a</code>. يتوقف العرض عند <code>t = 6 s</code> لتقرأ القيم وتتحقق منها بالمعادلات. اجعل التسارع سالباً لترى السيارة تتباطأ.',
   trajectory: 'شكل المسار يعتمد على زاوية الإطلاق: عند <code>θ = 90°</code> يكون المسار <b>خطاً رأسياً</b>، وعند <code>θ = 0°</code> (إطلاق أفقي من مرتفع) يكون <b>نصف قطع مكافئ</b>، وعند زاوية بين <code>0°</code> و<code>90°</code> يكون <b>قطعاً مكافئاً</b>. لاحظ أن المركبة الأفقية للسرعة <code>vx</code> (الأزرق) ثابتة، والمركبة الرأسية <code>vy</code> (البرتقالي) تتغير بسبب الجاذبية.',
   resultant: 'محصلة متجهين بينهما زاوية θ: <code>R = √(A² + B² + 2AB·cosθ)</code> واتجاهها عن A: <code>tanα = B·sinθ / (A + B·cosθ)</code>. عند θ = 0° تكون <code>R = A + B</code> أكبر ما يمكن، وعند θ = 180° تكون <code>R = |A − B|</code> أقل ما يمكن، وعند θ = 90° تكون <code>R = √(A² + B²)</code> و<code>tanα = B / A</code>.',
   spring: 'قانون هوك <code>F = k·x</code>، والطاقة المرونية المختزنة في النابض <code>PEs = ½·k·x²</code> وهي تساوي المساحة تحت منحنى (القوة–الاستطالة). الخط الأزرق طول النابض الطبيعي، والأخضر موضع الاتزان. اسحب الكتلة لأسفل ثم اتركها.',
@@ -4256,8 +4256,8 @@ const SIMCTL = {
   acrobat: [
     { id: 'm1', label: 'الثقل الأيسر', min: 0, max: 20, step: 1, v: 6, unit: 'kg', keep: true },
     { id: 'm2', label: 'الثقل الأيمن', min: 0, max: 20, step: 1, v: 6, unit: 'kg', keep: true },
-    { id: 'd1', label: 'طول خيط الثقل الأيسر', min: 0, max: 2.5, step: 0.1, v: 0.6, unit: 'm', keep: true },
-    { id: 'd2', label: 'طول خيط الثقل الأيمن', min: 0, max: 2.5, step: 0.1, v: 0.6, unit: 'm', keep: true },
+    { id: 'd1', label: 'طول ساق الثقل الأيسر', min: 0, max: 2.5, step: 0.1, v: 0.6, unit: 'm', keep: true },
+    { id: 'd2', label: 'طول ساق الثقل الأيمن', min: 0, max: 2.5, step: 0.1, v: 0.6, unit: 'm', keep: true },
     { type: 'btn', label: 'ادفع البهلوان', act: 'push', icon: 'bolt' },
     { type: 'btn', label: 'أعده إلى الحبل', act: 'reset' },
   ],
@@ -4604,10 +4604,11 @@ function startSim(k) {
         ...(P.mode === 1 ? [] : [[`A = √(Ax² + Ay²) = ${fmt(Math.hypot(Ax, Ay), 2)} N`, '', 'المقدار']])]);
       if (P.mode === 1) {
         // tug pulling a fishing boat: rope at θ, only the horizontal part moves the boat forward
-        const sea = 300, bx = 176 + (reduce ? 0 : (t * Ax / 2500) % 80), Lr = 300, hx = bx + 46, hy = sea - 18;
+        st.go = (st.go || 0) + Ax / 5000 * 60 * Math.min(.1, Math.max(0, t - (st.lt == null ? t : st.lt))); st.lt = t;
+        const sea = 300, bx = 200, Lr = 300, hx = bx + 46, hy = sea - 18;
         const rx = hx + Lr * Math.cos(th), ry = Math.max(hy - Lr * Math.sin(th), 70), tx = rx + 40;
         ctx.fillStyle = 'rgba(11,108,156,.28)'; ctx.fillRect(0, sea, W, H - sea);
-        for (let i = 0; i < 9; i++) { const wx = ((i * 97 - t * 30) % (W + 60) + W + 60) % (W + 60) - 30; line(wx, sea + 20 + (i % 3) * 22, wx + 28, sea + 20 + (i % 3) * 22, 'rgba(255,255,255,.18)', 2); }
+        for (let i = 0; i < 9; i++) { const wx = ((i * 97 - st.go) % (W + 60) + W + 60) % (W + 60) - 30; line(wx, sea + 20 + (i % 3) * 22, wx + 28, sea + 20 + (i % 3) * 22, 'rgba(255,255,255,.18)', 2); }
         // fishing boat (left, pulled)
         ctx.fillStyle = '#D9DCE3'; ctx.beginPath(); ctx.moveTo(bx - 60, sea - 18); ctx.lineTo(bx + 46, sea - 18); ctx.lineTo(bx + 30, sea + 6); ctx.lineTo(bx - 50, sea + 6); ctx.closePath(); ctx.fill();
         box(bx - 34, sea - 40, 40, 22, '#AEB4C2', 4);
@@ -4621,8 +4622,8 @@ function startSim(k) {
         // force vectors from the hook point
         const ex = hx + L * Math.cos(th), ey = hy - L * Math.sin(th);
         line(ex, ey, ex, hy, 'rgba(255,255,255,.3)', 1.5, [5, 5]); line(ex, ey, hx, ey, 'rgba(255,255,255,.3)', 1.5, [5, 5]);
-        arrow(hx, hy, ex, ey, '#FF6B6B', 5); label(`F = ${A} N`, ex - 14, ey - 22, '#FF6B6B', 'right', 18);
-        arrow(hx, hy, hx + L * Math.cos(th), hy, BLUE, 6); label(`Fx = ${fmt(z(Ax), 2)} N`, hx + L * Math.cos(th) / 2, hy + 24, BLUE, 'center', 15);
+        arrow(hx, hy, ex, ey, '#FF6B6B', 5); label(`F = ${A} N`, ex - 14, Math.max(ey - 22, 92), '#FF6B6B', 'right', 18);
+        if (Ax > 1) { arrow(hx, hy, hx + L * Math.cos(th), hy, BLUE, 6); label(`Fx = ${fmt(z(Ax), 2)} N`, hx + L * Math.cos(th) / 2, hy + 24, BLUE, 'center', 15); }
         if (Ay > 1) { arrow(hx, hy, hx, hy - L * Math.sin(th), '#32D17A', 5); label(`Fy = ${fmt(z(Ay), 2)} N`, hx - 8, hy - L * Math.sin(th) / 2, '#32D17A', 'right', 16); }
         if (thd > 0) { ctx.strokeStyle = '#FFD84D'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(hx, hy, 40, -th, 0); ctx.stroke(); label(`${thd}°`, hx + 48, hy - 10, '#FFD84D', 'left', 15); }
         label('لماذا القوة التي تحرك المركب أقل من قوة الشد؟', W / 2, 32, WHITE, 'center', 18);
@@ -4765,6 +4766,7 @@ function startSim(k) {
         const dx = -Math.sin(a0), dy = -Math.cos(a0), px = x0 + dx * v * sc * el, py = y0 + dy * v * sc * el;
         line(x0, y0, px, py, 'rgba(76,134,255,.35)', 2, [4, 6]);
         ball(px, py, rad, WHITE, BLUE); arrow(px, py, px + dx * v * 12, py + dy * v * 12, BLUE);
+        setRO([['القوة المركزية Fc', '0.0 N'], ['التسارع المركزي', '0.0 m/s²'], ['السرعة', `${fmt(v, 1)} m/s`]]);
         label('بلا قوة مركزية يتحرك الجسم في خط مستقيم مماس للمسار', W / 2, H - 22, WHITE, 'center', 18);
         return;
       }
@@ -4781,7 +4783,7 @@ function startSim(k) {
     acrobat(t) {
       // Body frame: feet on the rope at the origin, y up (m). Rigid system pivoting about the rope.
       const MB = 40, HB = 1.0, HH = .9, A = 1.5, m1 = P.m1, m2 = P.m2, M = MB + m1 + m2;
-      const cgx = (m2 * A - m1 * A) / M, cgy = (MB * HB + m1 * (HH - P.d1) + m2 * (HH - P.d2)) / M;
+      const cgx = (m2 * A - m1 * A) / M, wy = (m, d) => HH - .12 - d - (9 + m * .7) / 95, cgy = (MB * HB + m1 * wy(m1, P.d1) + m2 * wy(m2, P.d2)) / M;
       if (!st.init) Object.assign(st, { init: 1, th: .03, w: 0, lt: t, fell: 0, fy: 0, still: 0 });
       const dt = Math.min(.04, t - st.lt); st.lt = t;
       if (st.push && !st.fell) { st.w += .9; st.push = false; st.pushed = 1; }
@@ -4796,7 +4798,7 @@ function startSim(k) {
       } else { st.th += st.fell * 2.2 * dt; st.fy += 380 * dt * Math.min(1, st.fy / 40 + .2); }
       grid();
       // circus stage: spotlights, poles and rope
-      const PX = 400, PY = 230, K = 110;
+      const PX = 400, PY = 205, K = 95;
       [[160, '#FF4D7A'], [640, '#4C86FF']].forEach(([x, c]) => { const g = ctx.createLinearGradient(x, 0, PX, 500); g.addColorStop(0, c + '55'); g.addColorStop(1, c + '00'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 20, 0); ctx.lineTo(x + 20, 0); ctx.lineTo(PX + 170, 500); ctx.lineTo(PX - 170, 500); ctx.closePath(); ctx.fill(); });
       box(40, PY - 4, 14, 500 - PY, 'rgba(255,255,255,.18)', 4); box(746, PY - 4, 14, 500 - PY, 'rgba(255,255,255,.18)', 4);
       line(47, PY, 753, PY, '#E8C27A', 3);
@@ -4808,9 +4810,9 @@ function startSim(k) {
       ctx.strokeStyle = '#D9DEE8'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); pole.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
       st.hw = [];
       [[-A, m1, PINK, P.d1, 'd1'], [A, m2, BLUE, P.d2, 'd2']].forEach(([x, m, c, d, id]) => {
-        if (!m) return; const top = W2(x, HH - .12), bot = [top[0], top[1] + d * K], r = 9 + m * .7; line(top[0], top[1], bot[0], bot[1], 'rgba(255,255,255,.7)', 1.5);
-        ball(bot[0], bot[1] + r, r, c); label(`${m} kg`, bot[0], bot[1] + 2 * r + 24, c, 'center', 15);
-        st.hw.push({ id, x: bot[0], y: bot[1] + r, r, top: top[1] });
+        if (!m) return; const top = W2(x, HH - .12), r = 9 + m * .7, bob = W2(x, wy(m, d)); line(top[0], top[1], bob[0], bob[1], '#AEB6C6', 4);
+        ball(bob[0], bob[1], r, c); label(`${m} kg`, bob[0] + (x < 0 ? -r - 8 : r + 8), bob[1] + 6, c, x < 0 ? 'right' : 'left', 15);
+        st.hw.push({ id, x: bob[0], y: bob[1], r, top: top[1] });
       });
       // acrobat
       seg([0, 0], [-.18, .5], '#FFD8B0', 7); seg([0, 0], [.18, .5], '#FFD8B0', 7);
@@ -4827,7 +4829,7 @@ function startSim(k) {
       label('مركز الثقل', g[0] + 22, g[1] - 10, ORANGE, 'left', 16);
       const state = st.fell ? 'سقط البهلوان!' : below ? (Math.abs(st.th) > .14 && Math.abs(st.w) < .05 ? 'متزن مائلاً' : 'متزن: يعود إذا مال') : 'غير متزن: سيسقط';
       setRO([['مركز الثقل', below ? `${fmt(-cgy, 2)} m تحت الحبل` : `${fmt(cgy, 2)} m فوق الحبل`], ['الكتلة الكلية', `${fmt(M, 0)} kg`], ['الحالة', state]]);
-      label(st.fell ? 'سقط! ارفع الثقلين أقل أو أطِل خيطهما، ثم «أعده إلى الحبل»' : below ? 'مركز الثقل تحت الحبل' : 'مركز الثقل فوق الحبل', W / 2, H - 14, st.fell ? PINK : below ? TEAL : PINK, 'center', 17);
+      label(st.fell ? 'سقط! زِد الثقلين أو أطِل ساقيهما، ثم «أعده إلى الحبل»' : below ? 'مركز الثقل تحت الحبل' : 'مركز الثقل فوق الحبل', W / 2, H - 14, st.fell ? PINK : below ? TEAL : PINK, 'center', 17);
       label('كتلة البهلوان مع العصا 40 kg', 20, 30, DIM, 'left', 14);
       if (!st.fell) label('اسحب الثقلين لأعلى أو لأسفل', W - 20, 30, DIM, 'right', 14);
     },
@@ -4947,20 +4949,25 @@ function startSim(k) {
       const F = P.F, th = P.th * D, d = P.d, Fx = F * Math.cos(th), Fy = F * Math.sin(th), Wk = F * d * Math.cos(th);
       setRO([['الشغل W', `${fmt(Wk, 1)} J`], ['المركبة الأفقية', `${fmt(Fx, 1)} N`], ['المركبة الرأسية', `${fmt(Fy, 1)} N`]]);
       grid();
-      const gy = 360, sx = 58, x0 = 70, p = reduce ? 1 : Math.min(1, (t % 5) / 3), bx = x0 + d * sx * p, bw = 112, bh = 88; clk.dur = 3; clk.cyc = 5;
+      const gy = 360, sx = 58, x0 = 70, moves = Fx > .01, bw = 112, bh = 88;
+      // From rest on a smooth floor: x = ½·(Fx / m)·t² with m = 10 kg (long runs are shortened to 6 s). No horizontal force, no motion.
+      const Tr = moves ? Math.min(6, Math.sqrt(2 * d * 10 / Fx)) : 0; if (moves) { clk.dur = Tr; clk.cyc = Tr + 2; }
+      const p = !moves ? 0 : reduce ? 1 : Math.min(1, (t % clk.cyc) / Tr) ** 2, bx = x0 + d * sx * p;
       ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(0, gy, W, H - gy); line(0, gy, W, gy, 'rgba(255,255,255,.4)', 2);
       box(x0, gy - bh, bw, bh, 'rgba(255,255,255,.12)'); 
       box(bx, gy - bh, bw, bh, '#9A6A3C', 6); box(bx + 9, gy - bh + 9, bw - 18, bh - 18, '#7B522C', 3);
       [0, 1].forEach(i => line(bx + 9, gy - bh + 32 + i * 24, bx + bw - 9, gy - bh + 32 + i * 24, 'rgba(0,0,0,.28)', 2)); ctx.strokeStyle = 'rgba(255,220,170,.55)'; ctx.lineWidth = 2; ctx.strokeRect(bx + 1, gy - bh + 1, bw - 2, bh - 2);
-      const ax = bx + bw / 2, ay = gy - bh / 2, L = 70 + F * 3.4;
+      const ax = bx + bw / 2, ay = gy - bh / 2, L = 60 + F * 3;
       if (F > 0) {
         line(ax, ay, ax + L * Math.cos(th), ay, 'rgba(43,212,176,.8)', 3, [6, 5]); line(ax + L * Math.cos(th), ay, ax + L * Math.cos(th), ay - L * Math.sin(th), 'rgba(255,77,122,.8)', 3, [6, 5]);
         arrow(ax, ay, ax + L * Math.cos(th), ay - L * Math.sin(th), ORANGE, 5); label('F', ax + L * Math.cos(th) + 10, ay - L * Math.sin(th) - 6, ORANGE);
-        label('F cosθ', ax + L * Math.cos(th) + 10, ay + 8, TEAL, 'left', 18);
+        if (moves) label('F cosθ', ax + L * Math.cos(th) + 10, ay + 8, TEAL, 'left', 18);
         if (P.th) { ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ax, ay, 34, -th, 0); ctx.stroke(); label('θ', ax + 44, ay - 10, WHITE, 'left', 17); }
       }
-      arrow(x0 + bw / 2, gy + 40, x0 + bw / 2 + d * sx, gy + 40, BLUE, 3); label(`d = ${fmt(d, 1)} m`, x0 + bw / 2 + d * sx / 2, gy + 80, '#7FA8FF', 'center', 22); grip('d', x0 + bw / 2 + d * sx, gy + 40, BLUE, x => setCtl('d', (x - x0 - bw / 2) / sx));
-      if (Math.abs(Math.cos(th)) < .01 && F > 0) label('القوة عمودية على الإزاحة: لا يُبذل شغل', W / 2, 50, WHITE, 'center', 19);
+      if (moves) { arrow(x0 + bw / 2, gy + 40, x0 + bw / 2 + d * sx, gy + 40, BLUE, 3); label(`d = ${fmt(d, 1)} m`, x0 + bw / 2 + d * sx / 2, gy + 80, '#7FA8FF', 'center', 22); }
+      else label('الصندوق ساكن: لا توجد إزاحة أفقية', W / 2, gy + 90, '#7FA8FF', 'center', 20);
+      if (moves) grip('d', x0 + bw / 2 + d * sx, gy + 40, BLUE, x => setCtl('d', (x - x0 - bw / 2) / sx)); else if (st.hp) delete st.hp.d;
+      if (!moves) label(F > 0 ? 'القوة عمودية: لا تحرّك الصندوق أفقياً، والشغل صفر' : 'لا توجد قوة، فلا يوجد شغل', W / 2, 50, WHITE, 'center', 19);
     },
     pendulum(t) {
       const g = 9.8, b = P.f ? .45 : 0, th0 = P.a * D;
@@ -5106,7 +5113,7 @@ function startSim(k) {
       if (done) { ball(MX(end[0]), MY(end[1]), 9, PINK, PINK); label('النهاية', MX(end[0]) + 14, MY(end[1]) + 22, PINK, 'left', 15); }
       // car
       const [cx, cy] = [MX(cur[0]), MY(cur[1])];
-      car(cx, cy + 16, .95, BLUE, trail.length === 2 || (trail.length === 3 && !L1) ? -1 : 1, go * sc);
+      car(cx, cy + 16, .95, BLUE, L1 && trail.length === 2 ? -1 : 1, go * sc);
       // compass
       const kx = 735, ky = 72; line(kx, ky - 22, kx, ky + 22, DIM, 2); line(kx - 22, ky, kx + 22, ky, DIM, 2);
       label('شمال', kx, ky - 30, DIM, 'center', 13); label('جنوب', kx, ky + 40, DIM, 'center', 13); label('شرق', kx + 26, ky + 5, DIM, 'left', 13); label('غرب', kx - 26, ky + 5, DIM, 'right', 13);
@@ -5172,7 +5179,7 @@ function startSim(k) {
         ['Δx = v₀·t + ½·a·t²', `= ${v0}·${ts} + ½·${n(a)}·${ts}² = ${fmt(xr, 2)} m`, ORANGE],
         ['v² = v₀² + 2·a·Δx', `= ${v0}² + 2·${n(a)}·${n(xr)} = ${fmt(vr * vr, 1)} m²/s²`, PURPLE],
       ];
-      sol([...eqs.map(([e1, e2, c]) => [`${e1}<br>${e2}`, c, '']), ...(tc >= T ? [['', '', 'توقفت السيارة بعد 6 ثوانٍ. اضغط «ابدأ من جديد» لتعيدها']] : [])]);
+      sol([...eqs.map(([e1, e2, c]) => [`${e1}<br>${e2}`, c, '']), ...(tc >= T ? [['', '', 'ينتهي العرض عند 6 ثوانٍ، والقيم أعلاه عند هذه اللحظة. اضغط «ابدأ من جديد» لتعيده']] : [])]);
     },
     trajectory(t) {
       // Kept on the canvas, not in st: moving the slider resets st and would otherwise loop.
@@ -5210,7 +5217,7 @@ function startSim(k) {
       const A = P.A, B = P.B, th = P.th * D;
       const Rx = A + B * Math.cos(th), Ry = B * Math.sin(th), R = Math.hypot(Rx, Ry), al = Math.atan2(Ry, Rx) / D;
       const caseTxt = P.th === 0 ? 'متوازيان في نفس الاتجاه: أكبر محصلة ممكنة' : P.th === 180 ? 'متعاكسان في الاتجاه: أقل محصلة ممكنة' : P.th === 90 ? 'متعامدان: الزاوية بينهما قائمة' : P.th < 90 ? 'بينهما زاوية حادة' : 'بينهما زاوية منفرجة';
-      setRO([['المحصلة R', `${fmt(R, 2)} N`], ['اتجاهها عن A', `${fmt(Math.abs(al) < 1e-9 ? 0 : al, 1)}°`], ['الزاوية θ', `${P.th}°`]]);
+      setRO([['المحصلة R', `${fmt(R, 2)} N`], ['اتجاهها عن A', R < .01 ? '—' : `${fmt(Math.abs(al) < 1e-9 ? 0 : al, 1)}°`], ['الزاوية θ', `${P.th}°`]]);
       grid();
       const sc = 34, ox = held ? lock.ox : (lock.ox = P.th > 120 ? 440 : 90), oy = 400, X = x => ox + x * sc, Y = y => oy - y * sc;
       line(30, oy, W - 30, oy, 'rgba(255,255,255,.18)', 2);
@@ -5238,15 +5245,16 @@ function startSim(k) {
     },
     spring(t) {
       const k = P.k, m = P.m / 1000, g = P.g, b = P.b * 3, seq = m * g / k, sc = 500, top = 34, sx = 230, L0 = 130, SMIN = -.2, SMAX = .5;
-      if (!st.init) { st.init = 1; st.s = seq + .15; st.v = 0; st.last = t; st.heat = 0; st.ref = seq + .15; }
+      const over = seq > SMAX - .005, room = Math.max(.004, Math.min(SMAX - seq, seq - SMIN)), swing = () => Math.sqrt((st.s - seq) ** 2 + m * st.v * st.v / k);
+      const fit = () => { if (!over && swing() > room) { st.s = seq + Math.max(-room, Math.min(room, st.s - seq)); st.v = 0; } st.ref = over ? SMAX : seq + swing(); };
+      if (!st.init) { st.init = 1; st.s = Math.min(SMAX, seq + .15); st.v = 0; st.last = t; st.heat = 0; }
+      if (st.gk !== `${g}|${k}|${m}`) { st.gk = `${g}|${k}|${m}`; st.heat = 0; fit(); }
+      st.fit = () => { st.heat = 0; fit(); };
       const dt = Math.min(Math.max(t - st.last, 0), .05); st.last = t;
-      if (!st.drag && !reduce) for (let i = 0; i < 20; i++) {
-        const h = dt / 20, v0 = st.v;
+      if (!st.drag && !reduce) for (let i = 0; i < 80; i++) {
+        const h = dt / 80, v0 = st.v;
         st.v += (g - (k / m) * st.s - b * st.v) * h; st.s += st.v * h; st.heat += m * b * v0 * v0 * h;
-        if (st.s > SMAX) { st.s = SMAX; st.v = 0; } if (st.s < SMIN) { st.s = SMIN; st.v = 0; }
-      }
-      if (st.gk !== `${g}|${k}|${m}`) { st.gk = `${g}|${k}|${m}`; st.ref = seq + Math.abs(st.s - seq); st.heat = 0; }
-      {
+        if (st.s > SMAX) { st.heat += .5 * m * st.v * st.v; st.s = SMAX; st.v = 0; } if (st.s < SMIN) { st.heat += .5 * m * st.v * st.v; st.s = SMIN; st.v = 0; }
       }
       const x = st.s, F = k * x, PEs = .5 * k * x * x, KE = .5 * m * st.v * st.v, PEg = Math.max(0, m * g * (st.ref - x)), Q = st.heat;
       setRO([['الاستطالة x', `${fmt(x * 100, 1)} cm`], ['قوة النابض F', `${fmt(Math.abs(F), 2)} N`], ['الطاقة المرونية', `${fmt(PEs, 3)} J`]]);
@@ -5258,7 +5266,8 @@ function startSim(k) {
       ctx.lineTo(sx, yEnd); ctx.stroke();
       const yNat = top + L0, yEq = top + L0 + seq * sc;
       line(sx - 120, yNat, sx + 120, yNat, 'rgba(76,134,255,.8)', 2, [8, 6]); label('الطول الطبيعي', sx - 126, yNat + 5, BLUE, 'right', 14);
-      if (seq > .002) { line(sx - 120, yEq, sx + 120, yEq, 'rgba(50,209,122,.8)', 2, [8, 6]); label('موضع الاتزان', sx - 126, yEq + 5, '#32D17A', 'right', 14); }
+      if (over) label('وصل النابض إلى أقصى استطالة: قلّل الكتلة أو زِد k', 585, 22, PINK, 'center', 17);
+      if (seq > .002 && !over) { line(sx - 120, yEq, sx + 120, yEq, 'rgba(50,209,122,.8)', 2, [8, 6]); label('موضع الاتزان', sx - 126, yEq + 5, '#32D17A', 'right', 14); }
       const mw = 60 + P.m / 14, mh = 34 + P.m / 14;
       box(sx - mw / 2, yEnd, mw, mh, ORANGE, 6); label(`${P.m} g`, sx, yEnd + mh / 2 + 6, '#07080B', 'center', 15);
       if (Math.abs(x) > .005) { arrow(sx + mw / 2 + 24, yEnd + mh / 2, sx + mw / 2 + 24, yEnd + mh / 2 - Math.sign(x) * Math.min(20 + Math.abs(F) * 6, 120), PINK, 3); label('F', sx + mw / 2 + 34, yEnd + mh / 2 - Math.sign(x) * 30, PINK, 'left', 16); }
@@ -5275,8 +5284,8 @@ function startSim(k) {
       const E = PEs + KE + PEg + Q || 1, bars = [['المرونية', PEs, PURPLE], ['الحركية', KE, ORANGE], ['الجاذبية', PEg, BLUE], ['الحرارية', Q, PINK], ['الكلية', PEs + KE + PEg + Q, WHITE]];
       const bw = 40, gap = 34, bx0 = gx - 48, base = 462, maxH = 140;
       bars.forEach(([n, val, c], i) => { const bx = bx0 + i * (bw + gap), hh = val / E * maxH; box(bx, base - hh, bw, Math.max(hh, 2), c, 5); label(n, bx + bw / 2, base + 20, c, 'center', 12); });
-      label('اسحب الكتلة لأعلى أو لأسفل', 20, H - 16, DIM, 'left', 15);
-      st.geo = { sx, top, L0, sc, mw, mh, SMIN, SMAX };
+      if (!over) label('اسحب الكتلة لأعلى أو لأسفل', 20, H - 16, DIM, 'left', 15);
+      st.geo = { sx, top, L0, sc, mw, mh, eq: Math.min(seq, SMAX), lo: over ? SMIN : seq - room, hi: over ? SMAX : seq + room };
       if (!cv._spring) {
         cv._spring = true; cv.style.touchAction = 'pan-y';
         const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
@@ -5287,9 +5296,9 @@ function startSim(k) {
         });
         cv.addEventListener('pointermove', e => {
           if (!st.drag) return; const G = st.geo, [, py] = pt(e);
-          st.s = Math.max(G.SMIN, Math.min(G.SMAX, (py - st.drag.dy - G.top - G.L0) / G.sc)); st.v = 0; st.heat = 0;
+          st.s = Math.max(G.lo, Math.min(G.hi, (py - st.drag.dy - G.top - G.L0) / G.sc)); st.v = 0; st.heat = 0; st.ref = Math.max(G.eq + Math.abs(st.s - G.eq), st.s);
         });
-        const up = () => { if (!st.drag) return; st.drag = null; const se = (P.m / 1000) * P.g / P.k; st.ref = se + Math.abs(st.s - se); st.last = lastT; };
+        const up = () => { if (!st.drag) return; st.drag = null; if (st.fit) st.fit(); st.last = lastT; };
         cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
       }
     },
@@ -5300,8 +5309,8 @@ function startSim(k) {
       if (!st.init) { st.init = 1; st.x = -4; st.v = 0; st.last = t; st.heat = 0; }
       st.yf = yf;
       const dt = Math.min(Math.max(t - st.last, 0), .05); st.last = t;
-      if (!st.drag && !reduce) for (let i = 0; i < 20; i++) {
-        const h = dt / 20, d = dy(st.x), n = Math.sqrt(1 + d * d), v0 = st.v;
+      if (!st.drag && !reduce) for (let i = 0; i < 80; i++) {
+        const h = dt / 80, d = dy(st.x), n = Math.sqrt(1 + d * d), v0 = st.v;
         st.v += (-g * d / n - k * st.v) * h; st.x += st.v / n * h;
         st.heat += k * v0 * v0 * h;
         if (Math.abs(st.x) > XM) { st.x = Math.sign(st.x) * XM; st.v = 0; }
@@ -5391,7 +5400,7 @@ function startSim(k) {
       });
       if (st.drag) drawObj(st.drag.o, st.drag.x, st.drag.y + size(st.drag.o.m)[1] / 2, 0);
       const balanced = Math.abs(net) < .01;
-      label(balanced ? 'متزن: العزم المحصل = صفر' : `غير متزن: يدور نحو ${net > 0 ? 'اليمين' : 'اليسار'}`, W / 2, 40, balanced ? '#32D17A' : WHITE, 'center', 20);
+      label(balanced ? 'متزن: العزم المحصل = صفر' : P.sup ? `غير متزن: سيدور نحو ${net > 0 ? 'اليمين' : 'اليسار'} إذا أُزيلت الدعامات` : `غير متزن: يدور نحو ${net > 0 ? 'اليمين' : 'اليسار'}`, W / 2, 40, balanced ? '#32D17A' : WHITE, 'center', 20);
       if (Math.abs(th) > .01) label(`زاوية الميل ${fmt(Math.abs(th) / D, 0)} درجة`, W / 2, 68, DIM, 'center', 16);
       // Drag and drop on the canvas (set up once per experiment run).
       if (!cv._balance) {
@@ -5422,8 +5431,8 @@ function startSim(k) {
       const p0 = m1 * v1 + m2 * v2, K0 = .5 * m1 * v1 * v1 + .5 * m2 * v2 * v2, K1 = .5 * m1 * u1 * u1 + .5 * m2 * u2 * u2;
       setRO([['الزخم قبل', `${fmt(p0, 1)} kg·m/s`], ['الزخم بعد', `${fmt(m1 * u1 + m2 * u2, 1)} kg·m/s`], ['الطاقة الحركية المفقودة', `${fmt(K0 - K1, 1)} J`]]);
       grid();
-      const sc = 30, ty = 370, w1 = 76 + m1 * 7, w2 = 76 + m2 * 7, c1 = 220, c2 = 580, gap = (w1 + w2) / 2, rel = v1 - v2;
-      const tc = rel > 0 ? (c2 - c1 - gap) / (rel * sc) : Infinity, cycle = (isFinite(tc) ? tc : 3) + 3.5, tt = reduce ? (isFinite(tc) ? tc + 1 : 2) : t % cycle;
+      const sc = 30, ty = 370, w1 = 76 + m1 * 7, w2 = 76 + m2 * 7, c1 = 220, gap = (w1 + w2) / 2, rel = v1 - v2;
+      const tc = rel > 0 ? Math.min((360 - gap) / (rel * sc), 4, v1 > 0 ? 260 / (v1 * sc) : 4) : Infinity, c2 = rel > 0 ? c1 + gap + rel * sc * tc : 580, cycle = (isFinite(tc) ? tc : 3) + 3.5, tt = reduce ? (isFinite(tc) ? tc + 1 : 2) : t % cycle;
       const after = tt > tc, d = Math.max(0, tt - tc), tb = Math.min(tt, tc); clk.dur = cycle; clk.cyc = cycle;
       const x1 = c1 + v1 * tb * sc + (after ? u1 * d * sc : 0), x2 = c2 + v2 * tb * sc + (after ? u2 * d * sc : 0);
       const tcx = c1 + v1 * tc * sc + w1 / 2;   // where they touch
@@ -5452,7 +5461,7 @@ function startSim(k) {
       drop: () => { pd.held = false; st.init = 0; st.ready = false; glide({ r: 20 }, .3); },
       move: (h, x, y) => { const dx = x - PEND.x, dy = Math.max(1, y - PEND.y), side = dx < 0 ? -1 : 1; if (side !== pd.side) { pd.side = side; st.init = 0; } setCtl('a', Math.abs(Math.atan2(dx, dy)) / D); setCtl('L', (Math.hypot(dx, dy) - PEND.len(0)) / (PEND.len(1) - PEND.len(0))); } },
     acrobat: { hit: (x, y) => { const w = (st.hw || []).find(o => Math.hypot(x - o.x, y - o.y) < o.r + 22); return w && w.id; },
-      move: (h, x, y) => { const w = (st.hw || []).find(o => o.id === h); if (w) setCtl(h, (y - w.r - w.top) / 110); } },
+      move: (h, x, y) => { const w = (st.hw || []).find(o => o.id === h); if (w) setCtl(h, ((y - w.top) / Math.max(.4, Math.cos(st.th)) - w.r) / 95); } },
   };
   // A finger on something that moves drags it; anywhere else on the drawing scrolls the page.
   cv.style.touchAction = 'pan-y';
