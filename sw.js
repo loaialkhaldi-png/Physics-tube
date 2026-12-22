@@ -1,6 +1,6 @@
 // يحفظ ملفات التطبيق على الجهاز ليفتح بسرعة ويعمل بدون إنترنت
-const CACHE = 'physics-tube-v162';
-const SHELL = ['./', 'index.html', 'quiz-bank.js', 'games.js', 'classroom.js', 'bank-g10.js', 'bank-g11.js', 'bank-g12.js', 'qbank.js', 'teacher.js', 'visitors.js', 'leaders.js', 'achieve.js', 'prep.js', 'laws.js', 'mock-q11.js', 'mock-q12.js', 'mock.js', 'mock-grade.js', 'final-q11.js', 'final-fig.js', 'final-q12.js', 'final-fig12.js', 'final-q10.js', 'final-fig10.js', 'final.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'fonts/pt-digits-400.woff2', 'fonts/pt-digits-700.woff2'];
+const CACHE = 'physics-tube-v163';
+const SHELL = ['./', 'index.html', 'vendor/supabase/supabase-2.117.2.js', 'quiz-bank.js', 'games.js', 'classroom.js', 'bank-g10.js', 'bank-g11.js', 'bank-g12.js', 'qbank.js', 'teacher.js', 'visitors.js', 'leaders.js', 'achieve.js', 'prep.js', 'laws.js', 'mock-q11.js', 'mock-q12.js', 'mock.js', 'mock-grade.js', 'final-q11.js', 'final-fig.js', 'final-q12.js', 'final-fig12.js', 'final-q10.js', 'final-fig10.js', 'final.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'fonts/pt-digits-400.woff2', 'fonts/pt-digits-700.woff2'];
 
 self.addEventListener('install', e => {
   // 'reload' makes sure the freshly installed copy never comes from the browser's old HTTP cache.
@@ -12,7 +12,7 @@ self.addEventListener('activate', e => {
 
 // Things that rarely change (pictures, drawings, fonts, the Supabase library): show the saved copy at once, refresh it quietly in the background.
 const FAST = /\.(png|jpe?g|webp|gif|svg|ico|woff2?|ttf|pdf)$/i;
-const FAST_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
+const FAST_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 function staleWhileRevalidate(req) {
   if (req.headers.has('range')) return fetch(req); // partial downloads (video/PDF) are never stored

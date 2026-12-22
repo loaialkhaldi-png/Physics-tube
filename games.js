@@ -66,7 +66,7 @@ function vGameLevels(id) {
       <b>${open(i) ? i + 1 : '🔒'}</b><small>${esc(L.name)}</small><span>${'★'.repeat(gStars(id, i))}${'☆'.repeat(3 - gStars(id, i))}</span></button>`).join('')}</div>
     <p class="hint" style="margin-top:12px">يُفتح المستوى التالي عندما تنجح في المستوى الذي قبله.</p></div>`;
 }
-const gCtlHTML = k => `<div class="ctl"><label for="gc-${k.id}">${k.label}<output id="gc-${k.id}-o"></output></label><input type="range" id="gc-${k.id}" min="${k.min}" max="${k.max}" step="${k.step}" value="${k.v}"></div>`;
+const gCtlHTML = k => `<div class="ctl"><label for="gc-${k.id}"><span>${k.label}</span><output id="gc-${k.id}-o"></output></label><input type="range" id="gc-${k.id}" min="${k.min}" max="${k.max}" step="${k.step}" value="${k.v}"></div>`;
 function vGamePlay(id, i) {
   const g = GAMES[id], L = g.levels[i], ctl = g.controls ? g.controls(L) : [];
   return `<div class="view push">${navBar()}

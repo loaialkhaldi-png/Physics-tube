@@ -16,7 +16,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"></noscript>
 <style>
@@ -1719,7 +1718,7 @@ code sub, .rr sub, .fr sub, bdi sub { font-size: .68em; line-height: 0; vertical
 <div id="app"></div>
 <nav class="tabbar" id="tabbar" aria-label="الأقسام"></nav>
 <div id="layer"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
+<script src="vendor/supabase/supabase-2.117.2.js"></script>
 <script src="quiz-bank.js"></script>
 <script>
 try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
@@ -4028,10 +4027,10 @@ function vSim(k) {
     <div class="stage" style="margin-top:14px"><canvas id="cv" width="800" height="500" aria-label="${esc(s.title)}"></canvas></div>
     <div class="readout" id="ro"></div>
     <div class="controls">${C.map(c => c.type === 'seg'
-      ? `<div class="ctl"><label>${c.label}</label><div class="seg" role="group" aria-label="${c.label}">${c.opts.map((o, j) => `<button data-seg="${c.id}" data-v="${o.v}" aria-pressed="${j === 0}">${o.t}</button>`).join('')}</div></div>`
+      ? `<div class="ctl"><label><span>${c.label}</span></label><div class="seg" role="group" aria-label="${c.label}">${c.opts.map((o, j) => `<button data-seg="${c.id}" data-v="${o.v}" aria-pressed="${j === 0}">${o.t}</button>`).join('')}</div></div>`
       : c.type === 'btn'
       ? `<div class="ctl"><button class="btn primary" data-simbtn="${c.act || 'reset'}">${icon(c.icon || 'replay')}${c.label}</button></div>`
-      : `<div class="ctl"><label for="${c.id}">${c.label}<output id="${c.id}-o"></output></label><input type="range" id="${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.v}"></div>`).join('')}
+      : `<div class="ctl"><label for="${c.id}"><span>${c.label}</span><output id="${c.id}-o"></output></label><input type="range" id="${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.v}"></div>`).join('')}
     </div>
     ${missionsHTML(k)}
     <p class="law">${LAWS[k]}</p>
