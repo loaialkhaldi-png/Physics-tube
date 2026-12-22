@@ -1787,6 +1787,17 @@ input[type="range"] { height: 40px; margin-block: -6px; }
 .g-res { scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom)); }
 @keyframes g-star { from { transform: scale(0) rotate(-40deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .g-stars .g-st i.on { animation: none; } }
+/* Home: «جهّزني للفاينال» is the large card, the quiz notice is one compact row under it */
+.view:has(> .grade-row) > .fn-entry { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px 12px; padding: 22px 20px 20px; border-radius: var(--r-lg); }
+.view:has(> .grade-row) > .fn-entry .gi { grid-column: 2; grid-row: 1; width: 96px; height: 96px; border-radius: 26px; } .view:has(> .grade-row) > .fn-entry .gi svg { width: 74px; height: 74px; }
+.view:has(> .grade-row) > .fn-entry .t { grid-column: 1; grid-row: 1; gap: 6px; } .view:has(> .grade-row) > .fn-entry .t b { font-size: 25px; } .view:has(> .grade-row) > .fn-entry .t small { font-size: 14.5px; line-height: 1.6; } .view:has(> .grade-row) > .fn-entry .fn-mini { height: 7px; border-radius: 4px; }
+.view:has(> .grade-row) > .fn-entry .qb-go { grid-column: 1 / -1; justify-content: center; padding: 13px; font-size: 17px; }
+@media (min-width: 700px) { .view:has(> .grade-row) > .fn-entry .qb-go { justify-self: start; min-width: 240px; } }
+.notice.mini { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: none; }
+.notice.mini .cd { width: 46px; height: 46px; border-radius: 14px; color: #FFA53A; background: rgba(255,165,58,.14); } .notice.mini .cd svg { width: 24px; height: 24px; } .notice.mini .cd b { font-size: 22px; }
+.notice.mini .t b { font-size: 16px; } .notice.mini .t span { font-size: 13.5px; color: var(--muted); } .notice.mini .t small { display: flex; align-items: center; gap: 8px; }
+.notice.mini .ed { position: relative; top: auto; left: auto; padding: 3px 10px; background: rgba(255,255,255,.1); } .notice.mini .ed::after { content: ''; position: absolute; inset: -10px -6px; }
+.notice.mini .nbtn { flex: none; align-self: center; }
 </style>
 </head>
 <body>
@@ -2873,12 +2884,13 @@ function noticeCard() {
   if (left != null && left < 0 && !ADMIN) return '';
   const ui = noticeUnit(n), u = ui >= 0 ? G().units[ui] : null;
   const btn = u ? `<button class="nbtn pri" data-go="unit:${ui}">راجع ${esc(u.title)} ${icon('chev')}</button>` : QBANK().length ? `<button class="nbtn pri" data-go="quiz">جهّزني للاختبار القصير ${icon('chev')}</button>` : '';
-  if (left == null || left < 0) return `<div class="notice" role="status">
-    <div class="top"><span class="cd">${left == null ? '<b>📣</b>' : '<b style="font-size:15px">انتهى</b>'}</span>
-      <span class="t"><small>${left == null ? 'إعلان من المعلم' : 'انتهى الموعد'}</small><b>${esc(n.title)}</b>${n.note ? `<span>${esc(n.note)}</span>` : ''}</span></div>
-    ${btn}
-    ${ADMIN ? '<button class="ed" data-act="notice-edit">تعديل</button>' : ''}
-  </div>`;
+  // An announcement or a finished date is one compact row under «جهّزني للفاينال».
+  if (left == null || left < 0) {
+    const ed = ADMIN ? '<button class="ed" data-act="notice-edit">تعديل</button>' : '';
+    const go = u ? `<button class="nbtn pri" data-go="unit:${ui}" aria-label="راجع ${esc(u.title)}">راجع ${icon('chev')}</button>` : QBANK().length ? `<button class="nbtn pri" data-go="quiz" aria-label="جهّزني للاختبار القصير">جهّزني ${icon('chev')}</button>` : '';
+    return `<div class="notice mini" role="status"><span class="cd">${left == null ? '<b>📣</b>' : icon('exam')}</span>
+      <span class="t"><small>${left == null ? 'إعلان من المعلم' : 'انتهى الموعد'}${ed}</small><b>${esc(n.title)}</b>${n.note ? `<span>${esc(n.note)}</span>` : ''}</span>${go}</div>`;
+  }
   const c = cdState(n), [big, lbl] = cdCenter(c), msg = CD_MSG[c.lvl], mx = mxList().length;
   const date = d.toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }) + (n.time ? ` · الساعة ${timeAr(n.time)}` : '');
   setTimeout(cdTick, 0);
@@ -3640,10 +3652,10 @@ function vHome() {
     ${wheelHtml(g, lessons)}
     ${cont}
     ${ADMIN ? `<button class="admin-bar" data-go="admin">${icon('chart')}<span>وضع المعلم: لوحة الإحصائيات والطلاب</span>${icon('chev')}</button>` : ''}
+    ${fnCard()}
     ${noticeCard()}
     ${typeof clsRow === 'function' ? clsRow() : ''}
     ${typeof awCard === 'function' ? awCard() : ''}
-    ${fnCard()}
     ${labStrip()}
     ${joinCard()}
     <h2 class="sec" id="curriculum" style="scroll-margin-top:12px">المنهج <small>${ar(tu.reduce((n, x) => n + x.u.lessons.length, 0))} درساً</small></h2>
