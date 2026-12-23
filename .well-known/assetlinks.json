@@ -1,1 +1,13 @@
-[]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.physicstube.app",
+      "sha256_cert_fingerprints": [
+        "3E:FF:4F:B3:2B:CD:DB:C7:8A:61:B9:86:F2:08:8D:2E:5B:EC:2F:67:98:73:DC:05:8B:38:D5:C3:7B:79:E4:B7",
+        "AD:3B:B6:1C:8F:2D:48:21:FD:DF:B9:94:B8:1A:5B:33:15:72:46:C8:DA:B5:7A:98:3F:59:FF:06:D3:E1:31:03"
+      ]
+    }
+  }
+]
