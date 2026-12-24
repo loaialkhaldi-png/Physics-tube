@@ -31,6 +31,7 @@ const tdDays = iso => Math.floor((Date.now() - new Date(iso)) / 864e5);
 async function loadAdmin() {
   if (!db || !ADMIN) return;
   const d = ADMIN_DATA; d.loading = true; d.error = '';
+  if (typeof pwLoad === 'function') pwLoad();   // «نسيت كلمة المرور»: طلبات الطلاب (passwords.js)
   const r = await db.rpc('admin_dashboard', { p_grade: d.g === 'all' ? null : d.g });
   if (!r.error && r.data) { d.dash = r.data; d.needSql = false; }
   else {
@@ -165,6 +166,7 @@ function vAdmin() {
     <div class="td-chips" role="tablist">${chips.map(([g, t]) => `<button role="tab" aria-selected="${d.g === g}" class="${d.g === g ? 'on' : ''}" data-act="td-g" data-g="${g}">${t}</button>`).join('')}</div>
     <button class="td-lb" data-go="visitors">📈 الزوار وما يجذبهم في التطبيق ${icon('chev')}</button>
     <button class="td-lb" data-go="leaders">🏆 لوحة المتصدرين الأسبوعية للطلاب ${icon('chev')}</button>
+    ${typeof pwAdminEntry === 'function' ? pwAdminEntry() : ''}
     ${d.error ? `<p class="td-alert">${d.error}</p>` : ''}
     ${d.needSql && !d.error ? `<p class="td-alert info">📌 لتظهر إجابات الطلاب في بنك الأسئلة وأصعب الأسئلة ونسب الإتقان: شغّل ملف <b>supabase-teacher.sql</b> مرة واحدة في Supabase.</p>` : ''}`;
   if (!D) return `<div class="view push td">${navBar()}${head}<div class="td-kpis">${[0, 1, 2, 3].map(() => '<div class="td-kpi sk"></div>').join('')}</div></div>`;
@@ -239,6 +241,7 @@ async function tdStudent(id) {
     <header><span class="av big">${esc((p.full_name || '?').trim()[0] || '?')}</span><div><h2>${esc(p.full_name)}</h2><small><span dir="ltr" class="nomath">@${esc(p.username)}</span> · ${esc((GRADES[p.grade] || {}).name || '')}</small><small class="stt ${s.k}"><i></i>${s.t}</small></div></header>
     <div class="td-acts">${p.phone ? `<a class="btn" href="tel:${esc(p.phone)}">📞 <bdi dir="ltr">${esc(p.phone)}</bdi></a>` : ''}${wa ? `<a class="btn primary" href="${wa}" target="_blank" rel="noopener">💬 واتساب</a>` : ''}</div>
     <button class="btn wide td-certbtn" data-act="td-cert" data-id="${p.id}">🎖️ إصدار شهادة تقدير وإرسالها للطالب</button>
+    ${typeof pwSetSheet === 'function' ? `<button class="btn wide" data-act="pw-set" data-id="${p.id}">🔑 نسي كلمة المرور؟ أعطه كلمة مرور جديدة</button>` : ''}
     <div class="aw-sent" id="aw-sent"></div>
     <div class="td-mini">${tiles.map(([t, n]) => `<div><b>${n}</b><small>${t}</small></div>`).join('')}</div>
     <div id="td-sh-more">${ADMIN_DATA.needSql ? '' : '<p class="td-empty">جارٍ تحميل التفاصيل…</p>'}</div>

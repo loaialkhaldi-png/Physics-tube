@@ -71,10 +71,17 @@
 - عرض المعادلات: داخل `<code>` تتحول تلقائياً `÷` إلى كسر، و`√(...)` إلى جذر بخط، و`v_y` و`v₀` إلى حرف سفلي. علامات المقارنة داخل نص عربي تُحاط بـ `⁦…⁩`.
   - **الصفر عادي بلا خط مائل** (7 ديسمبر 2026، طلب المعلم): خط الآيفون الثابت العرض (SF Mono) يرسم الصفر مشطوباً، فالأرقام 0–9 في كل خطوط `<code>` تأتي من خط صغير `"PT Digits"` (أرقام Liberation Mono بعد تغيير اسمها، `fonts/pt-digits-400.woff2` و`-700.woff2`، والترخيص `fonts/OFL.txt`) عبر `@font-face` بـ `unicode-range` أعلى `<style>`. أي قاعدة `font-family: ui-monospace…` جديدة تبدأ بـ `"PT Digits",`.
 
+- **«نسيت كلمة المرور؟» و«غيّر كلمة المرور»** (24 ديسمبر 2026، طلب المعلم بعد أن نسي كلمة مروره) في `passwords.js` (يُحمَّل بعد `final.js`، وفي `SHELL`)، والجدول والدوال في `supabase-passwords.sql`:
+  - في نافذة الدخول زر «نسيت كلمة المرور؟» (`pw-forgot`): **الطالب** يكتب اسم المستخدم فيصل طلبه (`request_pw_reset`، جدول `pw_requests`، طلب واحد مفتوح لكل طالب، وحد 60 طلباً في الساعة). **المعلم** (يكتب بريده) يصله رابط على بريده (`resetPasswordForEmail` مع `redirectTo: APP_URL`)، والرابط يعود `#access_token…&type=recovery` فيقرؤه `PW_LINK` في `index.html` **قبل** إنشاء عميل Supabase، ثم تظهر نافذة «كلمة المرور الجديدة». الرابط المنتهي يُظهر «انتهت صلاحية الرابط». (رابط البريد يعتمد على إعداد Site URL / Redirect URLs في Supabase وإرسال البريد؛ لم يُجرَّب بعد على الحقيقي.)
+  - لوحة المعلم: زر «🔑 طلبات نسيت كلمة المرور» تحت المتصدرين (`pwAdminEntry`، عدد الطلبات بالأحمر)، ومنه أو من بطاقة الطالب «أعطه كلمة مرور جديدة»: كلمة مرور مؤقتة من 8 أرقام (`admin_set_password`، لحسابات الطلاب فقط) مع رسالة واتساب جاهزة (`tdWa`) أو نسخ. الدالة تعلّم الحساب `user_metadata.temp_pw`، فبعد الدخول بها يطلب التطبيق من الطالب «اختر كلمة مرور خاصة بك» (`pwAfterLogin`)، ويظهر صف «غيّر كلمة المرور» ملوّناً في «حسابي» حتى يغيّرها.
+  - «حسابي»: صف «غيّر كلمة المرور» (`pwRow`) يطلب الحالية أولاً (تُفحص بتسجيل دخول) ثم `updateUser({ password, data: { temp_pw: false } })`.
+  - الدخول يقبل كلمة المرور المكتوبة بأرقام لوحة المفاتيح العربية (٠١٢…): إن فشل يحاول مرة واحدة بنفس الأرقام بالإنجليزي.
+
 ## Supabase
 - العنوان والمفتاح العام في `index.html` (المفتاح العام فقط). **لا تطلب أبداً مفتاح service_role أو كلمات مرور.**
 - ملفات SQL يشغّلها المعلم بنفسه (SQL Editor ← New query ← لصق ← Run):
-  `supabase-setup.sql`، `supabase-students.sql`، `supabase-live.sql`، `supabase-class.sql`، `supabase-delete.sql`، `supabase-teacher.sql` (إجابات الطلاب للوحة المعلم)، `supabase-leaderboard.sql` (المتصدرون)، `supabase-awards.sql` (شهادات المعلم داخل التطبيق).
+  `supabase-setup.sql`، `supabase-students.sql`، `supabase-live.sql`، `supabase-class.sql`، `supabase-delete.sql`، `supabase-teacher.sql` (إجابات الطلاب للوحة المعلم)، `supabase-leaderboard.sql` (المتصدرون)، `supabase-awards.sql` (شهادات المعلم داخل التطبيق)، `supabase-passwords.sql` («نسيت كلمة المرور»، طُبّق بموافقة المعلم 24 ديسمبر 2026).
+- **حساب المعلم** هو بريده `loai.alkhaldi@gmail.com` (`is_admin()`). إذا نسي كلمة مروره ولم يصله رابط البريد: يغيّرها **هو بنفسه** من SQL Editor بالأمر `update auth.users set encrypted_password = extensions.crypt('<كلمته>', extensions.gen_salt('bf', 10)), updated_at = now() where email = 'loai.alkhaldi@gmail.com';` (لا تكتب أنت كلمة مروره ولا تطلبها في المحادثة).
 - اختبر أي SQL جديد على PostgreSQL محلي قبل إعطائه للمعلم.
 
 ## النشر
