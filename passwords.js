@@ -16,6 +16,8 @@ const pwHero = (title, sub) => `<div class="auth-hero"><div class="auth-orbits" 
   <img class="auth-logo" src="icons/icon-192.png?v=4" alt=""><h2>${title}</h2><p>${sub}</p></div>`;
 // أرقام لوحة المفاتيح العربية (٠١٢…) تُكتب كأرقام إنجليزية، حتى تعمل كلمة المرور المؤقتة من أي لوحة مفاتيح
 const pwDigits = s => String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+// a weak connection must not leave a button on «جارٍ الإرسال…» forever: after 20 seconds it counts as a failed call
+const pwWait = (p, ms = 20000) => Promise.race([Promise.resolve(p).catch(err => ({ error: err })), new Promise(r => setTimeout(() => r({ error: { message: 'timeout' } }), ms))]);
 const pwTemp = () => !!(USER && USER.user_metadata && USER.user_metadata.temp_pw === true);
 function pwPeeks() {
   layer.querySelectorAll('[data-peek]').forEach(pk => pk.onclick = () => { const i = document.getElementById(pk.dataset.peek); if (!i) return; i.type = i.type === 'password' ? 'text' : 'password'; pk.classList.toggle('on'); });
@@ -60,7 +62,7 @@ function pwForgotSheet(pre = '') {
     if (!v) return pwFail(form, 'اكتب اسم المستخدم الذي سجّلت به.', 'pw-fu');
     go.classList.add('busy'); go.textContent = 'جارٍ الإرسال…';
     if (isMail(v)) {
-      const { error } = await db.auth.resetPasswordForEmail(v, { redirectTo: APP_URL }).catch(err => ({ error: err }));
+      const { error } = await pwWait(db.auth.resetPasswordForEmail(v, { redirectTo: APP_URL }));
       if (error) {
         const m = error.message || '';
         return pwFail(form, (error.status === 429 || /rate limit|seconds/i.test(m)) ? 'أرسلنا رسالة قبل قليل. انتظر دقائق ثم حاول مرة أخرى.'
@@ -71,7 +73,7 @@ function pwForgotSheet(pre = '') {
     }
     const user = v.toLowerCase().replace('@' + STUDENT_DOMAIN, '').replace(/^@/, '');
     if (!/^[a-z0-9_.]{3,20}$/.test(user)) return pwFail(form, 'اسم المستخدم بالأحرف الإنجليزية والأرقام فقط، كما كتبته عند التسجيل.', 'pw-fu');
-    const { data, error } = await db.rpc('request_pw_reset', { p_username: user }).catch(err => ({ error: err }));
+    const { data, error } = await pwWait(db.rpc('request_pw_reset', { p_username: user }));
     if (error) return pwFail(form, 'تعذّر الإرسال. تحقق من الإنترنت وحاول مرة أخرى، أو أخبر معلمك مباشرة.');
     if (data === 'none') return pwFail(form, 'لا يوجد حساب بهذا الاسم. تأكد من كتابته كما سجّلت به (بالإنجليزي).', 'pw-fu');
     if (data === 'bad') return pwFail(form, 'اسم المستخدم بالأحرف الإنجليزية والأرقام فقط، كما كتبته عند التسجيل.', 'pw-fu');
@@ -113,11 +115,11 @@ function pwNewSheet(mode = 'change') {
     if (cur && nw === old) return pwFail(form, 'اختر كلمة مرور مختلفة عن الحالية.', 'pw-new');
     go.classList.add('busy'); go.textContent = 'جارٍ الحفظ…';
     if (cur) {   // the current password is checked first, so nobody can change it from a phone left open
-      let r = await db.auth.signInWithPassword({ email: USER.email, password: old }).catch(err => ({ error: err }));
-      if (r.error && pwDigits(old) !== old) r = await db.auth.signInWithPassword({ email: USER.email, password: pwDigits(old) }).catch(err => ({ error: err }));
+      let r = await pwWait(db.auth.signInWithPassword({ email: USER.email, password: old }));
+      if (r.error && pwDigits(old) !== old) r = await pwWait(db.auth.signInWithPassword({ email: USER.email, password: pwDigits(old) }));
       if (r.error) return pwFail(form, /invalid login/i.test(r.error.message || '') ? 'كلمة المرور الحالية غير صحيحة.' : 'تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.', /invalid login/i.test(r.error.message || '') ? 'pw-cur' : null);
     }
-    const { data, error } = await db.auth.updateUser({ password: nw, data: { temp_pw: false } }).catch(err => ({ error: err }));
+    const { data, error } = await pwWait(db.auth.updateUser({ password: nw, data: { temp_pw: false } }));
     if (error) {
       const m = (error.message || '') + ' ' + (error.code || '');
       return pwFail(form, /same_password|different from the old/i.test(m) ? 'اختر كلمة مرور مختلفة عن الحالية.'
@@ -145,7 +147,7 @@ function pwRow() {
 /* ---------- لوحة المعلم: طلبات الطلاب، وكلمة مرور مؤقتة لطالب ---------- */
 async function pwLoad() {
   if (!db || !ADMIN) return;
-  const { data, error } = await db.rpc('admin_pw_requests').catch(err => ({ error: err }));
+  const { data, error } = await pwWait(db.rpc('admin_pw_requests'));
   PW.missing = !!error; PW.list = error ? null : (data || []); PW.at = Date.now();
   const top = S.stack[S.stack.length - 1];
   if (top && top.type === 'admin' && !layer.children.length) render(false);
@@ -185,7 +187,7 @@ async function pwSetGo(id, el) {
   if (el) { el.disabled = true; el.textContent = 'جارٍ الإنشاء…'; }
   const n = new Uint32Array(2); crypto.getRandomValues(n);
   const code = String(n[0] % 90000000 + 10000000);   // 8 digits, never starting with 0
-  const { error } = await db.rpc('admin_set_password', { p_user: id, p_pass: code }).catch(err => ({ error: err }));
+  const { error } = await pwWait(db.rpc('admin_set_password', { p_user: id, p_pass: code }));
   if (error) { if (el) { el.disabled = false; el.textContent = '🔑 أنشئ كلمة المرور المؤقتة'; } return toast(/not a student/i.test(error.message || '') ? 'هذا ليس حساب طالب.' : typeof dbError === 'function' ? dbError(error) : 'تعذّر الحفظ، حاول مرة أخرى'); }
   if (PW.list) PW.list = PW.list.filter(r => r.user_id !== id);
   const first = (p.full_name || '').trim().split(/\s+/)[0] || '';
@@ -202,7 +204,7 @@ async function pwSetGo(id, el) {
   const top = S.stack[S.stack.length - 1]; if (top && top.type === 'admin') { const b = document.querySelector('.pw-entry'); if (b) b.outerHTML = pwAdminEntry(); }
 }
 async function pwDismiss(id) {
-  const { error } = await db.rpc('admin_pw_dismiss', { p_user: id }).catch(err => ({ error: err }));
+  const { error } = await pwWait(db.rpc('admin_pw_dismiss', { p_user: id }));
   if (error) return toast('تعذّر الحذف، حاول مرة أخرى');
   if (PW.list) PW.list = PW.list.filter(r => r.user_id !== id);
   const box = document.getElementById('pw-reqs'); if (box) box.innerHTML = pwReqRows();
